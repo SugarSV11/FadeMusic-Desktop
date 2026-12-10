@@ -1,6 +1,15 @@
 # Changelog
 
-All notable changes to FadeMusic, newest first.
+All notable changes to FadeMusic, newest first. Versions up to 0.18.0 are ShadeTube's, by shadesofdeath, the
+project FadeMusic is based on; their notes are kept as they were, with the app's new name.
+
+## 0.19.0 — 2026-12-10
+
+- **FadeMusic.** A new name, a new icon (the FadeMusic bars) and its own identity: data under `FadeMusic` folders,
+  the desktop id `io.github.sugarsv11.FadeMusic`, updates from github.com/SugarSV11/FadeMusic-Desktop.
+- **New look.** The FadeMusic red as the accent, neutral greys instead of the warm browns, Inter as the UI font and
+  rounded corners by default.
+- **Spanish by default** when the system's language isn't one of the app's.
 
 ## 0.18.0 — 2026-12-09
 

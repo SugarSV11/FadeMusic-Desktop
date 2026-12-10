@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(FadeMusic VERSION 0.18.0 LANGUAGES CXX C)   # C: the vendored Xiph decoders
+project(FadeMusic VERSION 0.19.0 LANGUAGES CXX C)   # C: the vendored Xiph decoders
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
