@@ -650,6 +650,7 @@ void addPinnedShelf(ui::Column* c, const std::function<std::optional<Item>(const
 // ---- Support ----------------------------------------------------------------------------------------------------------
 
 void openSupportPage() {
+    if (!supportAvailable()) return;
     ST_LOG_INFO("support", "opening {}", toUtf8(kSupportUrl));
     if (wchar_t buf[8]; GetEnvironmentVariableW(L"FADEMUSIC_NO_BROWSER", buf, 8) > 0) return;   // dev: logged only
     sysopen::url(std::wstring_view(kSupportUrl));
@@ -675,7 +676,7 @@ public:
         text_.setOptions(wrap);
         give_ = add<ui::Button>(ui::ButtonKind::Primary, tr(L"Bir kahve ısmarla"), "coffee");
         give_->onClick = [] { openSupportPage(); };
-        give_->setTooltip(L"buymeacoffee.com/berkayay");
+        give_->setTooltip(kSupportUrl);
         close_ = add<ui::Button>(ui::ButtonKind::Icon, L"", "close");
         close_->setIconSize(14);
         close_->setTooltip(tr(L"Kartı gizle"));
@@ -737,6 +738,7 @@ private:
 } // namespace
 
 void addSupportCard(ui::Column* c) {
+    if (!supportAvailable()) return;
     if (!supportCardDue(Settings::get().supportCardHiddenAt, nowUnix())) return;
     c->add<SupportCard>();
 }

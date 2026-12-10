@@ -610,7 +610,8 @@ void buildAboutSection(ui::Column* c, const std::function<void()>& rebuild) {
                           L"Wikimedia Commons (açık veri). Ses: YouTube (YoutubeExplode C++). Sözler: LRCLIB."));
 #endif
     // Destek ol: the developer's Buy Me a Coffee page (the Home card's permanent twin; app/HomeCustomize).
-    c->add<AboutRow>(tr(L"FadeMusic'a destek ol"),
+    if (home::supportAvailable())
+        c->add<AboutRow>(tr(L"FadeMusic'a destek ol"),
                      tr(L"FadeMusic reklamsız, ücretsiz ve tek bir geliştiricinin emeği. Gelişmeye devam etmesi için bir kahve "
                         L"ısmarlayabilirsin."))
         ->button(ButtonKind::Secondary, tr(L"Destek ol"), "coffee", [] { home::openSupportPage(); });

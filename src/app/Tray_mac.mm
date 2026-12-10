@@ -3,6 +3,7 @@
 // quit, the same items as the Linux tray (app/StatusNotifier). balloon() is only logged for now (UserNotifications
 // needs a signed bundle).
 #include "app/Tray.h"
+#include "app/Support.h"
 
 #include "core/I18n.h"
 #include "core/Log.h"
@@ -109,7 +110,7 @@ Tray::Tray(bool) : impl_(std::make_unique<Impl>()), accent_(0xFA2D48) {
         add(tr(L"Gizli oturum"), Command::PrivateSession, true, nil).state = s.privateSession ? NSControlStateValueOn : NSControlStateValueOff;
         [m addItem:[NSMenuItem separatorItem]];
         add(tr(L"FadeMusic'u göster"), Command::Show, true, nil);
-        add(tr(L"FadeMusic'a destek ol"), Command::Support, true, nil);
+        if (home::supportAvailable()) add(tr(L"FadeMusic'a destek ol"), Command::Support, true, nil);
         [m addItem:[NSMenuItem separatorItem]];
         add(tr(L"Çıkış"), Command::Quit, true, @"q");
     };

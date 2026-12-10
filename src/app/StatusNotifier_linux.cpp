@@ -1,5 +1,6 @@
 // StatusNotifierItem + com.canonical.dbusmenu over GDBus (see StatusNotifier.h).
 #include "app/StatusNotifier.h"
+#include "app/Support.h"
 
 #include "core/I18n.h"
 #include "core/Log.h"
@@ -242,6 +243,8 @@ struct Item::Impl {
         case kSep2: g_variant_builder_add(&b, "{sv}", "type", g_variant_new_string("separator")); break;
         default: break;
         }
+        if (id == kSupport && !app::home::supportAvailable())
+            g_variant_builder_add(&b, "{sv}", "visible", g_variant_new_boolean(FALSE));
         if ((id == kPlay || id == kNext || id == kPrev) && !shown.hasTrack)
             g_variant_builder_add(&b, "{sv}", "enabled", g_variant_new_boolean(FALSE));
         return g_variant_builder_end(&b);

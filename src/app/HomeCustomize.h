@@ -4,6 +4,7 @@
 // itself (order, hidden, pins; per account) is app/HomeLayout. Also the support card ("Bir kahve ısmarla") and the
 // app's other ways to reach the developer's support page.
 #include "app/HomeLayout.h"
+#include "app/Support.h"
 #include "app/HomeWidgets.h"
 #include "ui/Controls.h"
 #include "ui/Layout.h"
@@ -73,7 +74,7 @@ std::function<void(gfx::Point)> cardMenu(std::string kind, std::string id, std::
 void addPinnedShelf(ui::Column* c, const std::function<std::optional<Item>(const std::string& context)>& resolve);
 
 // ---- Support ----------------------------------------------------------------------------------------------------------
-inline constexpr const wchar_t* kSupportUrl = L"https://buymeacoffee.com/berkayay";
+// kSupportUrl and supportAvailable(): app/Support.h.
 inline constexpr int64_t kSupportSnoozeDays = 60;   // the card's × hides it this long
 // Opens the support page in the default browser (FADEMUSIC_NO_BROWSER: only logged, docs 5.4).
 void openSupportPage();

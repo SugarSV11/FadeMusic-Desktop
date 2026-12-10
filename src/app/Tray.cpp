@@ -1,4 +1,5 @@
 #include "app/Tray.h"
+#include "app/Support.h"
 
 #include "app/WinShell.h"
 #include "core/I18n.h"
@@ -197,7 +198,7 @@ void Tray::showMenu(POINT anchor) {
     AppendMenuW(menu, transport, kCmdPrev, tr(L"Önceki"));
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING | (st.privateSession ? MF_CHECKED : MF_UNCHECKED), kCmdPrivate, tr(L"Gizli oturum"));
-    AppendMenuW(menu, MF_STRING, kCmdSupport, tr(L"FadeMusic'a destek ol"));
+    if (home::supportAvailable()) AppendMenuW(menu, MF_STRING, kCmdSupport, tr(L"FadeMusic'a destek ol"));
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, kCmdShow, tr(L"FadeMusic'u göster"));
     AppendMenuW(menu, MF_STRING, kCmdQuit, tr(L"Çıkış"));

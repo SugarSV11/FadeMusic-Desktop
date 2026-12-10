@@ -632,7 +632,7 @@ private:
     home::Sections* beginSections(ui::Column* c) {
         sections_ = c->add<home::Sections>();
         home::addPinnedShelf(sections_->add(homelayout::kPinnedShelf, tr(L"Sabitlenenler")), resolveContext);
-        home::addSupportCard(sections_->addAfterFirst("support", tr(L"FadeMusic'a destek ol")));
+        if (home::supportAvailable()) home::addSupportCard(sections_->addAfterFirst("support", tr(L"FadeMusic'a destek ol")));
         return sections_;
     }
     void finishSections() {

@@ -261,7 +261,8 @@ std::vector<Item> staticItems() {
                                 privsession::active() ? tr(L"Gizli oturumu kapat") : tr(L"Gizli oturumu başlat"),
                                 tr(L"Gizli oturum"), "lock", [] { togglePrivateSession(); }));
     items.push_back(commandItem("cmd:customize-home", tr(L"Ana sayfayı düzenle"), tr(L"Ana Sayfa"), "edit", [] { home::openEditor(); }));
-    items.push_back(commandItem("cmd:support", tr(L"FadeMusic'a destek ol"), L"buymeacoffee.com", "coffee",
+    if (home::supportAvailable())
+        items.push_back(commandItem("cmd:support", tr(L"FadeMusic'a destek ol"), L"buymeacoffee.com", "coffee",
                                 [] { home::openSupportPage(); }));
     // Lyrics tools: time the playing song's lyrics (app/LyricsSync), find a song by a line of it (app/LyricSearch).
     if (const auto* t = ctx().player ? ctx().player->current() : nullptr; t && lyricsSyncAvailable(*t))
