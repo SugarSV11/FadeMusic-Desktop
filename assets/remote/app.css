@@ -2,8 +2,8 @@
    follows tokens.typography. The accent follows the app's (state.accent, set as --accent-base / --accent-on-accent). */
 
 @font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("/fonts/BricolageGrotesque.ttf") format("truetype");
+  font-family: "Inter";
+  src: url("/fonts/Inter.ttf") format("truetype");
   font-weight: 200 800;
   font-display: swap;
 }
@@ -15,7 +15,7 @@
 }
 
 :root {
-  --font-ui: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-ui: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --tab-h: 60px;
   --mini-h: 64px;

@@ -113,7 +113,7 @@ private:
     Palette palette_{};
     bool light_ = false;
     std::string id_;
-    int corners_ = corners::kDefault;
+    int corners_ = corners::kRound;
     uint64_t generation_ = 0;
     Color defaultAccent_{};      // tokens accent.base of the loaded mode
     Color requested_{};          // last setAccent() color, before adaptation

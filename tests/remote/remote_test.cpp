@@ -427,7 +427,7 @@ static void testRouter() {
     CHECK(run(req("HEAD", "/app.js")).response.status == 200);
     CHECK(run(req("GET", "/app.css")).response.status == 200);
     CHECK(run(req("GET", "/fonts/JetBrainsMono.ttf")).response.contentType == "font/ttf");
-    CHECK(run(req("GET", "/fonts/BricolageGrotesque.ttf")).response.status == 404);   // not in the fake assets
+    CHECK(run(req("GET", "/fonts/Inter.ttf")).response.status == 404);   // not in the fake assets
     CHECK(run(req("GET", "/fonts/other.ttf")).response.status == 404);
     CHECK(run(req("GET", "/icons/play.svg")).response.body == "<svg>play</svg>");
     CHECK(run(req("GET", "/icons/../tokens/tokens.dark.json")).response.status == 404);

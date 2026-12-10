@@ -53,7 +53,7 @@ struct Settings {
 
     // Appearance
     AccentMode accentMode = AccentMode::Dynamic;
-    std::string fixedAccent = "#DDFF47";
+    std::string fixedAccent = "#EC0624";
     ThemeMode theme = ThemeMode::Dark;   // settings.json "theme": "dark" | "light" | "system" (was bool "lightTheme")
     bool grain = true;
     bool reduceMotion = false;
@@ -72,8 +72,8 @@ struct Settings {
     std::string themeLight = "light";
     // "Köşe yuvarlaklığı", 0..16 px (gfx/Corners.h). Files from before it hold "cornerStyle" sharp / default / round:
     // read as 0 / 2 / 8 (cornerRadiusFromStyle), written back as "cornerRadius".
-    int cornerRadius = 2;
-    std::string uiFont;                  // "" = the bundled Bricolage Grotesque, else an installed family name
+    int cornerRadius = 8;   // FadeMusic: rounded by default (Yuvarlak)
+    std::string uiFont;                  // "" = the bundled Inter, else an installed family name
 
     // Misc
     // Download sync (app/DownloadSync): collections marked "Çevrimdışı kullanılabilir" are kept downloaded.

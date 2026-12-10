@@ -3,7 +3,7 @@
 # embedded like in the app (Windows: an .rc; Linux: st_embed_assets).
 set(_assets ${CMAKE_SOURCE_DIR}/assets)
 file(GLOB_RECURSE _icon_files RELATIVE ${_assets} CONFIGURE_DEPENDS ${_assets}/icons/*.svg)
-set(_files fonts/BricolageGrotesque.ttf fonts/JetBrainsMono.ttf tokens/tokens.dark.json tokens/tokens.light.json
+set(_files fonts/Inter.ttf fonts/JetBrainsMono.ttf tokens/tokens.dark.json tokens/tokens.light.json
            textures/noise-tile.png ${_icon_files})
 add_executable(uiport_test uiport_test.cpp)
 target_link_libraries(uiport_test PRIVATE st_ui)

@@ -13,8 +13,8 @@ namespace {
 
 ComPtr<IDWriteFontCollection2> g_collection;
 ComPtr<IDWriteFontCollection2> g_system;   // fallback families (Segoe UI Variable, Cascadia Mono), the chosen UI font
-std::wstring g_bundled = L"Bricolage Grotesque";   // the UI font without a choice (or its fallback)
-std::wstring g_display = L"Bricolage Grotesque";   // the UI font in use
+std::wstring g_bundled = L"Inter Variable";   // the UI font without a choice (or its fallback)
+std::wstring g_display = L"Inter Variable";   // the UI font in use
 std::wstring g_uiChoice;                           // Fonts::setUiFamily ("" = bundled)
 std::wstring g_mono = L"JetBrains Mono";
 uint64_t g_fontGeneration = 0;
@@ -97,7 +97,7 @@ void Fonts::init() {
 
     ComPtr<IDWriteFontSetBuilder2> builder;
     factory->CreateFontSetBuilder(&builder);
-    for (const wchar_t* name : {L"fonts/BricolageGrotesque.ttf", L"fonts/JetBrainsMono.ttf"}) {
+    for (const wchar_t* name : {L"fonts/Inter.ttf", L"fonts/JetBrainsMono.ttf"}) {
         const auto data = res::load(name);
         if (data.empty()) {
             ST_LOG_WARN("fonts", "embedded font missing: {}", toUtf8(name));
@@ -116,7 +116,7 @@ void Fonts::init() {
 
     factory->GetSystemFontCollection(FALSE, DWRITE_FONT_FAMILY_MODEL_TYPOGRAPHIC, &g_system);
     if (!familyExists(g_collection.Get(), g_bundled.c_str())) {
-        ST_LOG_WARN("fonts", "Bricolage Grotesque unavailable, falling back to Segoe UI Variable");
+        ST_LOG_WARN("fonts", "Inter unavailable, falling back to Segoe UI Variable");
         g_bundled = segoeFamily();
     }
     g_display = g_bundled;

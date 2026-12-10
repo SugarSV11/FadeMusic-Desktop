@@ -93,7 +93,7 @@ const Language* byCode(std::string_view code) {
 }
 
 #ifdef _WIN32
-// Windows' display language ("pt-PT" -> "pt"), else English for everyone else.
+// Windows' display language ("pt-PT" -> "pt"), else Spanish, FadeMusic's own language.
 const Language* fromWindows() {
     ULONG count = 0, size = 0;
     if (GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &count, nullptr, &size) && size > 0) {
@@ -106,7 +106,7 @@ const Language* fromWindows() {
             }
         }
     }
-    return byCode("en");
+    return byCode("es");
 }
 
 std::wstring localeString(LCTYPE type) {
@@ -115,7 +115,7 @@ std::wstring localeString(LCTYPE type) {
     return n > 1 ? std::wstring(buf, static_cast<size_t>(n - 1)) : std::wstring();
 }
 #else
-// The session's language (GLib reads $LANGUAGE, $LC_ALL, $LC_MESSAGES, $LANG: "pt_BR.UTF-8" -> "pt"), else English.
+// The session's language (GLib reads $LANGUAGE, $LC_ALL, $LC_MESSAGES, $LANG: "pt_BR.UTF-8" -> "pt"), else Spanish, FadeMusic's own language.
 const Language* fromWindows() {
     for (const char* const* names = g_get_language_names(); names && *names; ++names) {
         std::string code;
@@ -124,7 +124,7 @@ const Language* fromWindows() {
         if (code == "c" || code == "posix") continue;
         if (const Language* l = byCode(code)) return l;
     }
-    return byCode("en");
+    return byCode("es");
 }
 
 // Locale data exactly as Windows gives it for our UI locales (checked with `coreport_test locale` on Windows; month

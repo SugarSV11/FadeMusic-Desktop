@@ -55,7 +55,7 @@ constexpr float kRecordY = 318;               // the record's center (left panel
 constexpr float kRowH = 36;                   // an option row
 constexpr float kMarkR = 54, kTickIn = 112, kTickOut = 121;
 constexpr int kTicks = 72;                    // one every 5 degrees
-constexpr uint32_t kLogoAccent = 0xDDFF47;    // the logo mark's own lime (recolored to the theme's accent)
+constexpr uint32_t kLogoAccent = 0xFA2D48;    // the logo mark's own red (recolored to the theme's accent)
 
 // The big transitions (pages, the spin) follow "Hareketi azalt" and Windows' animation effects, like the app's
 // micro-interactions.

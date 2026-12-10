@@ -197,7 +197,7 @@ Outcome Router::serveStatic(const Request& req) {
     } else if (p == "/theme.css") {
         const std::string& css = themeCss();
         r = css.empty() ? Response::error(404) : cached(req, "theme.css", css, "text/css; charset=utf-8", false);
-    } else if (p == "/fonts/BricolageGrotesque.ttf" || p == "/fonts/JetBrainsMono.ttf") {
+    } else if (p == "/fonts/Inter.ttf" || p == "/fonts/JetBrainsMono.ttf") {
         r = file(req, widen(std::string_view(p).substr(1)), "font/ttf", true);
     } else if (p == "/logo.svg") {
         r = file(req, L"logo/logo-mark.svg", "image/svg+xml", true);

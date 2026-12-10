@@ -318,8 +318,8 @@ private:
     bool fromText_ = false;
 };
 
-// Suggested accents (Volt, Kor, Buz, Fuşya, Kehribar, Nane, Lavanta, Gül).
-constexpr uint32_t kSuggested[] = {0xDDFF47, 0xFF5C3A, 0x7CE0FF, 0xFF4FA3, 0xFFB547, 0x5EE6B0, 0xA78BFA, 0xF4A4B8};
+// Suggested accents (FadeMusic red, Kor, Buz, Fuşya, Kehribar, Nane, Lavanta, Gül).
+constexpr uint32_t kSuggested[] = {0xEC0624, 0xFF5C3A, 0x7CE0FF, 0xFF4FA3, 0xFFB547, 0x5EE6B0, 0xA78BFA, 0xF4A4B8};
 
 // A row of color circles; Left / Right move the keyboard cursor, Enter / Space pick.
 class SwatchRow : public ui::Widget {
@@ -776,7 +776,7 @@ public:
         const std::wstring fq = foldForSearch(q);
         shown_.clear();
         for (size_t i = 0; i < all_.size(); ++i) {
-            const std::wstring name = i == 0 ? std::wstring(L"Bricolage Grotesque") : all_[i].family;
+            const std::wstring name = i == 0 ? std::wstring(L"Inter Variable") : all_[i].family;
             if (fq.empty() || foldForSearch(name + L" " + all_[i].note).find(fq) != std::wstring::npos) shown_.push_back(i);
         }
         cursor_ = 0;
@@ -848,7 +848,7 @@ public:
             if (selected) c.fillRounded(r, gfx::radii().surface, accent().tint06);
             auto& layout = layouts_[shown_[static_cast<size_t>(k)]];
             if (!layout) {
-                const std::wstring family = e.family.empty() ? std::wstring(L"Bricolage Grotesque") : e.family;
+                const std::wstring family = e.family.empty() ? std::wstring(L"Inter Variable") : e.family;
                 layout = gfx::makeFamilyLayout(family, family, 15, 500, r.w * 0.62f);
             }
             if (layout) {

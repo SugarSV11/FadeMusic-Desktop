@@ -113,17 +113,17 @@ void testTokens() {
     const ThemeSpec light = parseTokens(asset(L"tokens/tokens.light.json"), true);
     CHECK(dark.id == "dark" && !dark.light);
     CHECK(light.id == "light" && light.light);
-    CHECK(approx(dark.palette.bgBase, Color::rgb(0x0F0D0B)) && approx(dark.palette.fgPrimary, Color::rgb(0xF3EDE4)));
-    CHECK(approx(dark.palette.hairDefault, Color::rgb(0xF3EDE4, 0.10f)));
-    CHECK(approx(dark.accent, Color::rgb(0xDDFF47)));
+    CHECK(approx(dark.palette.bgBase, Color::rgb(0x0B0B0C)) && approx(dark.palette.fgPrimary, Color::rgb(0xFFFFFF)));
+    CHECK(approx(dark.palette.hairDefault, Color::rgb(0xFFFFFF, 0.10f)));
+    CHECK(approx(dark.accent, Color::rgb(kBrandAccent)));
     CHECK(approx(dark.palette.shadowMenu, Color{0, 0, 0, 0.55f}));
-    CHECK(approx(light.palette.bgBase, Color::rgb(0xF4EFE6)) && approx(light.palette.scrimHeavy, Color::rgb(0xF4EFE6, 0.85f)));
+    CHECK(approx(light.palette.bgBase, Color::rgb(0xFFFFFF)) && approx(light.palette.scrimHeavy, Color::rgb(0xFFFFFF, 0.85f)));
     CHECK(approx(light.palette.shadowDialog, Color::rgb(0x14110E, 0.22f)));
-    CHECK(approx(light.accent, Color::rgb(0xAED600)));
-    CHECK(approx(dark.palette.bgBackdrop, Color::rgb(0x0F0D0B, 0.55f)) && approx(light.palette.bgBackdrop, Color::rgb(0xF4EFE6, 0.5f)));
+    CHECK(approx(light.accent, Color::rgb(kBrandAccentLight)));
+    CHECK(approx(dark.palette.bgBackdrop, Color::rgb(0x0B0B0C, 0.55f)) && approx(light.palette.bgBackdrop, Color::rgb(0xFFFFFF, 0.5f)));
     // A broken tokens file keeps the built-in values (never fails).
     const ThemeSpec broken = parseTokens("{not json", false);
-    CHECK(approx(broken.palette.bgBase, Color::rgb(0x0F0D0B)) && approx(broken.accent, Color::rgb(0xDDFF47)));
+    CHECK(approx(broken.palette.bgBase, Color::rgb(0x0B0B0C)) && approx(broken.accent, Color::rgb(kBrandAccent)));
     // The tokens files themselves pass the strict reader (they are themes too).
     const ThemeSpec base = parseTokens(asset(L"tokens/tokens.dark.json"), false);
     const ThemeSpec lbase = parseTokens(asset(L"tokens/tokens.light.json"), true);
@@ -235,9 +235,12 @@ void testAccent() {
     CHECK(contrastRatio(onInk, ink) >= 3.f && onInk.luminance() > navy.luminance());
     CHECK(adaptAccentTo(Color::rgb(0x000000), Color::rgb(0x000000), false).luminance() > 0.1f);
     // Ink or paper, whichever reads better: coral and the darkened light-theme volt get ink.
-    CHECK(onAccentFor(Color::rgb(0xFF5C3A)) == Color::rgb(0x0F0D0B));
-    CHECK(onAccentFor(onPaper) == Color::rgb(0x0F0D0B));
-    CHECK(onAccentFor(Color::rgb(0x3B2A8F)) == Color::rgb(0xF3EDE4));
+    CHECK(onAccentFor(Color::rgb(0xFF5C3A)) == Color::rgb(0x0B0B0C));
+    CHECK(onAccentFor(onPaper) == Color::rgb(0x0B0B0C));
+    CHECK(onAccentFor(Color::rgb(0x3B2A8F)) == Color::rgb(0xFFFFFF));
+    // FadeMusic's red (both themes) takes white, as on Android, and reads at 4.5:1.
+    CHECK(onAccentFor(Color::rgb(kBrandAccent)) == Color::rgb(0xFFFFFF));
+    CHECK(onAccentFor(Color::rgb(kBrandAccentLight)) == Color::rgb(0xFFFFFF));
     CHECK(contrastRatio(Color::rgb(0xFFFFFF), Color::rgb(0x000000)) > 20.9f);
     CHECK(std::abs(contrastRatio(Color::rgb(0x777777), Color::rgb(0xFFFFFF)) - 4.48f) < 0.02f);
     CHECK(std::abs(contrastRatio(Color::rgb(0xFFFFFF, 0.f), Color::rgb(0x000000)) - 1.f) < 1e-4f);   // alpha composited

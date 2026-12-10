@@ -3,70 +3,70 @@
   "theme": "dark",
   "color": {
     "bg": {
-      "base": "#0F0D0B",
-      "raised": "#161311",
-      "overlay": "#211D19",
-      "sunken": "#0A0908",
-      "elevated": "#2A251F"
+      "base": "#0B0B0C",
+      "raised": "#151517",
+      "overlay": "#1C1C1E",
+      "sunken": "#000000",
+      "elevated": "#2C2C2E"
     },
     "fg": {
-      "primary": "#F3EDE4",
-      "secondary": "#A69E93",
-      "tertiary": "#6B645B",
-      "disabled": "#4A453F",
-      "inverse": "#0F0D0B"
+      "primary": "#FFFFFF",
+      "secondary": "#98989F",
+      "tertiary": "#636366",
+      "disabled": "#48484A",
+      "inverse": "#0B0B0C"
     },
     "hairline": {
-      "subtle": "rgba(243,237,228,0.06)",
-      "default": "rgba(243,237,228,0.10)",
-      "strong": "rgba(243,237,228,0.16)",
-      "control": "rgba(243,237,228,0.20)"
+      "subtle": "rgba(255,255,255,0.06)",
+      "default": "rgba(255,255,255,0.1)",
+      "strong": "rgba(255,255,255,0.16)",
+      "control": "rgba(255,255,255,0.2)"
     },
     "overlay": {
-      "hover": "rgba(243,237,228,0.05)",
-      "pressed": "rgba(243,237,228,0.09)",
-      "selected": "rgba(243,237,228,0.06)",
-      "scrim": "rgba(15,13,11,0.55)",
-      "scrimHeavy": "rgba(15,13,11,0.80)"
+      "hover": "rgba(255,255,255,0.05)",
+      "pressed": "rgba(255,255,255,0.09)",
+      "selected": "rgba(255,255,255,0.06)",
+      "scrim": "rgba(11,11,12,0.55)",
+      "scrimHeavy": "rgba(11,11,12,0.8)"
     },
     "accent": {
-      "name": "Volt",
-      "base": "#DDFF47",
-      "onAccent": "#0F0D0B",
-      "hover": "#E3FF66",
-      "pressed": "#D5FF1E",
-      "muted": "#7F9716",
-      "subtle": "#5F7014",
-      "glowRgba": "rgba(221,255,71,0.18)",
-      "tint06": "rgba(221,255,71,0.06)",
-      "tint12": "rgba(221,255,71,0.12)",
-      "tint25": "rgba(221,255,71,0.25)",
-      "bufferedRgba": "rgba(221,255,71,0.25)",
-      "headerWash": "rgba(221,255,71,0.10)"
+      "name": "FadeMusic",
+      "base": "#EC0624",
+      "onAccent": "#FFFFFF",
+      "hover": "#F91735",
+      "pressed": "#C4051E",
+      "muted": "#4C0D15",
+      "subtle": "#28080D",
+      "glowRgba": "rgba(236,6,36,0.18)",
+      "tint06": "rgba(236,6,36,0.06)",
+      "tint12": "rgba(236,6,36,0.12)",
+      "tint25": "rgba(236,6,36,0.25)",
+      "bufferedRgba": "rgba(236,6,36,0.25)",
+      "headerWash": "rgba(236,6,36,0.1)"
     },
     "status": {
-      "error": "#FF5C5C",
-      "warning": "#FFB547",
-      "success": "#7CE0A6",
-      "info": "#7CE0FF",
-      "offline": "#A69E93",
+      "error": "#FF6B6B",
+      "warning": "#F0B35A",
+      "success": "#6FCF97",
+      "info": "#64D2FF",
+      "offline": "#98989F",
       "youtube": "#FF3D3D",
       "spotify": "#1ED760"
     },
     "skeleton": {
-      "base": "rgba(243,237,228,0.06)",
-      "shine": "rgba(243,237,228,0.12)"
+      "base": "rgba(255,255,255,0.06)",
+      "shine": "rgba(255,255,255,0.12)"
     },
     "chrome": {
-      "captionHover": "rgba(243,237,228,0.08)",
+      "captionHover": "rgba(255,255,255,0.08)",
       "closeHover": "#C42B1C",
       "closeHoverFg": "#FFFFFF"
     }
   },
   "typography": {
     "families": {
-      "display": "Bricolage Grotesque",
-      "ui": "Bricolage Grotesque",
+      "display": "Inter",
+      "ui": "Inter",
       "mono": "JetBrains Mono"
     },
     "scale": {

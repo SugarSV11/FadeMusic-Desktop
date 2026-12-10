@@ -974,7 +974,7 @@ private:
     // QR colors: the white of tokens.light bg.overlay and the ink of tokens.dark bg.base, in both themes (scanners
     // want dark modules on a light ground).
     static constexpr gfx::Color kPaper = gfx::Color::rgb(0xFFFFFF);
-    static constexpr gfx::Color kInk = gfx::Color::rgb(0x0F0D0B);
+    static constexpr gfx::Color kInk = gfx::Color::rgb(0x0B0B0C);
 
     float textWidth(float w) const { return std::max(160.f, w - kQr - 32); }
     std::array<ui::Button*, 3> buttons() const { return {copy_, copyCode_, renew_}; }

@@ -15,12 +15,18 @@
 // values. A tokens file ("fademusic-tokens/1") reads the same way.
 #include "gfx/Theme.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 
 namespace st::gfx {
+
+// FadeMusic's brand red as an accent: white text on it reads at 4.5:1 (the logo's own #FA2D48 would give 3.8:1), and
+// its darker twin for the light theme (3:1 on white, 5.5:1 under white text).
+inline constexpr uint32_t kBrandAccent = 0xEC0624;
+inline constexpr uint32_t kBrandAccentLight = 0xD0102E;
 
 // The five colors a theme is edited by (Ayarlar › Görünüm › Kopyala ve düzenle); the rest of the palette follows them.
 enum class ThemeKey { Background, Surface, Text, Outline, Accent };

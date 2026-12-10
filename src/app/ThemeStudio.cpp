@@ -315,7 +315,7 @@ void endPreview() {
 
 // ---- Accent / corners / font -------------------------------------------------------------------------------------
 
-gfx::Color fixedAccent() { return gfx::parseColor(Settings::get().fixedAccent.c_str(), gfx::Color::rgb(0xDDFF47)); }
+gfx::Color fixedAccent() { return gfx::parseColor(Settings::get().fixedAccent.c_str(), gfx::Color::rgb(0xEC0624)); }
 
 void setAccentMode(AccentMode mode) {
     auto& s = Settings::get();
@@ -381,7 +381,7 @@ bool setUiFont(const std::wstring& family) {
 
 std::wstring uiFontLabel() {
     const std::wstring& f = gfx::Fonts::uiFamily();
-    return f.empty() ? i18n::format(tr(L"{} (FadeMusic)"), {std::wstring(L"Bricolage Grotesque")}) : f;
+    return f.empty() ? i18n::format(tr(L"{} (FadeMusic)"), {std::wstring(L"Inter")}) : f;
 }
 
 // ---- Custom themes -----------------------------------------------------------------------------------------------

@@ -355,21 +355,14 @@ std::vector<uint32_t> renderGlyph(std::string_view name, int px, uint32_t rgb) {
 
 std::vector<uint32_t> renderAppIcon(int px, uint32_t rgb) {
     if (px <= 0 || px > 256) return {};
-    // The mark's shapes, its accent swapped, on the app icon's tile (FadeMusic-Design/logo/app-icon: a 512 square with
-    // radius 16 in #0F0D0B, the 64-unit mark at 64,64 scaled 6x).
-    const std::string_view mark = res::load(L"logo/logo-mark.svg");
-    const size_t open = mark.find("<svg");
-    const size_t start = open == std::string_view::npos ? open : mark.find('>', open);
-    const size_t end = mark.rfind("</svg>");
-    if (start == std::string_view::npos || end == std::string_view::npos || end <= start) return {};
-    std::string inner(mark.substr(start + 1, end - start - 1));
+    // assets/logo/app-icon.svg (the .ico's drawing: white bars, the last bar and the dot in the logo's red) with that
+    // red swapped for the accent, at px x px: the same icon StatusNotifier_linux draws.
+    std::string svg(res::load(L"logo/app-icon.svg"));
+    if (svg.empty()) return {};
+    const size_t size = svg.find("width=\"512\" height=\"512\"");
+    if (size != std::string::npos) svg.replace(size, 25, std::format("width=\"{0}\" height=\"{0}\"", px));
     const std::string from = std::format("#{:06X}", kLogoAccent), to = std::format("#{:06X}", rgb & 0xFFFFFF);
-    for (size_t at = 0; (at = inner.find(from, at)) != std::string::npos; at += to.size()) inner.replace(at, from.size(), to);
-    const std::string svg = std::format(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{0}\" height=\"{0}\" viewBox=\"0 0 512 512\">"
-        "<rect width=\"512\" height=\"512\" rx=\"16\" fill=\"#0F0D0B\"></rect>"
-        "<g transform=\"translate(64 64) scale(6)\">{1}</g></svg>",
-        px, inner);
+    for (size_t at = 0; (at = svg.find(from, at)) != std::string::npos; at += to.size()) svg.replace(at, from.size(), to);
     // Icons take straight alpha: undo the premultiplication.
     std::vector<uint32_t> argb(static_cast<size_t>(px) * px);
     const bool ok = rasterizeSvg(svg, px, [&](const BYTE* pixels, size_t stride) {
@@ -397,13 +390,15 @@ HICON appIcon(int px, uint32_t rgb) {
 
 HICON trayMarkIcon(int px, uint32_t rgb) {
     if (px <= 0 || px > 256) return nullptr;
-    // logo/logo-mark.svg in one color: its bright half a filled half disc with the center's notch, its dark half the
-    // ring alone, the center dot a little larger so it survives 16 px. Only the coverage matters, the color is ours.
+    // logo/logo-mark.svg in one color: the four bars and the dot, solid (the fade would vanish at 16 px). Only the
+    // coverage matters, the color is ours.
     constexpr std::string_view svg =
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\">"
-        "<circle cx=\"32\" cy=\"32\" r=\"28.5\" fill=\"none\" stroke=\"#000\" stroke-width=\"5\"></circle>"
-        "<path d=\"M32 3.5A28.5 28.5 0 0 0 32 60.5V42A10 10 0 0 1 32 22Z\" fill=\"#000\"></path>"
-        "<circle cx=\"32\" cy=\"32\" r=\"4.5\" fill=\"#000\"></circle></svg>";
+        "<rect x=\"2.5\" y=\"3.3\" width=\"8.2\" height=\"57.4\" rx=\"4.1\" fill=\"#000\"></rect>"
+        "<rect x=\"15.2\" y=\"9.4\" width=\"8.2\" height=\"45.1\" rx=\"4.1\" fill=\"#000\"></rect>"
+        "<rect x=\"27.9\" y=\"15.6\" width=\"8.2\" height=\"32.8\" rx=\"4.1\" fill=\"#000\"></rect>"
+        "<rect x=\"40.6\" y=\"21.7\" width=\"8.2\" height=\"20.5\" rx=\"4.1\" fill=\"#000\"></rect>"
+        "<circle cx=\"57.4\" cy=\"32\" r=\"4.6\" fill=\"#000\"></circle></svg>";
     std::vector<uint32_t> argb(static_cast<size_t>(px) * px);
     const bool ok = rasterizeSvg(svg, px, [&](const BYTE* pixels, size_t stride) {
         for (int y = 0; y < px; ++y)

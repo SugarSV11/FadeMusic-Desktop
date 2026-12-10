@@ -80,6 +80,8 @@ void testText() {
     // Trimming and wrapping as DirectWrite does them (its numbers, measured on Windows, are the expectations; a
     // sheet of the cases is drawn too): a trimmed line measures its trimmed run, a word longer than a wrapped line
     // is trimmed (not broken), a clamped paragraph keeps its natural line breaks and puts "..." at the last one.
+    // FadeMusic: the three trimmed cases are Pango's numbers with Inter (the UI font since 0.18); DirectWrite's were
+    // taken with Bricolage Grotesque and need measuring again on Windows.
     struct Case {
         const char* name;
         std::wstring text;
@@ -91,14 +93,14 @@ void testText() {
     const std::wstring words = L"Uzun bir başlık ki bu kutuya hiç sığmayacak kadar uzun";
     const std::wstring longWord = L"Çokuzunbirkelimeburayasığmazdiyedüşünüyorum";
     const Case cases[] = {
-        {"trimmed", words, 120, false, true, 0, 109.82f, 109.82f, 18.2f},
+        {"trimmed", words, 120, false, true, 0, 113.66f, 113.66f, 18.2f},
         {"overflowing", words, 120, false, false, 0, 372.19f, 372.19f, 18.2f},
-        {"one word trimmed", longWord, 120, false, true, 0, 111.10f, 111.10f, 18.2f},
+        {"one word trimmed", longWord, 120, false, true, 0, 115.27f, 115.27f, 18.2f},
         {"trailing spaces", L"Kısa   ", 120, false, true, 0, 28.83f, 38.82f, 18.2f},
         {"fits", L"Kısa metin", 120, false, true, 0, 71.08f, 71.08f, 18.2f},
         {"wrapped", words, 120, true, true, 0, 114.65f, 117.98f, 72.8f},
         {"two lines", words, 120, true, true, 2, 114.65f, 117.98f, 36.4f},
-        {"long word wrapped", L"a " + longWord + L" b", 120, true, true, 0, 111.10f, 111.10f, 54.6f},
+        {"long word wrapped", L"a " + longWord + L" b", 120, true, true, 0, 115.27f, 115.27f, 54.6f},
         {"newline, one line", L"Bir\nİki satır", 300, false, true, 0, 19.08f, 19.08f, 18.2f},
         {"newline, wrapped", L"Bir\nİki satır", 300, true, true, 0, 49.87f, 49.87f, 36.4f},
     };

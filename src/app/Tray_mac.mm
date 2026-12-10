@@ -70,7 +70,7 @@ struct Tray::Impl {
     NSMenu* menu = nil;
 };
 
-Tray::Tray(bool) : impl_(std::make_unique<Impl>()), accent_(0xDDFF47) {
+Tray::Tray(bool) : impl_(std::make_unique<Impl>()), accent_(0xFA2D48) {
     tip_ = L"FadeMusic";
     Impl& d = *impl_;
     d.item = [[NSStatusBar systemStatusBar] statusItemWithLength:NSSquareStatusItemLength];

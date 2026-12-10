@@ -54,7 +54,7 @@ const wchar_t* commandName(Command c);                // the inverse ("" for Non
 
 // The logo mark's own accent (fill of assets/logo/logo-mark.svg). The title bar, the window icons and the tray icon
 // draw the mark with this color swapped for the app's accent (it follows the playing song's cover).
-inline constexpr uint32_t kLogoAccent = 0xDDFF47;
+inline constexpr uint32_t kLogoAccent = 0xFA2D48;
 
 bool registrationAllowed();            // not a sandbox profile, or a test AUMID (Linux: never: nothing to register)
 std::filesystem::path currentExe();

@@ -1,4 +1,4 @@
-Copyright (c) 2023, The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
+Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
 Copyright (c) 2020, The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

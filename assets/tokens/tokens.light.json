@@ -3,71 +3,71 @@
   "theme": "light",
   "color": {
     "bg": {
-      "base": "#F4EFE6",
-      "raised": "#FBF8F2",
+      "base": "#FFFFFF",
+      "raised": "#F5F5F7",
       "overlay": "#FFFFFF",
-      "sunken": "#EAE4D9",
+      "sunken": "#F2F2F7",
       "elevated": "#FFFFFF"
     },
     "fg": {
-      "primary": "#14110E",
-      "secondary": "#5E574F",
-      "tertiary": "#8E867B",
-      "disabled": "#B8B0A5",
-      "inverse": "#F3EDE4"
+      "primary": "#1C1C1E",
+      "secondary": "#6E6E73",
+      "tertiary": "#86868B",
+      "disabled": "#C7C7CC",
+      "inverse": "#FFFFFF"
     },
     "hairline": {
-      "subtle": "rgba(20,17,14,0.06)",
-      "default": "rgba(20,17,14,0.10)",
-      "strong": "rgba(20,17,14,0.16)",
-      "control": "rgba(20,17,14,0.22)"
+      "subtle": "rgba(28,28,30,0.06)",
+      "default": "rgba(28,28,30,0.1)",
+      "strong": "rgba(28,28,30,0.16)",
+      "control": "rgba(28,28,30,0.22)"
     },
     "overlay": {
-      "hover": "rgba(20,17,14,0.05)",
-      "pressed": "rgba(20,17,14,0.09)",
-      "selected": "rgba(20,17,14,0.06)",
-      "scrim": "rgba(244,239,230,0.55)",
-      "scrimHeavy": "rgba(244,239,230,0.85)"
+      "hover": "rgba(28,28,30,0.05)",
+      "pressed": "rgba(28,28,30,0.09)",
+      "selected": "rgba(28,28,30,0.06)",
+      "scrim": "rgba(255,255,255,0.55)",
+      "scrimHeavy": "rgba(255,255,255,0.85)"
     },
     "accent": {
-      "name": "Volt light",
-      "base": "#AED600",
-      "onAccent": "#0F0D0B",
-      "hover": "#C7F500",
-      "pressed": "#8DAD00",
-      "muted": "#2D3508",
-      "subtle": "#0F1103",
-      "glowRgba": "rgba(174,214,0,0.18)",
-      "tint06": "rgba(174,214,0,0.06)",
-      "tint12": "rgba(174,214,0,0.12)",
-      "tint25": "rgba(174,214,0,0.25)",
-      "bufferedRgba": "rgba(174,214,0,0.25)",
-      "headerWash": "rgba(174,214,0,0.10)",
+      "name": "FadeMusic light",
+      "base": "#D0102E",
+      "onAccent": "#FFFFFF",
+      "hover": "#EC1234",
+      "pressed": "#AA0D26",
+      "muted": "#390E15",
+      "subtle": "#180709",
+      "glowRgba": "rgba(208,16,46,0.18)",
+      "tint06": "rgba(208,16,46,0.06)",
+      "tint12": "rgba(208,16,46,0.12)",
+      "tint25": "rgba(208,16,46,0.25)",
+      "bufferedRgba": "rgba(208,16,46,0.25)",
+      "headerWash": "rgba(208,16,46,0.14)",
       "note": "Light theme darkens the extracted accent until contrast vs bg.base ≥ 3:1 (L* clamp ≤ 62)."
     },
     "status": {
-      "error": "#C8321F",
-      "warning": "#B5730A",
-      "success": "#1E8A55",
-      "info": "#0A7AA6",
-      "offline": "#5E574F",
+      "error": "#D70015",
+      "warning": "#B25000",
+      "success": "#248A3D",
+      "info": "#0071A4",
+      "offline": "#6E6E73",
       "youtube": "#D92626",
       "spotify": "#169C46"
     },
     "skeleton": {
-      "base": "rgba(20,17,14,0.06)",
-      "shine": "rgba(20,17,14,0.12)"
+      "base": "rgba(28,28,30,0.06)",
+      "shine": "rgba(28,28,30,0.12)"
     },
     "chrome": {
-      "captionHover": "rgba(20,17,14,0.08)",
+      "captionHover": "rgba(28,28,30,0.08)",
       "closeHover": "#C42B1C",
       "closeHoverFg": "#FFFFFF"
     }
   },
   "typography": {
     "families": {
-      "display": "Bricolage Grotesque",
-      "ui": "Bricolage Grotesque",
+      "display": "Inter",
+      "ui": "Inter",
       "mono": "JetBrains Mono"
     },
     "scale": {

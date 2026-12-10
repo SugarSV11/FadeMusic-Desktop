@@ -91,8 +91,8 @@ Color Theme::adaptAccent(Color base, bool light) {
     const Theme& t = get();
     // The palette on screen when it is of this kind, else the default theme's background (tokens bg.base).
     const Color bg = t.generation_ > 0 && t.isLight() == light ? t.c().bgBase
-                     : light                                   ? Color::rgb(0xF4EFE6)
-                                                               : Color::rgb(0x0F0D0B);
+                     : light                                   ? Color::rgb(0xFFFFFF)
+                                                               : Color::rgb(0x0B0B0C);
     return adaptAccentTo(base, bg, light);
 }
 

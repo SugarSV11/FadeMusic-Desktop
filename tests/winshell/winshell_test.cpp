@@ -267,16 +267,15 @@ void testAccentIcons() {
         const auto at = [&](float fx, float fy) {
             return argb[static_cast<size_t>(fy * px) * px + static_cast<size_t>(fx * px)];
         };
-        // The tile (#0F0D0B, opaque away from its 1/32 corners), the mark's left half in the accent, its right half
-        // under the 85 % ink, the ink ring around the accent dot (from 24 px: smaller, its pixels are edge blends).
-        const uint32_t tile = at(0.5f, 0.06f), left = at(0.3f, 0.5f), right = at(0.7f, 0.5f), ring = at(0.57f, 0.5f);
-        const uint32_t shaded = 0xFF000000u | (static_cast<uint32_t>(0.15 * 0xFF + 0.85 * 0x0F + 0.5) << 16) |
-                                (static_cast<uint32_t>(0.15 * 0x33 + 0.85 * 0x0D + 0.5) << 8) |
-                                static_cast<uint32_t>(0.15 * 0x66 + 0.85 * 0x0B + 0.5);
-        check(tile >> 24 == 255 && channelDiff(tile, 0x0F0D0B) <= 2 && left >> 24 == 255 && channelDiff(left, pink) <= 2 &&
-                  channelDiff(right, shaded) <= 3 && (px < 24 || channelDiff(ring, 0x0F0D0B) <= 3),
-              std::format("{} px: tile {:06X}, left half {:06X}, right half {:06X} (want {:06X}), ring {:06X}", px,
-                          tile & 0xFFFFFF, left & 0xFFFFFF, right & 0xFFFFFF, shaded & 0xFFFFFF, ring & 0xFFFFFF));
+        // assets/logo/app-icon.svg: the #111111 tile, the first bar white, the last bar in the accent, the tile again in
+        // the gap before it, the accent dot (fractions of the 512 drawing, sampled inside each shape at these sizes).
+        const uint32_t tile = at(0.5f, 0.06f), first = at(0.2924f, 0.5f), last = at(0.605f, 0.5f), gap = at(0.553f, 0.5f),
+                       dot = at(0.709f, 0.5f);
+        check(tile >> 24 == 255 && channelDiff(tile, 0x111111) <= 2 && (px < 24 || channelDiff(last, pink) <= 3) &&
+                  (px < 32 || channelDiff(first, 0xFFFFFF) <= 3) &&
+                  (px < 48 || (channelDiff(gap, 0x111111) <= 3 && channelDiff(dot, pink) <= 3)),
+              std::format("{} px: tile {:06X}, first bar {:06X}, last bar {:06X}, gap {:06X}, dot {:06X}", px, tile & 0xFFFFFF,
+                          first & 0xFFFFFF, last & 0xFFFFFF, gap & 0xFFFFFF, dot & 0xFFFFFF));
     }
     // The logo's own color renders the .ico's look: the tinted icons are the same drawing in another color.
     for (int px : {32, 48, 256}) {

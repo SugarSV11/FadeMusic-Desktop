@@ -274,8 +274,8 @@ void runExport(std::shared_ptr<ExportJob> job) {
 
 Ink darkInk(Color accent) {
     // tokens.dark.json: bg.base, fg.primary / secondary / tertiary, hairline.strong.
-    return {Color::rgb(0x0F0D0B), Color::rgb(0xF3EDE4), Color::rgb(0xA69E93), Color::rgb(0x6B645B),
-            Color::rgb(0xF3EDE4, 0.16f), lift(accent)};
+    return {Color::rgb(0x0B0B0C), Color::rgb(0xF5F5F7), Color::rgb(0x98989F), Color::rgb(0x636366),
+            Color::rgb(0xF5F5F7, 0.16f), lift(accent)};
 }
 
 Ink lightInk(Color accent) {
@@ -285,13 +285,13 @@ Ink lightInk(Color accent) {
 }
 
 Ink onColorInk(Color accent) {
-    const Color fg = Color::rgb(0xF3EDE4);
-    return {Color::rgb(0x0F0D0B), fg, fg.withAlpha(0.74f), fg.withAlpha(0.5f), fg.withAlpha(0.2f), lift(accent)};
+    const Color fg = Color::rgb(0xF5F5F7);
+    return {Color::rgb(0x0B0B0C), fg, fg.withAlpha(0.74f), fg.withAlpha(0.5f), fg.withAlpha(0.2f), lift(accent)};
 }
 
 Palette fallbackPalette() {
-    const Color volt = Color::rgb(0xDDFF47);   // tokens accent.base (Volt)
-    return {volt, gfx::fromHsl({200.f, 0.45f, 0.35f}), Color::rgb(0x0F0D0B)};
+    const Color volt = Color::rgb(0xEC0624);   // tokens accent.base (FadeMusic red)
+    return {volt, gfx::fromHsl({200.f, 0.45f, 0.35f}), Color::rgb(0x0B0B0C)};
 }
 
 Color deepen(Color c, float lightness, float maxSaturation) {
@@ -305,7 +305,7 @@ Color deepen(Color c, float lightness, float maxSaturation) {
 
 Color lift(Color c) {
     gfx::Hsl h = gfx::toHsl(c);
-    if (h.s < 0.08f) return Color::rgb(0xF3EDE4);   // a grey cover: the off-white ink
+    if (h.s < 0.08f) return Color::rgb(0xF5F5F7);   // a grey cover: the off-white ink
     h.l = std::max(h.l, 0.62f);
     h.s = std::max(h.s, 0.55f);
     return gfx::fromHsl(h);
@@ -422,8 +422,8 @@ float drawMark(Canvas& c, CardContext& ctx, Point at, float height, Color text, 
     const float tw = std::ceil(ctx.measure(name, word, 10000).w);
     const float gap = height * 0.45f, total = height + gap + tw;
     const float x = alignRight ? at.x - total : at.x;
-    // The logo's own accent (#DDFF47, winshell::kLogoAccent) swapped for the card's.
-    c.iconRecolored("logo/logo-mark", {x, at.y - height * 0.5f, height, height}, Color::rgb(0xDDFF47), accent);
+    // The logo's own accent (#FA2D48, winshell::kLogoAccent) swapped for the card's.
+    c.iconRecolored("logo/logo-mark", {x, at.y - height * 0.5f, height, height}, Color::rgb(0xFA2D48), accent);
     ctx.text(c, name, word, {x + height + gap, at.y - height, tw + 2, height * 2}, text, gfx::TextAlign::Leading, gfx::VAlign::Center);
     return total;
 }
@@ -459,7 +459,7 @@ void blurredCover(Canvas& c, CardContext& ctx, const std::string& url, const Rec
 #ifndef _WIN32
         gfx::Offscreen bake(static_cast<int>(bw), static_cast<int>(bh), 1.f);
         if (Canvas* off = bake.begin()) {
-            off->clear(Color::rgb(0x0F0D0B));
+            off->clear(Color::rgb(0x0B0B0C));
             off->blurredImage(art, {0, 0, static_cast<float>(bw), static_cast<float>(bh)}, blurUnits * unit * c.scale() / 4.f, 1.25f,
                               1.15f);
         }
@@ -480,7 +480,7 @@ void blurredCover(Canvas& c, CardContext& ctx, const std::string& url, const Rec
         dc->SetTarget(bmp.Get());
         dc->SetDpi(96, 96);
         dc->SetTransform(gfx::Matrix::Identity());
-        dc->Clear(D2D1::ColorF(0x0F0D0B));
+        dc->Clear(D2D1::ColorF(0x0B0B0C));
         {
             Canvas off(dc, 1.f);
             off.blurredImage(art, {0, 0, static_cast<float>(bw), static_cast<float>(bh)}, blurUnits * unit * c.scale() / 4.f, 1.25f,
@@ -510,7 +510,7 @@ bool render(const Painter& paint, float unitsW, float unitsH, float scale, Pixel
     static CardContext exportCtx;   // its own text layouts (export sizes)
     gfx::Offscreen off(w, h, scale);
     if (Canvas* c = off.begin()) {
-        c->clear(Color::rgb(0x0F0D0B));
+        c->clear(Color::rgb(0x0B0B0C));
         exportCtx.begin(scale, false);
         paint(*c, {0, 0, unitsW, unitsH}, exportCtx);
     } else {
@@ -594,7 +594,7 @@ bool render(const Painter& paint, float unitsW, float unitsH, float scale, Pixel
     dc->BeginDraw();
     {
         Canvas c(dc, scale);
-        c.clear(Color::rgb(0x0F0D0B));
+        c.clear(Color::rgb(0x0B0B0C));
         exportCtx.begin(scale, false);
         paint(c, {0, 0, unitsW, unitsH}, exportCtx);
     }

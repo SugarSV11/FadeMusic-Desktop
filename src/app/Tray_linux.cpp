@@ -25,7 +25,7 @@ struct Tray::Impl {
     std::unique_ptr<sni::Item> item;
 };
 
-Tray::Tray(bool) : impl_(std::make_unique<Impl>()), accent_(0xDDFF47) {
+Tray::Tray(bool) : impl_(std::make_unique<Impl>()), accent_(0xFA2D48) {
     tip_ = L"FadeMusic";
     impl_->item = std::make_unique<sni::Item>();
     impl_->item->onActivate = [this] { run([this] {

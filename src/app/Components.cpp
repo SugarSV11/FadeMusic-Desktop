@@ -45,7 +45,7 @@ namespace type = gfx::type;
 
 namespace {
 // placeholders/*.svg redrawn from the palette for every theme but the default dark one (the SVGs bake its bg.overlay
-// #211D19 and fg.tertiary #6B645B): same 256-unit geometry, bg.sunken paper (bg.overlay on dark) + fg.tertiary strokes.
+// #1C1C1E and fg.tertiary #636366): same 256-unit geometry, bg.sunken paper (bg.overlay on dark) + fg.tertiary strokes.
 void drawLightPlaceholder(Canvas& c, Placeholder ph, const Rect& r, float radius) {
     const auto& col = colors();
     c.fillRounded(r, radius, gfx::isLightTheme() ? col.bgSunken : col.bgOverlay);

@@ -565,7 +565,7 @@ private:
     Motion m_;
     float u_;
     Color acc_{};
-    const Color fg_ = Color::rgb(0xF3EDE4), fg2_ = fg_.withAlpha(0.72f), fg3_ = fg_.withAlpha(0.5f), hair_ = fg_.withAlpha(0.18f);
+    const Color fg_ = Color::rgb(0xF5F5F7), fg2_ = fg_.withAlpha(0.72f), fg3_ = fg_.withAlpha(0.5f), hair_ = fg_.withAlpha(0.18f);
 };
 
 void paintCard(Canvas& c, const Rect& r, CardContext& cx, const Data& d, Card card, Motion m) {
@@ -835,7 +835,7 @@ private:
         const int n = cards();
         const float pad = 14, gap = 4, y = card_.y + 12;
         const float w = (card_.w - 2 * pad - gap * static_cast<float>(n - 1)) / static_cast<float>(n);
-        const Color on = Color::rgb(0xF3EDE4, 0.92f), off = Color::rgb(0xF3EDE4, 0.28f);
+        const Color on = Color::rgb(0xF5F5F7, 0.92f), off = Color::rgb(0xF5F5F7, 0.28f);
         const double total = cardSeconds(shown);
         const float f = total > 1e8 ? 1.f : static_cast<float>(std::clamp(elapsed_ / total, 0.0, 1.0));
         for (int i = 0; i < n; ++i) {

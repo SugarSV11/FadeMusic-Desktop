@@ -1,5 +1,5 @@
 #pragma once
-// Text: private variable-font collection (Bricolage Grotesque + JetBrains Mono embedded in the exe), typography
+// Text: private variable-font collection (Inter + JetBrains Mono embedded in the exe), typography
 // tokens, and a cached text-layout holder. Windows: DirectWrite (Text_dwrite.cpp); Linux: Pango + HarfBuzz with the
 // bundled fonts registered in fontconfig (Text_pango.cpp), laid out to the same metrics (uniform line height, the
 // baseline at 80 % of it, the same trimming).
@@ -145,14 +145,14 @@ struct TextStyle {
 };
 
 namespace type {
-// Bricolage Grotesque
-inline constexpr TextStyle hero{96, 800, 0.92f, -0.045f, false, false, 96};
-inline constexpr TextStyle displayXL{88, 800, 0.90f, -0.05f, false, false, 96};
-inline constexpr TextStyle displayL{64, 800, 1.0f, -0.04f, false, false, 96};
-inline constexpr TextStyle displayM{56, 800, 1.0f, -0.04f, false, false, 96};
-inline constexpr TextStyle displayS{36, 800, 1.0f, -0.04f};
-inline constexpr TextStyle headline{28, 300, 1.1f, -0.02f};
-inline constexpr TextStyle title{22, 700, 1.2f, -0.02f};
+// Inter (the UI font)
+inline constexpr TextStyle hero{96, 800, 0.98f, -0.035f, false, false, 96};
+inline constexpr TextStyle displayXL{88, 800, 0.98f, -0.035f, false, false, 96};
+inline constexpr TextStyle displayL{64, 800, 1.04f, -0.03f, false, false, 96};
+inline constexpr TextStyle displayM{56, 800, 1.04f, -0.03f, false, false, 96};
+inline constexpr TextStyle displayS{36, 800, 1.08f, -0.025f};
+inline constexpr TextStyle headline{28, 400, 1.15f, -0.02f};
+inline constexpr TextStyle title{22, 700, 1.2f, -0.018f};
 inline constexpr TextStyle sectionTitle{18, 700, 1.2f, -0.02f};
 inline constexpr TextStyle bodyL{15, 400, 1.5f, 0};
 inline constexpr TextStyle body{14, 600, 1.3f, 0};
@@ -160,8 +160,8 @@ inline constexpr TextStyle bodyRegular{14, 400, 1.3f, 0};
 inline constexpr TextStyle secondary{13, 400, 1.3f, 0};
 inline constexpr TextStyle caption{12, 400, 1.3f, 0};
 inline constexpr TextStyle tiny{11, 400, 1.3f, 0};
-inline constexpr TextStyle lyricActive{44, 800, 1.15f, -0.03f};
-inline constexpr TextStyle lyricInactive{28, 500, 1.15f, -0.03f};
+inline constexpr TextStyle lyricActive{44, 800, 1.18f, -0.025f};
+inline constexpr TextStyle lyricInactive{28, 600, 1.18f, -0.02f};
 // JetBrains Mono
 inline constexpr TextStyle monoLabel{10, 500, 1.3f, 0.14f, true, true};
 inline constexpr TextStyle monoMeta{11, 400, 1.3f, 0.06f, true};
@@ -190,7 +190,7 @@ public:
     static const wchar_t* displayFamily();
     static const wchar_t* monoFamily();
 
-    // The UI font (every non-mono style; Ayarlar › Görünüm › Yazı tipi): "" = the bundled Bricolage Grotesque, else an
+    // The UI font (every non-mono style; Ayarlar › Görünüm › Yazı tipi): "" = the bundled Inter, else an
     // installed family ("Segoe UI Variable", "Inter"). A family that is not installed (or not usable for text) keeps
     // the bundled one and returns false. A change clears the format cache and bumps generation(), so every Text
     // re-shapes at its next use; the caller relayouts the windows and bumps Theme::generation() for baked output.

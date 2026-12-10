@@ -351,7 +351,7 @@ void Button::paint(Canvas& c) {
             // The accent (it follows the playing song's cover) instead of Windows' red; the glyph in whichever of ink /
             // white reads better on it.
             const Color fill = Color::lerp(acc.base, acc.pressed, p);
-            const Color ink = Color::rgb(0x0F0D0B), white = Color::rgb(0xFFFFFF);
+            const Color ink = Color::rgb(0x0B0B0C), white = Color::rgb(0xFFFFFF);
             const float lum = fill.luminance();
             const Color on = (lum + 0.05f) / (ink.luminance() + 0.05f) >= (white.luminance() + 0.05f) / (lum + 0.05f) ? ink : white;
             c.fillRounded(hit, gfx::radii().surface, fill.mulAlpha(std::max(h, p)));

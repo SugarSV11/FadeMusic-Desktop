@@ -82,8 +82,8 @@ void paintLyricsCard(Canvas& c, const Rect& r, CardContext& ctx, const LyricsCar
         ink = onColorInk(pal.vivid);
         c.fillRect(r, deepen(pal.deep, 0.08f, 0.4f));
         blurredCover(c, ctx, url, r, 72, u);
-        c.fillRect(r, Color::rgb(0x0F0D0B, 0.42f));
-        c.fillLinearGradient(r, {0, r.y + r.h * 0.4f}, {0, r.bottom()}, Color::rgb(0x0F0D0B, 0.f), Color::rgb(0x0F0D0B, 0.45f));
+        c.fillRect(r, Color::rgb(0x0B0B0C, 0.42f));
+        c.fillLinearGradient(r, {0, r.y + r.h * 0.4f}, {0, r.bottom()}, Color::rgb(0x0B0B0C, 0.f), Color::rgb(0x0B0B0C, 0.45f));
         break;
     case LyricsCard::Style::Dark:
         ink = darkInk(pal.vivid);

@@ -35,8 +35,8 @@ namespace fs = std::filesystem;
 
 namespace {
 
-std::wstring g_bundled = L"Bricolage Grotesque";   // the UI font without a choice (or its fallback)
-std::wstring g_display = L"Bricolage Grotesque";   // the UI font in use
+std::wstring g_bundled = L"Inter Variable";   // the UI font without a choice (or its fallback)
+std::wstring g_display = L"Inter Variable";   // the UI font in use
 std::wstring g_uiChoice;                           // Fonts::setUiFamily ("" = bundled)
 std::wstring g_mono = L"JetBrains Mono";
 uint64_t g_fontGeneration = 0;
@@ -647,7 +647,7 @@ void emphasizeRange(TextLayout* layout, uint32_t pos, uint32_t len, float weight
 
 void Fonts::init() {
     FcInit();
-    for (const auto& [res, file] : {std::pair{L"fonts/BricolageGrotesque.ttf", "BricolageGrotesque.ttf"},
+    for (const auto& [res, file] : {std::pair{L"fonts/Inter.ttf", "Inter.ttf"},
                                     std::pair{L"fonts/JetBrainsMono.ttf", "JetBrainsMono.ttf"}}) {
         const auto data = res::load(res);
         if (data.empty()) {
@@ -664,7 +664,7 @@ void Fonts::init() {
     if (g_context) pango_context_changed(g_context);
 
     if (!familyExists(toUtf8(g_bundled))) {
-        ST_LOG_WARN("fonts", "Bricolage Grotesque unavailable, falling back to the desktop font");
+        ST_LOG_WARN("fonts", "Inter unavailable, falling back to the desktop font");
         g_bundled = segoeFamily();
     }
     g_display = g_bundled;

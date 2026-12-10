@@ -77,26 +77,26 @@ ThemeSpec builtinDefault(bool light) {
     s.id = light ? "light" : "dark";
     Palette& p = s.palette;
     if (!light) {
-        p.bgBase = Color::rgb(0x0F0D0B), p.bgRaised = Color::rgb(0x161311), p.bgOverlay = Color::rgb(0x211D19);
-        p.bgSunken = Color::rgb(0x0A0908), p.bgElevated = Color::rgb(0x2A251F);
-        p.fgPrimary = Color::rgb(0xF3EDE4), p.fgSecondary = Color::rgb(0xA69E93), p.fgTertiary = Color::rgb(0x6B645B);
-        p.fgDisabled = Color::rgb(0x4A453F), p.fgInverse = Color::rgb(0x0F0D0B);
-        p.error = Color::rgb(0xFF5C5C), p.warning = Color::rgb(0xFFB547), p.success = Color::rgb(0x7CE0A6);
-        p.info = Color::rgb(0x7CE0FF), p.youtube = Color::rgb(0xFF3D3D);
+        p.bgBase = Color::rgb(0x0B0B0C), p.bgRaised = Color::rgb(0x151517), p.bgOverlay = Color::rgb(0x1C1C1E);
+        p.bgSunken = Color::rgb(0x000000), p.bgElevated = Color::rgb(0x2C2C2E);
+        p.fgPrimary = Color::rgb(0xFFFFFF), p.fgSecondary = Color::rgb(0x98989F), p.fgTertiary = Color::rgb(0x636366);
+        p.fgDisabled = Color::rgb(0x48484A), p.fgInverse = Color::rgb(0x0B0B0C);
+        p.error = Color::rgb(0xFF6B6B), p.warning = Color::rgb(0xF0B35A), p.success = Color::rgb(0x6FCF97);
+        p.info = Color::rgb(0x64D2FF), p.youtube = Color::rgb(0xFF3D3D);
         p.shadowCard = {0, 0, 0, 0.45f}, p.shadowMenu = {0, 0, 0, 0.55f}, p.shadowDialog = {0, 0, 0, 0.60f};
         p.shadowToast = {0, 0, 0, 0.50f}, p.shadowArt = {0, 0, 0, 0.50f};
-        s.accent = Color::rgb(0xDDFF47);
+        s.accent = Color::rgb(kBrandAccent);
     } else {
-        p.bgBase = Color::rgb(0xF4EFE6), p.bgRaised = Color::rgb(0xFBF8F2), p.bgOverlay = Color::rgb(0xFFFFFF);
-        p.bgSunken = Color::rgb(0xEAE4D9), p.bgElevated = Color::rgb(0xFFFFFF);
-        p.fgPrimary = Color::rgb(0x14110E), p.fgSecondary = Color::rgb(0x5E574F), p.fgTertiary = Color::rgb(0x8E867B);
-        p.fgDisabled = Color::rgb(0xB8B0A5), p.fgInverse = Color::rgb(0xF3EDE4);
-        p.error = Color::rgb(0xC8321F), p.warning = Color::rgb(0xB5730A), p.success = Color::rgb(0x1E8A55);
-        p.info = Color::rgb(0x0A7AA6), p.youtube = Color::rgb(0xD92626);
-        const Color ink = Color::rgb(0x14110E);
+        p.bgBase = Color::rgb(0xFFFFFF), p.bgRaised = Color::rgb(0xF5F5F7), p.bgOverlay = Color::rgb(0xFFFFFF);
+        p.bgSunken = Color::rgb(0xF2F2F7), p.bgElevated = Color::rgb(0xFFFFFF);
+        p.fgPrimary = Color::rgb(0x1C1C1E), p.fgSecondary = Color::rgb(0x6E6E73), p.fgTertiary = Color::rgb(0x86868B);
+        p.fgDisabled = Color::rgb(0xC7C7CC), p.fgInverse = Color::rgb(0xFFFFFF);
+        p.error = Color::rgb(0xD70015), p.warning = Color::rgb(0xB25000), p.success = Color::rgb(0x248A3D);
+        p.info = Color::rgb(0x0071A4), p.youtube = Color::rgb(0xD92626);
+        const Color ink = Color::rgb(0x1C1C1E);
         p.shadowCard = ink.withAlpha(0.14f), p.shadowMenu = ink.withAlpha(0.18f), p.shadowDialog = ink.withAlpha(0.22f);
         p.shadowToast = ink.withAlpha(0.16f), p.shadowArt = {0, 0, 0, 0.50f};
-        s.accent = Color::rgb(0xAED600);
+        s.accent = Color::rgb(kBrandAccentLight);
     }
     const Color fg = p.fgPrimary;
     p.hairSubtle = fg.withAlpha(0.06f), p.hairDefault = fg.withAlpha(0.10f), p.hairStrong = fg.withAlpha(0.16f);
@@ -252,7 +252,7 @@ float contrastRatio(Color fg, Color bg) {
 }
 
 Color onAccentFor(Color accent) {
-    const Color ink = Color::rgb(0x0F0D0B), paper = Color::rgb(0xF3EDE4);
+    const Color ink = Color::rgb(0x0B0B0C), paper = Color::rgb(0xFFFFFF);
     return contrastRatio(ink, accent) >= contrastRatio(paper, accent) ? ink : paper;
 }
 
