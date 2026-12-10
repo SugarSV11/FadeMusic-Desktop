@@ -21,7 +21,7 @@ using YoutubeExplode::Http::HttpResponse;
 
 std::shared_ptr<YoutubeExplode::Http::IHttpClient> client();
 
-// Dev / tests: SHADETUBE_OFFLINE=1 makes the shared transport (client(), getLimited(): YouTube, SponsorBlock, covers,
+// Dev / tests: FADEMUSIC_OFFLINE=1 makes the shared transport (client(), getLimited(): YouTube, SponsorBlock, covers,
 // Spotify, lyrics...) go through a proxy that refuses every connection, as if the PC were offline. The playback
 // engine's own stream downloads and the other private WinHTTP sessions (backup servers, radio, podcasts, listen
 // together) are not affected. Read once per process.
@@ -101,7 +101,7 @@ void cancelAll();
 // (streams, downloads, radio, podcasts): the process-wide share (DNS cache, TLS sessions), no signals,
 // http / https only (redirects too), the proxy's own CONNECT headers kept out of the header callback, and the app-wide
 // proxy for `url` (core/Proxy::applyToCurl). The caller adds the method, headers, callbacks, timeouts, decoding
-// (CURLOPT_ACCEPT_ENCODING) and redirects. SHADETUBE_OFFLINE is not applied (as with the private WinHTTP sessions on
+// (CURLOPT_ACCEPT_ENCODING) and redirects. FADEMUSIC_OFFLINE is not applied (as with the private WinHTTP sessions on
 // Windows). Any thread; call it again for a new URL on a reused handle.
 void prepareCurl(void* curl, const std::string& url);
 

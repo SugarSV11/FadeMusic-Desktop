@@ -1,6 +1,6 @@
 #pragma once
 // Android: the Java side of the app (android/app/src/main/java/.../MainActivity.java) as the native code sees it. The
-// activity loads libshadetube.so, hands over itself and its folders (app/main_android.cpp) and forwards the surface,
+// activity loads libfademusic.so, hands over itself and its folders (app/main_android.cpp) and forwards the surface,
 // touches, keys and typed text; native code calls back into it for what only Java can do (the soft keyboard, the
 // clipboard, opening links, the Spotify login's WebView, haptics). Every call into Java is made from the calling native
 // thread (attached on first use); the activity's methods hop to Android's main thread themselves when they must.

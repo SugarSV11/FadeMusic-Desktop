@@ -1,7 +1,7 @@
 // Live probe (developer tool): which InnerTube clients give a signed-in YouTube Music session the Premium audio
 // formats, and whether those URLs play past the first MB without a PO token or a solved n-parameter.
 //
-//   SHADETUBE_DATA_DIR=<sandbox> premiumprobe_test [videoId...]      (default: one music video)
+//   FADEMUSIC_DATA_DIR=<sandbox> premiumprobe_test [videoId...]      (default: one music video)
 //
 // Reads <profile>/ytmusic.dat (the session of Ayarlar › Bağlantılar › YouTube Music; DPAPI / the keyring key), asks
 // youtubei/v1/player as each client with that session, lists the audio formats (itag, codec, kbps, plain URL or
@@ -167,11 +167,11 @@ void probe(const app::ytmh::Cookies& jar, const Client& c, const std::string& vi
 }
 
 // The library's own path (YoutubeClientOptions::signedInHeaders): the manifest the app would get, URLs deciphered.
-// --node-debug: like NodeJsEngine, but keeps each script and Node's error output in SHADETUBE_PROBE_JS_DIR.
+// --node-debug: like NodeJsEngine, but keeps each script and Node's error output in FADEMUSIC_PROBE_JS_DIR.
 class DebugNodeEngine final : public YoutubeExplode::JavaScript::IJsEngine {
 public:
     std::string evaluate(const std::string& script) override {
-        const char* dir = std::getenv("SHADETUBE_PROBE_JS_DIR");
+        const char* dir = std::getenv("FADEMUSIC_PROBE_JS_DIR");
         const std::string base = std::string(dir ? dir : ".") + "/script" + std::to_string(++count_);
         { std::ofstream(base + ".js", std::ios::binary) << script; }
         const std::string runner = "const fs=require('fs'),vm=require('vm');"

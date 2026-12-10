@@ -21,7 +21,7 @@ class Widget;
 
 namespace motion {
 // Windows' client-area animations (SPI_GETCLIENTAREAANIMATION), read once and again on WM_SETTINGCHANGE
-// (refreshSystemAnimations()). SHADETUBE_CLIENT_ANIM=0 / 1 overrides the system value (tests, screenshots).
+// (refreshSystemAnimations()). FADEMUSIC_CLIENT_ANIM=0 / 1 overrides the system value (tests, screenshots).
 bool systemAnimations();
 void refreshSystemAnimations();
 void setSystemAnimations(bool on);   // tests: replaces the system value until the next refresh
@@ -49,7 +49,7 @@ private:
 };
 
 // ---------------------------------------------------------------------------------------------------
-// The playing indicator: four bars that move while a song plays (ShadeTube-Design animations/equalizer, drawn in code)
+// The playing indicator: four bars that move while a song plays (FadeMusic-Design animations/equalizer, drawn in code)
 // and freeze where they are when it pauses.
 namespace equalizer {
 // Repaint interval while the bars move: the seek wave's (kWaveFrameMs), so a playing list adds no frames of its own to

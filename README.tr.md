@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="assets/logo/logo-mark.svg" width="96" alt="ShadeTube logosu" />
+<img src="assets/logo/logo-mark.svg" width="96" alt="FadeMusic logosu" />
 
-# ShadeTube
+# FadeMusic
 
 **YouTube Music kataloğu ve kendi kitaplığın — Windows, Linux, macOS ve Android için hızlı, yerel bir uygulamada.**<br/>
 Electron yok, telemetri yok. Sıfırdan C++ ile yazılmış, yaklaşık 20 MB'lık tek bir exe.
 
-[![Sürüm](https://img.shields.io/github/v/release/shadesofdeath/ShadeTube?style=flat-square&color=DDFF47&labelColor=0F0D0B&label=s%C3%BCr%C3%BCm)](https://github.com/shadesofdeath/ShadeTube/releases/latest)
-[![İndirme](https://img.shields.io/github/downloads/shadesofdeath/ShadeTube/total?style=flat-square&color=DDFF47&labelColor=0F0D0B&label=indirme)](https://github.com/shadesofdeath/ShadeTube/releases)
+[![Sürüm](https://img.shields.io/github/v/release/SugarSV11/FadeMusic-Desktop?style=flat-square&color=DDFF47&labelColor=0F0D0B&label=s%C3%BCr%C3%BCm)](https://github.com/SugarSV11/FadeMusic-Desktop/releases/latest)
+[![İndirme](https://img.shields.io/github/downloads/SugarSV11/FadeMusic-Desktop/total?style=flat-square&color=DDFF47&labelColor=0F0D0B&label=indirme)](https://github.com/SugarSV11/FadeMusic-Desktop/releases)
 [![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011-DDFF47?style=flat-square&labelColor=0F0D0B)](#-indir)
 [![Linux](https://img.shields.io/badge/Linux-x86__64-DDFF47?style=flat-square&labelColor=0F0D0B)](#linux)
 [![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon-DDFF47?style=flat-square&labelColor=0F0D0B)](#macos)
@@ -16,21 +16,21 @@ Electron yok, telemetri yok. Sıfırdan C++ ile yazılmış, yaklaşık 20 MB'l�
 [![Lisans](https://img.shields.io/badge/lisans-BSD--4--Clause-DDFF47?style=flat-square&labelColor=0F0D0B)](LICENSE)
 [![Bir kahve ısmarla](https://img.shields.io/badge/Bir%20kahve%20%C4%B1smarla-destek%20ol-DDFF47?style=flat-square&logo=buymeacoffee&logoColor=DDFF47&labelColor=0F0D0B)](https://buymeacoffee.com/berkayay)
 
-[**Web sitesi**](https://shadesofdeath.github.io/ShadeTube/?lang=tr) ·
-[**İndir**](https://github.com/shadesofdeath/ShadeTube/releases/latest) ·
+[**Web sitesi**](https://github.com/SugarSV11/FadeMusic-Desktop?lang=tr) ·
+[**İndir**](https://github.com/SugarSV11/FadeMusic-Desktop/releases/latest) ·
 [Özellikler](#-özellikler) ·
 [Ekran görüntüleri](#-ekran-görüntüleri) ·
 [SSS](#-sss) ·
 [Kaynaktan derleme](docs/DEVELOPMENT.md) ·
 [English](README.md)
 
-<img src="site/img/artist.webp" alt="ShadeTube: sanatçı sayfası" />
+<img src="site/img/artist.webp" alt="FadeMusic: sanatçı sayfası" />
 
 </div>
 
 ---
 
-ShadeTube bir Windows müzik çalardır. YouTube Music'i ya da açık MusicBrainz kataloğunu hesapsız gezersin;
+FadeMusic bir Windows müzik çalardır. YouTube Music'i ya da açık MusicBrainz kataloğunu hesapsız gezersin;
 kitaplığın kendi bilgisayarında durur, Spotify kitaplığını da Spotify'ın veri dışa aktarımından getirirsin. Her şarkı
 eşleşen YouTube kaydından çalar. Bir pencereye gömülmüş web sayfası değildir: arayüzün tamamı Direct2D ile çizilir,
 anında açılır ve hafif kalır.
@@ -52,11 +52,11 @@ anında açılır ve hafif kalır.
   hesap da bizim bir sunucumuz da gerekmez (uçtan uca şifreli). Misafirler şarkı ekler, çalmayı kimin
   yöneteceğine oturum sahibi karar verir. Podcast bölümleri ve radyo istasyonları da paylaşılır; oturum yeniden
   başlatmada sürer.
-- 📱 **Telefondan kumanda** — QR kodu tara, aynı Wi-Fi'daki telefonunun tarayıcısından ShadeTube'u yönet: çalma, ses,
+- 📱 **Telefondan kumanda** — QR kodu tara, aynı Wi-Fi'daki telefonunun tarayıcısından FadeMusic'u yönet: çalma, ses,
   sıra, arama, kitaplığın. Hiçbir şey yüklemen gerekmez; **Bu tarayıcıda çal** ise sekmeyi kendi başına bir oynatıcı
   yapar (web oynatıcı, kısa bir kodla eşleşir).
 - 📺 **Cihazda çal** — Chromecast'te, Google / Nest hoparlörde, Android TV'de, DLNA TV ya da alıcıda veya Sonos
-  hoparlörde çal; ShadeTube kumanda olarak kalır (kuyruk, ileri sarma, ses, sözler), "Bu bilgisayar" çalmayı aynı
+  hoparlörde çal; FadeMusic kumanda olarak kalır (kuyruk, ileri sarma, ses, sözler), "Bu bilgisayar" çalmayı aynı
   saniyeden geri getirir.
 - 🔎 **Her şeyi ara** — şarkı, albüm, sanatçı ve çalma listesi; "en iyi sonuç" kartı ve yazarken güncellenen
   sonuçlarla.
@@ -84,7 +84,7 @@ anında açılır ve hafif kalır.
   an çalan şarkı.
 - 🎚️ **Ses** — hazır ayarlı 10 bantlı ekolayzer, akıllı şarkı geçişi (albümler kesintisiz kalır, sessiz bitişler
   atlanır), her şarkıyı aynı seviyede çalan ses dengeleme, tonu bozmadan çalma hızı ve çıkış aygıtı seçimi.
-  YouTube'un en iyi sesini (Opus) ShadeTube kendisi çözer; isteğe bağlı WASAPI özel modu her şarkıyı kendi örnekleme
+  YouTube'un en iyi sesini (Opus) FadeMusic kendisi çözer; isteğe bağlı WASAPI özel modu her şarkıyı kendi örnekleme
   hızında çalar. YouTube Premium hesabı ve YouTube Music girişiyle **Maksimum** kalite Premium'un 256 kbps sesini
   çalar. Oynatıcı çubuğundaki bir rozet çalanın kodek ve bit hızını gösterir.
 - 🔀 **AutoMix** — şarkılar bir DJ miksi gibi birbirine akar: vuruşlar, ölçüler ve cümleler bulunur, sonraki
@@ -98,7 +98,7 @@ anında açılır ve hafif kalır.
   süz (`tür:rock`).
 - 🙈 **Gizli oturum ve kulaklık** — gizli oturum hiçbir şey kaydetmez (geçmiş, istatistik, scrobble, Discord);
   kulaklık ya da Bluetooth kulaklık ayrılınca müzik durur, aramalarda ses kısılabilir ya da duraklatılabilir.
-- ⬇️ **Çevrimdışı indirme** — şarkıları ShadeTube'un içinde çevrimdışı çalmak için indir: akışın orijinal sesi,
+- ⬇️ **Çevrimdışı indirme** — şarkıları FadeMusic'un içinde çevrimdışı çalmak için indir: akışın orijinal sesi,
   yeniden kodlanmadan, uygulamanın kendi veri klasöründe saklanır; SponsorBlock bölümleri indirilen şarkı çalarken
   (çevrimdışıyken de) atlanır. Dinlediğin şarkılar boyutu sınırlı bir
   önbellekte tutulur ve anında (çevrimdışıyken de) başlar; Beğenilen Şarkılar,
@@ -112,7 +112,7 @@ anında açılır ve hafif kalır.
 - 📑 **Bölümler ve dökümler** — podcast bölümleri ilerleme çubuğunda ve kendi sekmesinde, konuşmacı adlarıyla senkron
   dökümler; sohbet programları için "Sessizliği kısalt" ve "Ses netleştirme", istersen programa özel.
 - 🎬 **Video modu** — şarkının klibini Şimdi Çalıyor'da ya da her zaman üstte duran kendi penceresinde izle; görüntü
-  ShadeTube'un kendi sesine uyar (ekolayzer, geçiş ve hız çalışmaya devam eder). Yalnızca ses olarak yüklenmiş
+  FadeMusic'un kendi sesine uyar (ekolayzer, geçiş ve hız çalışmaya devam eder). Yalnızca ses olarak yüklenmiş
   şarkılarda resmi klip bulunur ve sese hizalanır.
 - 👆 **Şarkı önizleme** — bir şarkıya, albüme, listeye ya da sanatçıya basılı tut, 20 saniyesini dinle; bırakınca
   çalan şarkı kaldığı yerden devam eder.
@@ -145,11 +145,11 @@ anında açılır ve hafif kalır.
 - 📋 **Bağlantı yapıştır** — Ara'ya (ya da her yerde Ctrl+V ile) yapıştırdığın YouTube, YouTube Music veya MusicBrainz
   bağlantısı albümü, listeyi ya da sanatçıyı açar; şarkıyı veya videoyu çalar.
 - 🛟 **Yedek ses kaynağı** — YouTube çalışmazsa Piped / Invidious sunucuları, sonra SoundCloud (varsayılan olarak kapalı).
-- 🌐 **Proxy** — ShadeTube'un tüm trafiğini bir HTTP ya da SOCKS5 proxy üzerinden gönder (kullanıcı adı ve
+- 🌐 **Proxy** — FadeMusic'un tüm trafiğini bir HTTP ya da SOCKS5 proxy üzerinden gönder (kullanıcı adı ve
   parolayla) ya da sistem proxy'sini yok say; değişiklikler hemen uygulanır, "Bağlantıyı test et" çalışıp çalışmadığını söyler.
 - 🌍 **12 dil** — Türkçe, English, Deutsch, Español, Français, Português (BR), Русский, Українська,
   Bahasa Indonesia, 日本語, 한국어, 简体中文.
-- 🎧 **Şarkıyı tanı** — ShadeTube bilgisayarında (bir video, bir oyun) ya da odada çalan şarkıyı birkaç saniye dinler
+- 🎧 **Şarkıyı tanı** — FadeMusic bilgisayarında (bir video, bir oyun) ya da odada çalan şarkıyı birkaç saniye dinler
   ve hangi şarkı olduğunu söyler; bilgisayarından yalnızca bir parmak izi çıkar.
 - ✍️ **Söz araçları** — düz sözleri şarkıya eşlik ederek kendin zamanla (istersen LRCLIB'e gönder), Japonca, Korece ve
   Kiril sözleri Latin harfleriyle oku, hatırladığın bir dizeden şarkıyı bul.
@@ -178,14 +178,14 @@ anında açılır ve hafif kalır.
 | ![Açık tema](site/img/light.webp) | ![Kurulum](site/img/setup.webp) |
 | **Açık tema** — altı hazır tema ya da kendi teman | **Kurulum** — uygulamanın kendi tasarımında |
 
-Daha fazlası, tam boyutta: [sitedeki galeri](https://shadesofdeath.github.io/ShadeTube/?lang=tr#gallery).
+Daha fazlası, tam boyutta: [sitedeki galeri](https://github.com/SugarSV11/FadeMusic-Desktop?lang=tr#gallery).
 
 ## ⬇ İndir
 
-1. [Son sürümden](https://github.com/shadesofdeath/ShadeTube/releases/latest) **`ShadeTube-<sürüm>-setup.exe`**
+1. [Son sürümden](https://github.com/SugarSV11/FadeMusic-Desktop/releases/latest) **`FadeMusic-<sürüm>-setup.exe`**
    (kullanıcına kurar: Başlat menüsü, isteğe bağlı masaüstü kısayolu, Windows'un yüklü uygulamalarında görünür; yönetici
-   izni gerekmez) ya da **`ShadeTube-<sürüm>-win64.zip`** (taşınabilir: bir klasöre çıkar) dosyasını indir.
-2. Kurulumu ya da zip'teki **`ShadeTube.exe`**'yi çalıştır. Exe henüz imzalı olmadığı için Windows SmartScreen "bilinmeyen yayımcı"
+   izni gerekmez) ya da **`FadeMusic-<sürüm>-win64.zip`** (taşınabilir: bir klasöre çıkar) dosyasını indir.
+2. Kurulumu ya da zip'teki **`FadeMusic.exe`**'yi çalıştır. Exe henüz imzalı olmadığı için Windows SmartScreen "bilinmeyen yayımcı"
    uyarısı verebilir: **Ek bilgi → Yine de çalıştır**.
 3. **YouTube Music ile keşfet** ya da **MusicBrainz ile keşfet**'i seç; hesap gerekmez. Spotify'dan mı geliyorsun?
    **Spotify kitaplığını içe aktar…** onu Spotify'ın veri dışa aktarımından getirir (bkz. [SSS](#-sss)).
@@ -193,13 +193,13 @@ Daha fazlası, tam boyutta: [sitedeki galeri](https://shadesofdeath.github.io/Sh
 **Ya da bir paket yöneticisiyle:**
 
 ```powershell
-scoop bucket add shadetube https://github.com/shadesofdeath/ShadeTube
-scoop install shadetube/shadetube
-winget install shadesofdeath.ShadeTube   # paket winget'e kabul edildikten sonra
+scoop bucket add fademusic https://github.com/SugarSV11/FadeMusic-Desktop
+scoop install fademusic/fademusic
+winget install sugarsv11.FadeMusic   # paket winget'e kabul edildikten sonra
 ```
 
 Güncellemeler iki sürümde de günde bir kez denetlenir ve tek tıkla kurulur. Kurulum sessiz de çalışır
-(`ShadeTube-<sürüm>-setup.exe /S`).
+(`FadeMusic-<sürüm>-setup.exe /S`).
 
 **Gereksinimler:** Windows 10 (1809 ve sonrası) ya da Windows 11, 64 bit. İsteğe bağlı YouTube Music girişi
 (dinleme geçmişin için) Microsoft Edge WebView2 Runtime ister; Windows 11'de hazır gelir
@@ -207,16 +207,16 @@ Güncellemeler iki sürümde de günde bir kez denetlenir ve tek tıkla kurulur.
 
 ### Linux
 
-ShadeTube Linux'ta (x86_64) da çalışır: aynı uygulama, aynı çizimle, GTK 4 üzerinde.
-[Son sürümden](https://github.com/shadesofdeath/ShadeTube/releases/latest) sistemine uyan dosyayı indir (her birinin `.sha256`'sı
+FadeMusic Linux'ta (x86_64) da çalışır: aynı uygulama, aynı çizimle, GTK 4 üzerinde.
+[Son sürümden](https://github.com/SugarSV11/FadeMusic-Desktop/releases/latest) sistemine uyan dosyayı indir (her birinin `.sha256`'sı
 yanındadır):
 
 | Dosya | Nerede | Kurulum |
 |---|---|---|
-| `shadetube_<sürüm>-1.ubuntu24.04_amd64.deb` | Ubuntu 24.04 ve ona dayanan dağıtımlar (Linux Mint 22, Pop!_OS 24.04...) | `sudo apt install ./shadetube_*_amd64.deb` |
-| `shadetube_<sürüm>-1.ubuntu26.04_amd64.deb` | Ubuntu 26.04 ve ona dayanan dağıtımlar (MelloraOS) | aynı |
-| `ShadeTube-<sürüm>-x86_64.flatpak` | Flatpak olan her dağıtım (Fedora, Arch, openSUSE, Debian...) | `flatpak install --user ./ShadeTube-*-x86_64.flatpak` |
-| `ShadeTube-<sürüm>-x86_64.AppImage` | GTK 4.14 ve sonrası ile WebKitGTK 6.0 olan dağıtımlar | `chmod +x ShadeTube-*.AppImage`, sonra çalıştır |
+| `fademusic_<sürüm>-1.ubuntu24.04_amd64.deb` | Ubuntu 24.04 ve ona dayanan dağıtımlar (Linux Mint 22, Pop!_OS 24.04...) | `sudo apt install ./fademusic_*_amd64.deb` |
+| `fademusic_<sürüm>-1.ubuntu26.04_amd64.deb` | Ubuntu 26.04 ve ona dayanan dağıtımlar (MelloraOS) | aynı |
+| `FadeMusic-<sürüm>-x86_64.flatpak` | Flatpak olan her dağıtım (Fedora, Arch, openSUSE, Debian...) | `flatpak install --user ./FadeMusic-*-x86_64.flatpak` |
+| `FadeMusic-<sürüm>-x86_64.AppImage` | GTK 4.14 ve sonrası ile WebKitGTK 6.0 olan dağıtımlar | `chmod +x FadeMusic-*.AppImage`, sonra çalıştır |
 
 `.deb`'in ihtiyaç duyduklarını apt kurar. Flatpak ilk seferde GNOME çalışma ortamını Flathub'dan kurar (yaklaşık
 450 MB). AppImage kendi FFmpeg'ini taşır; GTK 4, WebKitGTK 6.0 (YouTube Music girişi), libcurl ve libsecret'i sistemden
@@ -224,21 +224,21 @@ kullanır, bunların kurulu olması gerekir: Ubuntu'da `sudo apt install libgtk-
 Arch'ta `sudo pacman -S gtk4 webkitgtk-6.0 libsecret`, Fedora'da `sudo dnf install gtk4 webkitgtk6.0 libsecret`. Güncellemek için yeni paketi
 aynı şekilde kur: uygulama içi güncelleyici yalnızca Windows'ta.
 
-Linux'ta henüz olmayanlar: güncellemeleri uygulamanın içinden kurmak (yeni sürüm çıkınca ShadeTube haber verir), özel
+Linux'ta henüz olmayanlar: güncellemeleri uygulamanın içinden kurmak (yeni sürüm çıkınca FadeMusic haber verir), özel
 kipte ses (Windows'ta WASAPI özel kip), görev çubuğu düğmeleri ve atlama listeleri, genel kısayol tuşları (medya
 tuşları masaüstü üzerinden çalışır), mini oynatıcıyı ya da video penceresini üstte tutmak, Japonca şarkı sözü
 romanizasyonunda kanji okunuşları (kana romanize edilir).
 
 ### macOS
 
-ShadeTube, Apple Silicon'lı Mac'lerde macOS 26 ve sonrasında çalışıyor: Linux'la aynı GTK 4 koduyla aynı uygulama.
-[Son sürümden](https://github.com/shadesofdeath/ShadeTube/releases/latest) **`ShadeTube-<sürüm>-arm64.dmg`**
-dosyasını (`.sha256`'sıyla) indir, aç ve **ShadeTube**'u **Uygulamalar** klasörüne sürükle.
+FadeMusic, Apple Silicon'lı Mac'lerde macOS 26 ve sonrasında çalışıyor: Linux'la aynı GTK 4 koduyla aynı uygulama.
+[Son sürümden](https://github.com/SugarSV11/FadeMusic-Desktop/releases/latest) **`FadeMusic-<sürüm>-arm64.dmg`**
+dosyasını (`.sha256`'sıyla) indir, aç ve **FadeMusic**'u **Uygulamalar** klasörüne sürükle.
 
 Uygulamanın henüz Apple Developer ID imzası yok, bu yüzden macOS onu ilk açışta engeller. Bir kereliğine:
 
-1. ShadeTube'u aç. macOS, Apple kötü amaçlı yazılım denetimi yapamadığı için açılmadığını söyler: **Bitti**'ye tıkla.
-2. **Sistem Ayarları → Gizlilik ve Güvenlik**'i aç ve **Güvenlik** bölümüne in. ShadeTube'un engellendiğini söyleyen
+1. FadeMusic'u aç. macOS, Apple kötü amaçlı yazılım denetimi yapamadığı için açılmadığını söyler: **Bitti**'ye tıkla.
+2. **Sistem Ayarları → Gizlilik ve Güvenlik**'i aç ve **Güvenlik** bölümüne in. FadeMusic'un engellendiğini söyleyen
    satırın yanında **Yine de Aç**'a tıkla.
 3. Bir kez daha **Yine de Aç**'a tıkla ve parolan ya da Touch ID ile onayla.
 
@@ -247,10 +247,10 @@ bildirimler de izin ister.
 
 macOS pencere düğmeleri, menü çubuğu (⌘Q, ⌘,), menü çubuğu simgesi, Denetim Merkezi'nde Şimdi Çalıyor, medya tuşları,
 bildirimler, ⌘ kısayolları, oturum açılınca başlatma, şarkı tanıma (mikrofon ve sistem sesi) ve kulaklık çıkınca
-duraklatma var. Kitaplığın ve oturumun `~/.local/share/ShadeTube`, ayarlar `~/.config/ShadeTube`, önbellek
-`~/.cache/ShadeTube` içindedir (Linux'taki gibi); kaldırmak için ShadeTube'u Uygulamalar'dan Çöp Sepeti'ne taşı ve bu
+duraklatma var. Kitaplığın ve oturumun `~/.local/share/FadeMusic`, ayarlar `~/.config/FadeMusic`, önbellek
+`~/.cache/FadeMusic` içindedir (Linux'taki gibi); kaldırmak için FadeMusic'u Uygulamalar'dan Çöp Sepeti'ne taşı ve bu
 klasörleri sil. macOS'ta henüz olmayanlar: Developer ID imzası, Intel Mac'ler ve güncellemeleri uygulamanın içinden
-kurmak (ShadeTube yeni sürüm çıkınca haber verir). macOS desteği [@bastiman85](https://github.com/bastiman85)'in
+kurmak (FadeMusic yeni sürüm çıkınca haber verir). macOS desteği [@bastiman85](https://github.com/bastiman85)'in
 katkısıdır.
 
 Kendin derlemek için gereken Homebrew paketleri ve derleme adımları [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#macos)'de,
@@ -258,12 +258,12 @@ neyin nasıl çalıştığı [3.88](docs/DEVELOPMENT.md#388-macos-port)'de.
 
 ### Android
 
-ShadeTube, 64 bit ARM (arm64) telefonlarda Android 10 ve sonrasında çalışır: telefona uyan düzeniyle (alt gezinme,
-dokunma hareketleri) aynı uygulama. Telefonundan [son sürümü](https://github.com/shadesofdeath/ShadeTube/releases/latest)
-aç, **`ShadeTube-<sürüm>-android.apk`** dosyasını (`.sha256`'sıyla) indir ve aç. İlk seferde Android, tarayıcının ya
+FadeMusic, 64 bit ARM (arm64) telefonlarda Android 10 ve sonrasında çalışır: telefona uyan düzeniyle (alt gezinme,
+dokunma hareketleri) aynı uygulama. Telefonundan [son sürümü](https://github.com/SugarSV11/FadeMusic-Desktop/releases/latest)
+aç, **`FadeMusic-<sürüm>-android.apk`** dosyasını (`.sha256`'sıyla) indir ve aç. İlk seferde Android, tarayıcının ya
 da dosya yöneticinin uygulama yükleyip yükleyemeyeceğini sorar: izin ver, sonra **Yükle**'ye dokun.
 
-ShadeTube yeni sürüm çıkınca haber verir ve uygulamanın içinden kurar; Android onay ister (ilk seferde ShadeTube'un
+FadeMusic yeni sürüm çıkınca haber verir ve uygulamanın içinden kurar; Android onay ister (ilk seferde FadeMusic'un
 uygulama yüklemesine izin vermeni de). Android'de olmayanlar: mini oynatıcı ve öbür pencereler, yayınlama (cast),
 telefondan kumanda (uygulama zaten telefonda), çıkış aygıtı seçimi, masaüstü bildirimleri (medya bildirimi çalışır),
 Discord durumu, dosya pencereleri ve sistem sesinden şarkı tanıma (mikrofon çalışır).
@@ -278,35 +278,35 @@ klasörünü veya `.json` dosyalarını) göster. Beğenilen şarkılar, çalma 
 sanatçılar kitaplığına eklenir; Spotify'a hiçbir şey gönderilmez. Spotify dinleme geçmişin (Extended streaming
 history) **İstatistikler**'den içe aktarılır.
 
-**Şifrem güvende mi?** ShadeTube şifreni hiç görmez. Tek giriş, isteğe bağlı YouTube Music girişi (dinleme geçmişin,
-beğenilerin ve çalma listelerin için), Google'ın kendi sayfasında yapılır; ShadeTube yalnızca oturum çerezlerini,
-Windows DPAPI ile şifreleyip `%LOCALAPPDATA%\ShadeTube` içinde saklar.
+**Şifrem güvende mi?** FadeMusic şifreni hiç görmez. Tek giriş, isteğe bağlı YouTube Music girişi (dinleme geçmişin,
+beğenilerin ve çalma listelerin için), Google'ın kendi sayfasında yapılır; FadeMusic yalnızca oturum çerezlerini,
+Windows DPAPI ile şifreleyip `%LOCALAPPDATA%\FadeMusic` içinde saklar.
 
 **Bir şarkı yanlış sürümden çalıyor.** Sağ tıkla → **YouTube kaynağını değiştir** ya da Şimdi Çalıyor ekranında
 **Yanlış eşleşme?**. Seçimin hatırlanır.
 
-**Dosyalarım nerede?** Ayarlar, kitaplık ve önbellek: `%LOCALAPPDATA%\ShadeTube`. ShadeTube'un içinde çevrimdışı
-çalmak için indirilenler: `%LOCALAPPDATA%\ShadeTube\downloads` (0.18'den önce indirilenler kaydedildikleri yerde
-kalır). Çökme raporları (hiçbir yere gönderilmez): `%LOCALAPPDATA%\ShadeTube\crashes`.
+**Dosyalarım nerede?** Ayarlar, kitaplık ve önbellek: `%LOCALAPPDATA%\FadeMusic`. FadeMusic'un içinde çevrimdışı
+çalmak için indirilenler: `%LOCALAPPDATA%\FadeMusic\downloads` (0.18'den önce indirilenler kaydedildikleri yerde
+kalır). Çökme raporları (hiçbir yere gönderilmez): `%LOCALAPPDATA%\FadeMusic\crashes`.
 
-**Nasıl kaldırırım?** Kurduysan: Windows Ayarlar → Uygulamalar → Yüklü uygulamalar → ShadeTube → Kaldır.
-Taşınabilir kullanımda: `ShadeTube.exe`'yi ve `%LOCALAPPDATA%\ShadeTube` klasörünü sil.
+**Nasıl kaldırırım?** Kurduysan: Windows Ayarlar → Uygulamalar → Yüklü uygulamalar → FadeMusic → Kaldır.
+Taşınabilir kullanımda: `FadeMusic.exe`'yi ve `%LOCALAPPDATA%\FadeMusic` klasörünü sil.
 
 **Linux sürümü var mı?** Evet (x86_64): sürümler sayfasında Ubuntu 24.04 / 26.04 ve onlara dayanan dağıtımlar için
-`.deb`, bir Flatpak ve bir AppImage bulunur; henüz olmayanlar için [Linux](#linux) bölümüne bak. Linux'ta kitaplığın ve oturumun `~/.local/share/ShadeTube`, ayarlar
-`~/.config/ShadeTube`, önbellek `~/.cache/ShadeTube` içindedir (Flatpak bunları
-`~/.var/app/io.github.shadesofdeath.ShadeTube/` altında tutar), indirilenler `~/.local/share/ShadeTube/downloads`
-içinde. Kaldırmak için `sudo apt remove shadetube` ya da `flatpak uninstall io.github.shadesofdeath.ShadeTube`.
+`.deb`, bir Flatpak ve bir AppImage bulunur; henüz olmayanlar için [Linux](#linux) bölümüne bak. Linux'ta kitaplığın ve oturumun `~/.local/share/FadeMusic`, ayarlar
+`~/.config/FadeMusic`, önbellek `~/.cache/FadeMusic` içindedir (Flatpak bunları
+`~/.var/app/io.github.sugarsv11.FadeMusic/` altında tutar), indirilenler `~/.local/share/FadeMusic/downloads`
+içinde. Kaldırmak için `sudo apt remove fademusic` ya da `flatpak uninstall io.github.sugarsv11.FadeMusic`.
 macOS (Apple Silicon) için bkz. [macOS](#macos).
 
-**ShadeTube'u yapay zekâ mı yazıyor?** Evet. Kodun çoğunu Anthropic'in yapay zekâ modeli Claude yazıyor; commit'lerde
-de ortak yazar olarak görünüyor. ShadeTube'un ne olacağına ben karar veriyorum ve her değişikliği yayından önce test
+**FadeMusic'u yapay zekâ mı yazıyor?** Evet. Kodun çoğunu Anthropic'in yapay zekâ modeli Claude yazıyor; commit'lerde
+de ortak yazar olarak görünüyor. FadeMusic'un ne olacağına ben karar veriyorum ve her değişikliği yayından önce test
 ediyorum; kaynak kodun tamamı herkesin okuyup değerlendirmesi için burada. Bir müzik çaları iyi yapan hızlı, kararlı ve
 gizliliğe saygılı olmasıdır — eksik bulduğun bir kod olursa issue ya da pull request açman yeterli.
 
 ## 🔒 Gizlilik
 
-ShadeTube'un sunucusu yoktur ve hiçbir veri toplamaz. Doğrudan şunlarla konuşur: YouTube (ses), LRCLIB (sözler),
+FadeMusic'un sunucusu yoktur ve hiçbir veri toplamaz. Doğrudan şunlarla konuşur: YouTube (ses), LRCLIB (sözler),
 SponsorBlock (bölümler; video açık edilmeden, hash önekiyle sorulur), MusicBrainz / Cover Art Archive / ListenBrainz
 (açık katalog, krediler ve yakında çıkacaklar) ve GitHub (güncelleme denetimi). Podcastler,
 Apple'ın podcast dizinini (arama ve listeler) ve her programın kendi besleme ve ses sunucusunu yalnızca sen açınca
@@ -326,25 +326,25 @@ Discord ve Piped / Invidious / SoundCloud yalnızca sen açarsan kullanılır.
 build.bat Release
 ```
 
-Tek exe `build\Release\bin\ShadeTube.exe` olarak çıkar. Linux'ta [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#1-build-and-run)'deki
+Tek exe `build\Release\bin\FadeMusic.exe` olarak çıkar. Linux'ta [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#1-build-and-run)'deki
 derleme bağımlılıklarını kur, sonra `cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build/release`;
 `.deb`, AppImage ve Flatpak'i `tools/package-linux.sh` yapar. macOS'ta orada listelenen Homebrew paketlerini kur,
 sonra `./build-mac.sh Release && packaging/macos/make-app.sh build/mac-release` komutu
-`build/mac-release/ShadeTube.app`'i yapar. Mimari, kurallar, testler ve sürüm yayınlama
+`build/mac-release/FadeMusic.app`'i yapar. Mimari, kurallar, testler ve sürüm yayınlama
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)'de; sürüm notları [CHANGELOG.md](CHANGELOG.md)'de. Çeviriler
 [`assets/i18n`](assets/i18n) klasöründe (anahtar Türkçe metindir) — düzeltmelere açığız.
 Katkı vermek ister misin? Hata bildirimi ve PR'lar için [CONTRIBUTING.md](CONTRIBUTING.md)'ye bak.
 
 ## ⚖️ Yasal uyarı
 
-ShadeTube bağımsız bir projedir; Spotify, YouTube, Google ya da bağlandığı diğer servislerle bir bağlantısı
+FadeMusic bağımsız bir projedir; Spotify, YouTube, Google ya da bağlandığı diğer servislerle bir bağlantısı
 yoktur ve onlar tarafından desteklenmez. Tüm markalar sahiplerine aittir. YouTube'un ve YouTube Music'in web uç
 noktalarını resmî olmayan yoldan kullanır — kullanım sorumluluğu sana aittir; kullandığın servislerin koşullarına ve
 sanatçıların haklarına saygı göster.
 
-## ☕ ShadeTube'u destekle
+## ☕ FadeMusic'u destekle
 
-ShadeTube ücretsiz, reklamsız ve hiçbir veri toplamıyor; tek bir kişi boş zamanında geliştiriyor. Her gün
+FadeMusic ücretsiz, reklamsız ve hiçbir veri toplamıyor; tek bir kişi boş zamanında geliştiriyor. Her gün
 kullandığın oynatıcı olduysa bana bir kahve ısmarlayabilirsin — güncellemelerin sürmesine yardım eder. Teşekkürler!
 
 <a href="https://buymeacoffee.com/berkayay"><img src="https://img.shields.io/badge/Bir%20kahve%20%C4%B1smarla-buymeacoffee.com%2Fberkayay-DDFF47?style=for-the-badge&logo=buymeacoffee&logoColor=0F0D0B&labelColor=DDFF47&color=0F0D0B" alt="Bir kahve ısmarla" /></a>
@@ -369,8 +369,8 @@ oynatıcı), [@deDannyHH](https://github.com/deDannyHH) (Maksimum ses kalitesi, 
 arka planda grafiklerin bırakılması ve YouTube Music geçmişini gerçek bir hesapla denemesi),
 [@aziz-mokni](https://github.com/aziz-mokni) (Android sürümü) ve [@lucasdmarshall](https://github.com/lucasdmarshall)
 (öğrenen öneriler). Hataları ve fikirleri
-[issue'larda](https://github.com/shadesofdeath/ShadeTube/issues) bildiren herkese de teşekkürler. Tüm katkıda
-bulunanlar: [contributors](https://github.com/shadesofdeath/ShadeTube/graphs/contributors).
+[issue'larda](https://github.com/SugarSV11/FadeMusic-Desktop/issues) bildiren herkese de teşekkürler. Tüm katkıda
+bulunanlar: [contributors](https://github.com/SugarSV11/FadeMusic-Desktop/graphs/contributors).
 
 ## 📄 Lisans
 

@@ -1,4 +1,4 @@
-// ShadeTube site: motion. No dependencies. Everything stands still with "reduce motion", and the hero's canvas sleeps
+// FadeMusic site: motion. No dependencies. Everything stands still with "reduce motion", and the hero's canvas sleeps
 // while it is off screen or the tab is hidden.
 //   - the hero's sound floor: a spectrogram of a made-up song flying toward you, the app floating above it
 //   - the stage that settles as you scroll, the phones that open like a fan, the tour's sticky screen
@@ -525,7 +525,7 @@
   // ---- GitHub stars beside the GitHub link ----
   var stars = doc.querySelector(".js-stars");
   if (stars && win.fetch && location.protocol !== "file:") {
-    fetch("https://api.github.com/repos/shadesofdeath/ShadeTube", { headers: { Accept: "application/vnd.github+json" } })
+    fetch("https://api.github.com/repos/SugarSV11/FadeMusic-Desktop", { headers: { Accept: "application/vnd.github+json" } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (repo) {
         if (!repo || !repo.stargazers_count) return;

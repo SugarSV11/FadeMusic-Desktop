@@ -651,7 +651,7 @@ void addPinnedShelf(ui::Column* c, const std::function<std::optional<Item>(const
 
 void openSupportPage() {
     ST_LOG_INFO("support", "opening {}", toUtf8(kSupportUrl));
-    if (wchar_t buf[8]; GetEnvironmentVariableW(L"SHADETUBE_NO_BROWSER", buf, 8) > 0) return;   // dev: logged only
+    if (wchar_t buf[8]; GetEnvironmentVariableW(L"FADEMUSIC_NO_BROWSER", buf, 8) > 0) return;   // dev: logged only
     sysopen::url(std::wstring_view(kSupportUrl));
 }
 
@@ -666,8 +666,8 @@ namespace {
 class SupportCard : public ui::Widget {
 public:
     SupportCard()
-        : title_(tr(L"ShadeTube'a destek ol"), type::body.withSize(15)),
-          text_(tr(L"ShadeTube reklamsız, ücretsiz ve tek bir geliştiricinin emeği. Gelişmeye devam etmesi için bir kahve "
+        : title_(tr(L"FadeMusic'a destek ol"), type::body.withSize(15)),
+          text_(tr(L"FadeMusic reklamsız, ücretsiz ve tek bir geliştiricinin emeği. Gelişmeye devam etmesi için bir kahve "
                    L"ısmarlayabilirsin."),
                 type::secondary) {
         gfx::TextOptions wrap;

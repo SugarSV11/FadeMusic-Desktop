@@ -45,7 +45,7 @@ bool onCtrlWheel(float delta);
 bool compactLists();                       // Settings::compactLists
 void setCompactLists(bool on);             // saves and re-lays out the main window
 
-// Dev check without a keyboard (docs/DEVELOPMENT.md 5.4): SHADETUBE_KEYS_DEMO="<ms>:<combo>[,<combo>…]" presses the key
+// Dev check without a keyboard (docs/DEVELOPMENT.md 5.4): FADEMUSIC_KEYS_DEMO="<ms>:<combo>[,<combo>…]" presses the key
 // combos (text form, "Ctrl+NumAdd", "Ctrl+Shift+4") through the main window's shortcut dispatch, the first after <ms>
 // and the rest 300 ms apart; "action:<id>" runs that action. App calls it once the main window exists.
 void scheduleKeysDemo();

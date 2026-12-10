@@ -32,7 +32,7 @@ public:
     static constexpr double kSlideMs = 220, kSharedMs = 240, kReplaceMs = 180;
     static constexpr float kInShift = 24, kOutShift = 12;
 
-    // `scale` > 1 stretches every duration (dev: SHADETUBE_MOTION_SCALE, slow motion for screenshots).
+    // `scale` > 1 stretches every duration (dev: FADEMUSIC_MOTION_SCALE, slow motion for screenshots).
     void start(PageNav nav, bool shared, double now, double scale = 1);
     void stop() { running_ = false; }
     bool running(double now) const { return running_ && now < start_ + duration_; }

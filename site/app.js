@@ -1,4 +1,4 @@
-// ShadeTube site: language switching, icons, small interactions. No dependencies, no tracking.
+// FadeMusic site: language switching, icons, small interactions. No dependencies, no tracking.
 (function () {
   "use strict";
   var LANGS = [
@@ -6,7 +6,7 @@
     ["pt", "Português (BR)"], ["ru", "Русский"], ["uk", "Українська"], ["id", "Bahasa Indonesia"],
     ["ja", "日本語"], ["ko", "한국어"], ["zh", "简体中文"]
   ];
-  var REPO = "shadesofdeath/ShadeTube";
+  var REPO = "SugarSV11/FadeMusic-Desktop";
   var doc = document, root = doc.documentElement;
   var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
                 set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -48,7 +48,7 @@
       var k = n.getAttribute("data-i18n");
       n.textContent = t[k] || english[k];
     });
-    if (isChangelog) doc.title = (t["nav.changelog"] || english["nav.changelog"]) + " · ShadeTube";
+    if (isChangelog) doc.title = (t["nav.changelog"] || english["nav.changelog"]) + " · FadeMusic";
     else {
       doc.title = t._title || english._title;
       doc.querySelector('meta[name="description"]').setAttribute("content", t._desc || english._desc);

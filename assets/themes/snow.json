@@ -1,5 +1,5 @@
 {
-  "$schema": "shadetube-theme/1",
+  "$schema": "fademusic-theme/1",
   "name": "Kar",
   "base": "light",
   "note": "Cool light theme after Nord's Snow Storm, deep frost accent.",

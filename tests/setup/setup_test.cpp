@@ -2,16 +2,16 @@
 //   payload     pack / read / unpack with every algorithm (blocks, a file across blocks, an empty file, progress),
 //               damage (a flipped byte, the seal, truncation, garbage), forged-but-sealed headers (format, names,
 //               block count, a file's SHA-256: unpack leaves nothing behind), cancel, and the payload embedded in this
-//               build's ShadeTubeSetup.exe (its ShadeTube.exe byte for byte the build's, passing verifyExe)
+//               build's FadeMusicSetup.exe (its FadeMusic.exe byte for byte the build's, passing verifyExe)
 //   args        the command line (/S, /D= with spaces and quotes, the flags, errors, dev flags) and argumentsOf()
-//   engine      actionFor / folderFor / writable / freeSpace; in SHADETUBE_SETUP_SANDBOX: a fresh install (files,
+//   engine      actionFor / folderFor / writable / freeSpace; in FADEMUSIC_SETUP_SANDBOX: a fresh install (files,
 //               the uninstall key's values, both shortcuts, the Run value + settings.json), a repair that changes the
 //               options (shortcut removed, settings.json's other values kept), an update with this build's app
 //               running from the install folder (asked to quit, exit code 0), a move to another folder, uninstall
-//               keeping / removing the user data, `ShadeTube.exe --uninstall --quiet` on a setup install
-//   silent      ShadeTubeSetup.exe /S, /D=<folder with spaces> /DESKTOP, /UNINSTALL, bad switches (87), another setup
+//               keeping / removing the user data, `FadeMusic.exe --uninstall --quiet` on a setup install
+//   silent      FadeMusicSetup.exe /S, /D=<folder with spaces> /DESKTOP, /UNINSTALL, bad switches (87), another setup
 //               running (1618)
-// The sandbox (%TEMP%\ShadeTube-setup-test-<pid>) and its test registry key HKCU\Software\ShadeTubeSandbox\<id> are
+// The sandbox (%TEMP%\FadeMusic-setup-test-<pid>) and its test registry key HKCU\Software\FadeMusicSandbox\<id> are
 // removed at the end. Nothing outside them is written: the test refuses to run when the redirection did not apply.
 //   setup_test [payload|args|engine|silent]...   (default: all)
 #include "app/Autostart.h"
@@ -100,7 +100,7 @@ bool waitFor(const std::function<bool()>& done, int timeoutMs) {
 }
 
 const fs::path& root() {
-    static const fs::path r = fs::temp_directory_path() / (L"ShadeTube-setup-test-" + std::to_wstring(GetCurrentProcessId()));
+    static const fs::path r = fs::temp_directory_path() / (L"FadeMusic-setup-test-" + std::to_wstring(GetCurrentProcessId()));
     return r;
 }
 
@@ -114,7 +114,7 @@ std::string mixedBytes(size_t n) {
             x = (x * 6364136223846793005ull + 1442695040888963407ull);
             s += static_cast<char>(x >> 56);
         }
-        const std::string text = "ShadeTube kurulum testi — müzik çalar " + std::to_string(s.size()) + "\n";
+        const std::string text = "FadeMusic kurulum testi — müzik çalar " + std::to_string(s.size()) + "\n";
         for (int i = 0; i < 20 && s.size() < n; ++i) s += text.substr(0, std::min(text.size(), n - s.size()));
     }
     return s;
@@ -165,7 +165,7 @@ fs::path envPath(const wchar_t* name) {
     return n > 0 && n < 1024 ? fs::path(std::wstring(buf, n)) : fs::path();
 }
 
-std::string settingsJson() { return readAll(envPath(L"SHADETUBE_DATA_DIR") / L"settings.json"); }
+std::string settingsJson() { return readAll(envPath(L"FADEMUSIC_DATA_DIR") / L"settings.json"); }
 
 // ---- payload --------------------------------------------------------------------------------------------------
 
@@ -273,7 +273,7 @@ void testPayload() {
     CHECK_THROWS(payload::unpack(good, cancelOut, {}, [&] { return ++blocks > 1; }), "iptal");
     CHECK(!present(cancelOut / "a.bin"));
 
-    section("payload: the one in ShadeTubeSetup.exe");
+    section("payload: the one in FadeMusicSetup.exe");
     const std::string embedded = embeddedPayload(ST_SETUP_EXE);
     CHECK(!embedded.empty());
     if (embedded.empty()) return;
@@ -289,7 +289,7 @@ void testPayload() {
     std::printf("        %s, %zu files, %llu -> %zu bytes (algorithm %u)\n", info.version.c_str(), info.files.size(),
                 static_cast<unsigned long long>(info.totalSize), embedded.size(), info.algorithm);
     CHECK(info.version == appVersion);
-    CHECK(info.files.size() == 4 && info.files[0].name == "ShadeTube.exe" && info.files[1].name == "LICENSE.txt" &&
+    CHECK(info.files.size() == 4 && info.files[0].name == "FadeMusic.exe" && info.files[1].name == "LICENSE.txt" &&
           info.files[2].name == "THIRD_PARTY_NOTICES.md" && info.files[3].name == "OFL.txt");
     const fs::path out = root() / "payload-embedded";
     const auto t0 = std::chrono::steady_clock::now();
@@ -301,15 +301,15 @@ void testPayload() {
     }
     std::printf("        unpacked in %lld ms\n",
                 static_cast<long long>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count()));
-    CHECK(readAll(out / "ShadeTube.exe") == readAll(ST_APP_EXE));
+    CHECK(readAll(out / "FadeMusic.exe") == readAll(ST_APP_EXE));
     bool verified = true;
     try {
-        up::verifyExe(out / "ShadeTube.exe", info.version);
+        up::verifyExe(out / "FadeMusic.exe", info.version);
     } catch (const std::exception&) {
         verified = false;
     }
     CHECK(verified);
-    CHECK(up::fileProductName(ST_SETUP_EXE) == "ShadeTube Setup");   // never mistaken for the app by the updater
+    CHECK(up::fileProductName(ST_SETUP_EXE) == "FadeMusic Setup");   // never mistaken for the app by the updater
 }
 
 // ---- args -----------------------------------------------------------------------------------------------------
@@ -323,14 +323,14 @@ void testArgs() {
         const auto a = parse(s);
         CHECK(a && a->silent);
     }
-    auto a = parse(L"/S /D=C:\\Program Files\\My Apps\\ShadeTube");
-    CHECK(a && a->silent && a->dir == L"C:\\Program Files\\My Apps\\ShadeTube");
-    a = parse(L"/S /D=\"C:\\x y\\ShadeTube\"");
-    CHECK(a && a->dir == L"C:\\x y\\ShadeTube");
+    auto a = parse(L"/S /D=C:\\Program Files\\My Apps\\FadeMusic");
+    CHECK(a && a->silent && a->dir == L"C:\\Program Files\\My Apps\\FadeMusic");
+    a = parse(L"/S /D=\"C:\\x y\\FadeMusic\"");
+    CHECK(a && a->dir == L"C:\\x y\\FadeMusic");
     a = parse(L"/S \"/D=C:\\x y\"");
     CHECK(a && a->silent && a->dir == L"C:\\x y");
-    a = parse(L"/D=D:\\Apps\\ShadeTube   ");
-    CHECK(a && a->dir == L"D:\\Apps\\ShadeTube");
+    a = parse(L"/D=D:\\Apps\\FadeMusic   ");
+    CHECK(a && a->dir == L"D:\\Apps\\FadeMusic");
     a = parse(L"/desktop /NoStartMenu /AUTOSTART /launch");
     CHECK(a && a->desktop && a->noStartMenu && a->autostart && a->launch && !a->silent);
     a = parse(L"/UNINSTALL /REMOVEDATA /S");
@@ -351,7 +351,7 @@ void testArgs() {
     CHECK(!parseArgs(L"--scale 9", &err));
     CHECK(!parseArgs(L"--screenshot", &err));
     CHECK(!parseArgs(L"--bogus", &err));
-    CHECK(argumentsOf(L"\"C:\\x y\\ShadeTubeSetup.exe\" /S") == L"/S");
+    CHECK(argumentsOf(L"\"C:\\x y\\FadeMusicSetup.exe\" /S") == L"/S");
     CHECK(argumentsOf(L"setup.exe   /S /D=C:\\a b") == L"/S /D=C:\\a b");
     CHECK(argumentsOf(L"\"a.exe\"").empty());
     CHECK(argumentsOf(L"").empty());
@@ -371,14 +371,14 @@ bool sandboxReady() {
     static int state = -1;
     if (state >= 0) return state == 1;
     const fs::path sandbox = root() / "sandbox";
-    SetEnvironmentVariableW(L"SHADETUBE_SETUP_SANDBOX", sandbox.c_str());
+    SetEnvironmentVariableW(L"FADEMUSIC_SETUP_SANDBOX", sandbox.c_str());
     g_sandboxKey = ins::applySandbox();
     const ins::Locations loc = ins::locations();
-    const bool ok = g_sandboxKey.rfind(L"Software\\ShadeTubeSandbox\\", 0) == 0 && insideSandbox(loc.dir, sandbox) &&
+    const bool ok = g_sandboxKey.rfind(L"Software\\FadeMusicSandbox\\", 0) == 0 && insideSandbox(loc.dir, sandbox) &&
                     insideSandbox(loc.shortcut, sandbox) && insideSandbox(loc.desktopShortcut, sandbox) &&
                     loc.uninstallKey.rfind(g_sandboxKey + L"\\", 0) == 0 && st::app::autostart::runKey().rfind(g_sandboxKey + L"\\", 0) == 0 &&
-                    st::app::autostart::allowed() && insideSandbox(envPath(L"SHADETUBE_DATA_DIR"), sandbox) &&
-                    ins::instanceClass() != L"ShadeTube.Window" && ins::instanceMutex() != L"Local\\ShadeTube.SingleInstance";
+                    st::app::autostart::allowed() && insideSandbox(envPath(L"FADEMUSIC_DATA_DIR"), sandbox) &&
+                    ins::instanceClass() != L"FadeMusic.Window" && ins::instanceMutex() != L"Local\\FadeMusic.SingleInstance";
     std::printf("        sandbox %ls, key HKCU\\%ls\n", sandbox.c_str(), g_sandboxKey.c_str());
     CHECK(ok);
     if (!ok) std::printf("  skip  the sandbox did not apply: refusing to touch real locations\n");
@@ -401,18 +401,18 @@ void testEngineLogic() {
     e.version = "0.12.0";
     e.exeMissing = true;
     CHECK(actionFor(e, "0.13.0") == Action::Repair);
-    CHECK(folderFor(L"D:\\Apps") == fs::path(L"D:\\Apps\\ShadeTube"));
-    CHECK(folderFor(L"D:\\Apps\\") == fs::path(L"D:\\Apps\\ShadeTube"));
-    CHECK(folderFor(L"D:\\Apps\\ShadeTube") == fs::path(L"D:\\Apps\\ShadeTube"));
-    CHECK(folderFor(L"d:\\apps\\shadetube") == fs::path(L"d:\\apps\\shadetube"));
-    CHECK(folderFor(L"D:\\") == fs::path(L"D:\\ShadeTube"));
+    CHECK(folderFor(L"D:\\Apps") == fs::path(L"D:\\Apps\\FadeMusic"));
+    CHECK(folderFor(L"D:\\Apps\\") == fs::path(L"D:\\Apps\\FadeMusic"));
+    CHECK(folderFor(L"D:\\Apps\\FadeMusic") == fs::path(L"D:\\Apps\\FadeMusic"));
+    CHECK(folderFor(L"d:\\apps\\fademusic") == fs::path(L"d:\\apps\\fademusic"));
+    CHECK(folderFor(L"D:\\") == fs::path(L"D:\\FadeMusic"));
     CHECK(writable(root()));
     CHECK(writable(root() / "not" / "there" / "yet"));   // its nearest existing parent decides
     std::wstring missingDrive;
     const DWORD drives = GetLogicalDrives();
     for (wchar_t d = L'Z'; d > L'D'; --d)
         if (!(drives & (1u << (d - L'A')))) {
-            missingDrive = std::wstring(1, d) + L":\\Nope\\ShadeTube";
+            missingDrive = std::wstring(1, d) + L":\\Nope\\FadeMusic";
             break;
         }
     if (!missingDrive.empty()) CHECK(!writable(missingDrive) && freeSpace(missingDrive) == -1);
@@ -425,7 +425,7 @@ void testEngine() {
     const std::string payloadData = embeddedPayload(ST_SETUP_EXE);
     const payload::Info info = payload::read(payloadData);
     const ins::Locations loc = ins::locations();
-    const fs::path dataDir = envPath(L"SHADETUBE_DATA_DIR");
+    const fs::path dataDir = envPath(L"FADEMUSIC_DATA_DIR");
 
     section("engine: fresh install");
     Existing e = detect();
@@ -449,12 +449,12 @@ void testEngine() {
     std::printf("        install took %lld ms (%zu progress calls)%s%ls\n", static_cast<long long>(ms), seen.size(), r.ok ? "" : ": ", r.error.c_str());
     CHECK(r.ok);
     CHECK(!seen.empty() && std::is_sorted(seen.begin(), seen.end()) && seen.back() == 1.f && steps.back() == Step::Done);
-    CHECK(r.exe == loc.dir / L"ShadeTube.exe");
+    CHECK(r.exe == loc.dir / L"FadeMusic.exe");
     CHECK(readAll(r.exe) == readAll(ST_APP_EXE));
     for (const wchar_t* f : {L"LICENSE.txt", L"THIRD_PARTY_NOTICES.md", L"OFL.txt"}) CHECK(present(loc.dir / f));
-    CHECK(!present(loc.dir / L"ShadeTube.exe.tmp"));
+    CHECK(!present(loc.dir / L"FadeMusic.exe.tmp"));
     const ins::Registration reg = ins::readRegistration();
-    CHECK(reg.exists && reg.displayName == L"ShadeTube" && reg.displayVersion == st::toWide(info.version));
+    CHECK(reg.exists && reg.displayName == L"FadeMusic" && reg.displayVersion == st::toWide(info.version));
     CHECK(reg.installLocation == loc.dir.wstring());
     CHECK(reg.uninstallString == L"\"" + r.exe.wstring() + L"\" --uninstall");
     CHECK(reg.quietUninstallString == L"\"" + r.exe.wstring() + L"\" --uninstall --quiet");
@@ -484,7 +484,7 @@ void testEngine() {
     CHECK(r.ok && present(loc.desktopShortcut));
     fs::remove(loc.desktopShortcut);
 
-    section("engine: update while ShadeTube runs from the install folder");
+    section("engine: update while FadeMusic runs from the install folder");
     // This build's app, started from the install folder (it inherits the sandbox: profile, window class, mutex).
     HANDLE app = start(r.exe, L"--preview --route settings", 0);
     CHECK(app != nullptr);
@@ -505,14 +505,14 @@ void testEngine() {
     CHECK(readAll(r.exe) == readAll(ST_APP_EXE));
 
     section("engine: moved to another folder");
-    const fs::path other = root() / "sandbox" / "Other Apps" / "ShadeTube";
+    const fs::path other = root() / "sandbox" / "Other Apps" / "FadeMusic";
     writeAll(loc.dir / "notlar.txt", "kullanıcının dosyası");   // never deleted
     p.action = Action::Install;
     p.dir = other;
     r = run(p, payloadData);
-    CHECK(r.ok && r.exe == other / L"ShadeTube.exe");
+    CHECK(r.ok && r.exe == other / L"FadeMusic.exe");
     CHECK(ins::readRegistration().installLocation == other.wstring());
-    CHECK(!present(loc.dir / L"ShadeTube.exe") && !present(loc.dir / L"LICENSE.txt"));
+    CHECK(!present(loc.dir / L"FadeMusic.exe") && !present(loc.dir / L"LICENSE.txt"));
     CHECK(present(loc.dir / "notlar.txt"));
     CHECK(ins::shortcutPointsAt(loc.shortcut, r.exe));
     fs::remove_all(loc.dir);
@@ -545,13 +545,13 @@ void testEngine() {
     CHECK(waitFor([&] { return !present(loc.dir); }, 20000));
     Sleep(1500);   // the deferred-delete helper's loop has ended before the profile comes back
 
-    section("ShadeTube.exe --uninstall --quiet on a setup install");
+    section("FadeMusic.exe --uninstall --quiet on a setup install");
     fs::create_directories(dataDir);
     p.action = Action::Install;
     p.desktop = true;
     p.autostart.reset();
     CHECK(run(p, payloadData).ok);
-    CHECK(runToEnd(loc.dir / L"ShadeTube.exe", L"--uninstall --quiet") == 0);
+    CHECK(runToEnd(loc.dir / L"FadeMusic.exe", L"--uninstall --quiet") == 0);
     CHECK(!ins::readRegistration().exists && !present(loc.shortcut) && !present(loc.desktopShortcut));
     CHECK(waitFor([&] { return !present(loc.dir); }, 30000));
 }
@@ -561,7 +561,7 @@ void testEngine() {
 void testSilent() {
     if (!sandboxReady()) return;
     const ins::Locations loc = ins::locations();
-    section("ShadeTubeSetup.exe /S");
+    section("FadeMusicSetup.exe /S");
     const auto t0 = std::chrono::steady_clock::now();
     CHECK(runToEnd(ST_SETUP_EXE, L"/S") == kExitOk);
     std::printf("        /S took %lld ms\n",
@@ -570,8 +570,8 @@ void testSilent() {
     const fs::path spaced = root() / "sandbox" / "My Apps" / "Shade Tube";
     CHECK(runToEnd(ST_SETUP_EXE, L"/S /DESKTOP /D=" + spaced.wstring()) == kExitOk);
     CHECK(ins::readRegistration().installLocation == spaced.wstring());
-    CHECK(present(spaced / L"ShadeTube.exe") && !present(loc.exe));
-    CHECK(ins::shortcutPointsAt(loc.desktopShortcut, spaced / L"ShadeTube.exe"));
+    CHECK(present(spaced / L"FadeMusic.exe") && !present(loc.exe));
+    CHECK(ins::shortcutPointsAt(loc.desktopShortcut, spaced / L"FadeMusic.exe"));
     CHECK(runToEnd(ST_SETUP_EXE, L"/S /UNINSTALL") == kExitOk);
     CHECK(!ins::readRegistration().exists && !present(loc.shortcut) && !present(loc.desktopShortcut));
     CHECK(waitFor([&] { return !present(spaced); }, 30000));
@@ -579,7 +579,7 @@ void testSilent() {
     CHECK(runToEnd(ST_SETUP_EXE, L"/S /BOGUS") == kExitBadArgs);
     CHECK(runToEnd(ST_SETUP_EXE, L"/S /REMOVEDATA") == kExitBadArgs);
     // Another setup of this sandbox is running: 1618, nothing done.
-    const std::wstring mutexName = L"Local\\ShadeTube.Setup." + g_sandboxKey.substr(g_sandboxKey.rfind(L'\\') + 1);
+    const std::wstring mutexName = L"Local\\FadeMusic.Setup." + g_sandboxKey.substr(g_sandboxKey.rfind(L'\\') + 1);
     const HANDLE m = CreateMutexW(nullptr, TRUE, mutexName.c_str());
     CHECK(runToEnd(ST_SETUP_EXE, L"/S") == kExitAlreadyRunning);
     if (m) CloseHandle(m);
@@ -589,7 +589,7 @@ void testSilent() {
 void cleanup() {
     if (!g_sandboxKey.empty()) {
         RegDeleteTreeW(HKEY_CURRENT_USER, g_sandboxKey.c_str());
-        RegDeleteKeyW(HKEY_CURRENT_USER, L"Software\\ShadeTubeSandbox");   // only when no other sandbox has a key
+        RegDeleteKeyW(HKEY_CURRENT_USER, L"Software\\FadeMusicSandbox");   // only when no other sandbox has a key
         HKEY k = nullptr;
         const bool gone = RegOpenKeyExW(HKEY_CURRENT_USER, g_sandboxKey.c_str(), 0, KEY_READ, &k) == ERROR_FILE_NOT_FOUND;
         if (k) RegCloseKey(k);

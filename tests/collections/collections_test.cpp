@@ -1,9 +1,9 @@
 // collections_test: checks for app/PlaylistIO (playlist import / export files).
 //
-//   roundtrip : ShadeTube JSON / CSV / M3U8 / XSPF written and read back (ids, names, artists, album, duration, the
+//   roundtrip : FadeMusic JSON / CSV / M3U8 / XSPF written and read back (ids, names, artists, album, duration, the
 //               YouTube video, added at, local files, songs known by name only, commas / quotes / formulas / Unicode)
 //   csv       : the reader (quotes, quoted newlines, BOM, CRLF, delimiter detection: , ; tab), the dialects
-//               (ShadeTube, Exportify, TuneMyMusic, Soundiiz, generic, headerless "Artist - Title" lines), rows that
+//               (FadeMusic, Exportify, TuneMyMusic, Soundiiz, generic, headerless "Artist - Title" lines), rows that
 //               name no song
 //   m3u       : relative paths against the playlist's folder, file:// URIs, #EXTINF with attributes, links (songs; an
 //               album link and an unknown URL without a name are unresolved), #PLAYLIST
@@ -125,7 +125,7 @@ static void testRoundTrip() {
         CHECK(d && d->localPath == "C:\\Music\\My Songs\\Local Song.flac" && d->track.id.empty());
         const Entry* e = byName(p, "Only A Name");
         CHECK(e && e->track.id == importId("Only A Name", "Someone"));
-        if (f == Format::CSV) CHECK(p.dialect == "shadetube");
+        if (f == Format::CSV) CHECK(p.dialect == "fademusic");
     }
     // CSV specifics: BOM, CRLF, header, the formula guard, quoting.
     const std::string csv = writeCsv(rows);
@@ -338,7 +338,7 @@ static void testPerformance() {
 int main() {
     st::testenv::utf8Console();
     setvbuf(stdout, nullptr, _IONBF, 0);
-    const fs::path dir = st::testenv::tempDir() / (L"shadetube_collections_test_" + std::to_wstring(st::testenv::pid()));
+    const fs::path dir = st::testenv::tempDir() / (L"fademusic_collections_test_" + std::to_wstring(st::testenv::pid()));
     std::error_code ec;
     fs::create_directories(dir, ec);
 

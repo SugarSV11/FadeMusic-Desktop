@@ -1,4 +1,4 @@
-// ShadeTubeSetup.exe: per-user install / update / uninstall of ShadeTube with its own window (SetupUi) or silently
+// FadeMusicSetup.exe: per-user install / update / uninstall of FadeMusic with its own window (SetupUi) or silently
 // (/S, package managers). See docs/DEVELOPMENT.md "Setup".
 #include "app/Installer.h"
 #include "app/Updater.h"
@@ -25,17 +25,17 @@ namespace {
 // The switches, for /? and a command line that could not be read.
 void usage(const std::wstring& problem) {
     std::wstring text = problem.empty() ? std::wstring() : i18n::format(tr(L"Bilinmeyen ya da eksik seçenek: {}"), {problem}) + L"\n\n";
-    text += tr(L"ShadeTubeSetup.exe [/S] [/D=<klasör>] [/DESKTOP] [/NOSTARTMENU] [/AUTOSTART] [/LAUNCH]\n"
-               L"ShadeTubeSetup.exe /UNINSTALL [/S] [/REMOVEDATA]\n\n"
+    text += tr(L"FadeMusicSetup.exe [/S] [/D=<klasör>] [/DESKTOP] [/NOSTARTMENU] [/AUTOSTART] [/LAUNCH]\n"
+               L"FadeMusicSetup.exe /UNINSTALL [/S] [/REMOVEDATA]\n\n"
                L"/S  sessiz: pencere ve soru yok, sonuç çıkış kodunda\n"
                L"/D=<klasör>  kurulum klasörü (en sonda, tırnaksız da olur)\n"
                L"/DESKTOP  masaüstü kısayolu da\n"
                L"/NOSTARTMENU  Başlat menüsü kısayolu olmasın\n"
                L"/AUTOSTART  Windows ile başlat\n"
-               L"/LAUNCH  bitince ShadeTube'u aç\n"
+               L"/LAUNCH  bitince FadeMusic'u aç\n"
                L"/UNINSTALL  kurulu kopyayı kaldır (/REMOVEDATA: ayarlar ve veriler de)\n\n"
                L"Çıkış kodları: 0 tamam, 1 hata, 87 geçersiz seçenek, 1602 iptal, 1618 başka bir kurulum çalışıyor.");
-    MessageBoxW(nullptr, text.c_str(), tr(L"ShadeTube kurulumu"), MB_OK | (problem.empty() ? MB_ICONINFORMATION : MB_ICONWARNING));
+    MessageBoxW(nullptr, text.c_str(), tr(L"FadeMusic kurulumu"), MB_OK | (problem.empty() ? MB_ICONINFORMATION : MB_ICONWARNING));
 }
 
 bool rawSilent(std::wstring_view args) {
@@ -75,7 +75,7 @@ int silent(const Args& args, std::string_view payloadData, const payload::Info& 
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     HeapSetInformation(nullptr, HeapEnableTerminationOnCorruption, nullptr, 0);
-    // SHADETUBE_SETUP_SANDBOX: every location into a scratch folder / test key (tests, screenshots).
+    // FADEMUSIC_SETUP_SANDBOX: every location into a scratch folder / test key (tests, screenshots).
     const std::wstring sandbox = installer::applySandbox();
     const std::wstring_view rawArgs = argumentsOf(GetCommandLineW());
     std::wstring argError;
@@ -91,7 +91,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     }
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
     log::init();
-    ST_LOG_INFO("setup", "ShadeTube setup{}{} ({})", args->silent ? " /S" : "", sandbox.empty() ? "" : " in a sandbox",
+    ST_LOG_INFO("setup", "FadeMusic setup{}{} ({})", args->silent ? " /S" : "", sandbox.empty() ? "" : " in a sandbox",
                 toUtf8(std::wstring(rawArgs)));
 
     const std::string_view data = payload::embedded();
@@ -99,7 +99,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     std::wstring payloadError;
     try {
         info = payload::read(data);
-        ST_LOG_INFO("setup", "payload ShadeTube {}: {} file(s), {} bytes", info.version, info.files.size(), info.totalSize);
+        ST_LOG_INFO("setup", "payload FadeMusic {}: {} file(s), {} bytes", info.version, info.files.size(), info.totalSize);
     } catch (const std::exception& e) {
         payloadError = toWide(e.what());
         ST_LOG_ERROR("setup", "payload: {}", e.what());
@@ -113,11 +113,11 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         gfx::Device::get().shutdown();
     } else {
         // One setup at a time (per sandbox): a second interactive one brings the first to the front.
-        const std::wstring mutexName = L"Local\\ShadeTube.Setup" + (sandbox.empty() ? std::wstring() : L"." + sandbox.substr(sandbox.rfind(L'\\') + 1));
+        const std::wstring mutexName = L"Local\\FadeMusic.Setup" + (sandbox.empty() ? std::wstring() : L"." + sandbox.substr(sandbox.rfind(L'\\') + 1));
         HANDLE mutex = CreateMutexW(nullptr, TRUE, mutexName.c_str());
         if (GetLastError() == ERROR_ALREADY_EXISTS) {
             if (!args->silent)
-                if (HWND other = FindWindowW(L"ShadeTube.Setup", nullptr)) {
+                if (HWND other = FindWindowW(L"FadeMusic.Setup", nullptr)) {
                     if (IsIconic(other)) ShowWindow(other, SW_RESTORE);
                     SetForegroundWindow(other);
                 }

@@ -29,9 +29,9 @@ using detail::kUserAgent;
 using detail::startsWithNoCase;
 using Clock = std::chrono::steady_clock;
 
-// SHADETUBE_OFFLINE: a proxy whose name never resolves (".invalid", RFC 6761), so every request fails the way it does
+// FADEMUSIC_OFFLINE: a proxy whose name never resolves (".invalid", RFC 6761), so every request fails the way it does
 // on a PC without a connection: at the name lookup.
-constexpr char kDeadProxy[] = "http://shadetube-offline.invalid:9";
+constexpr char kDeadProxy[] = "http://fademusic-offline.invalid:9";
 
 void globalInit() {
     static std::once_flag once;
@@ -158,10 +158,10 @@ struct Easy {
     Easy& operator=(const Easy&) = delete;
 };
 
-// Dev: SHADETUBE_YOUTUBE_FAMILY=v4|v6 starts YouTube requests on that family (to try the bot-check switch on a
+// Dev: FADEMUSIC_YOUTUBE_FAMILY=v4|v6 starts YouTube requests on that family (to try the bot-check switch on a
 // network that flags one of them).
 IpFamily initialYoutubeFamily() {
-    const char* v = std::getenv("SHADETUBE_YOUTUBE_FAMILY");
+    const char* v = std::getenv("FADEMUSIC_YOUTUBE_FAMILY");
     const std::string_view s = v ? v : "";
     return s == "v4" ? IpFamily::V4 : s == "v6" ? IpFamily::V6 : IpFamily::Any;
 }
@@ -213,7 +213,7 @@ void prepare(CURL* h, const std::string& url) {
 using detail::quitting;
 using YoutubeExplode::Exceptions::OperationCanceledException;
 
-// The shared transport's requests: decoding on, the dead proxy for SHADETUBE_OFFLINE.
+// The shared transport's requests: decoding on, the dead proxy for FADEMUSIC_OFFLINE.
 void common(CURL* h, const std::string& url) {
     prepare(h, url);
     curl_easy_setopt(h, CURLOPT_ACCEPT_ENCODING, "");   // decode whatever comes; our Accept-Encoding header says what
@@ -414,9 +414,9 @@ bool crack(const std::string& url, std::string& host, bool& secure) {
 
 bool simulatedOffline() {
     static const bool offline = [] {
-        const char* v = std::getenv("SHADETUBE_OFFLINE");
+        const char* v = std::getenv("FADEMUSIC_OFFLINE");
         const bool on = v && v[0] == '1';
-        if (on) ST_LOG_WARN("http", "SHADETUBE_OFFLINE: every request of the shared transport fails as if offline");
+        if (on) ST_LOG_WARN("http", "FADEMUSIC_OFFLINE: every request of the shared transport fails as if offline");
         return on;
     }();
     return offline;
@@ -512,7 +512,7 @@ HttpResponse getLimited(const std::string& firstUrl, const Limits& limits, const
             return startsWithNoCase(std::string_view(host).substr(host.size() - s.size()), s);
         };
         const bool wiki = endsWith("wikimedia.org") || endsWith("wikipedia.org") || endsWith("wikidata.org");
-        curl_easy_setopt(h, CURLOPT_USERAGENT, wiki ? "ShadeTube/0.11 ( https://github.com/shadesofdeath/ShadeTube )" : kUserAgent);
+        curl_easy_setopt(h, CURLOPT_USERAGENT, wiki ? "FadeMusic/0.11 ( https://github.com/SugarSV11/FadeMusic-Desktop )" : kUserAgent);
         e.headers = curl_slist_append(e.headers, "Accept-Encoding: gzip, deflate");   // the cap counts decoded bytes
         curl_easy_setopt(h, CURLOPT_HTTPHEADER, e.headers);
         curl_easy_setopt(h, CURLOPT_HEADERFUNCTION, &limitedHeader);

@@ -3,8 +3,8 @@
 // five key colors, and checked for text contrast. Standalone (no device, no Theme singleton, no resources):
 // tests/theme compiles it directly. gfx::Theme::apply() puts a ThemeSpec on screen.
 //
-// File format ("$schema": "shadetube-theme/1"):
-//   { "$schema": "shadetube-theme/1", "name": "Nord", "base": "dark",
+// File format ("$schema": "fademusic-theme/1"):
+//   { "$schema": "fademusic-theme/1", "name": "Nord", "base": "dark",
 //     "keys":  { "background": "#2E3440", "surface": "#353C4A", "text": "#ECEFF4", "outline": "#D8DEE9",
 //                "accent": "#88C0D0" },
 //     "color": { "bg": {...}, "fg": {...}, "hairline": {...}, "overlay": {...}, "accent": {"base": ...},
@@ -12,7 +12,7 @@
 //     "effects": { "menuShadow": {"color": "#000000", "opacity": 0.55}, ... } }
 // Everything is optional except a base and some colors: what a file leaves out comes from the default theme of its
 // base (tokens.dark.json / tokens.light.json); "keys" derive the whole palette, "color" entries override single
-// values. A tokens file ("shadetube-tokens/1") reads the same way.
+// values. A tokens file ("fademusic-tokens/1") reads the same way.
 #include "gfx/Theme.h"
 
 #include <optional>

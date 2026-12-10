@@ -261,14 +261,14 @@ float radius() { return gfx::metrics::radiusSurface; }
 bool acrylicAllowed() {
     static double checkedAt = -1e9;
     static bool allowed = true;
-    static const int force = [] {   // SHADETUBE_ACRYLIC: 1 = force, -1 = off, 0 = follow Windows
+    static const int force = [] {   // FADEMUSIC_ACRYLIC: 1 = force, -1 = off, 0 = follow Windows
 #ifdef _WIN32
         wchar_t v[16]{};
-        if (GetEnvironmentVariableW(L"SHADETUBE_ACRYLIC", v, 16) == 0) return 0;
+        if (GetEnvironmentVariableW(L"FADEMUSIC_ACRYLIC", v, 16) == 0) return 0;
         const std::wstring_view s(v);
         return s == L"force" ? 1 : s == L"off" ? -1 : 0;
 #else
-        const char* v = std::getenv("SHADETUBE_ACRYLIC");
+        const char* v = std::getenv("FADEMUSIC_ACRYLIC");
         const std::string_view s(v ? v : "");
         return s == "force" ? 1 : s == "off" ? -1 : 0;
 #endif

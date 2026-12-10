@@ -1427,7 +1427,7 @@ int main(int argc, char** argv) {
     GetModuleFileNameW(nullptr, exe, MAX_PATH);
     const fs::path work = fs::path(exe).parent_path() / (L"video-test-" + std::to_wstring(GetCurrentProcessId()));
     fs::create_directories(work);
-    if (!GetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", nullptr, 0)) SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", (work / L"profile").c_str());
+    if (!GetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", nullptr, 0)) SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", (work / L"profile").c_str());
     st::log::init();
 #ifdef _WIN32
     CoInitializeEx(nullptr, COINIT_MULTITHREADED);

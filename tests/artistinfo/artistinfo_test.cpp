@@ -8,7 +8,7 @@
 //             the cache's JSON, the nearby concerts and "Yakında" lists, an artist page's announced release
 //   songinfo: app/SongInfo: the cache's JSON and expiry, the Genius -> MusicBrainz chain, MusicBrainz as facts
 //
-// Offline (fixtures in tests/artistinfo/fixtures). Everything runs in a temp folder (SHADETUBE_DATA_DIR points there).
+// Offline (fixtures in tests/artistinfo/fixtures). Everything runs in a temp folder (FADEMUSIC_DATA_DIR points there).
 //
 //   artistinfo_test live : Genius and MusicBrainz for a handful of songs and artists (read-only), printed coverage
 #include "app/ArtistEvents.h"
@@ -594,11 +594,11 @@ int main(int argc, char** argv) {
     SetConsoleOutputCP(CP_UTF8);
     wchar_t tmp[MAX_PATH];
     GetTempPathW(MAX_PATH, tmp);
-    g_dir = fs::path(tmp) / (L"shadetube_artistinfo_test_" + std::to_wstring(GetCurrentProcessId()));
+    g_dir = fs::path(tmp) / (L"fademusic_artistinfo_test_" + std::to_wstring(GetCurrentProcessId()));
     std::error_code ec;
     fs::remove_all(g_dir, ec);
     fs::create_directories(g_dir, ec);
-    SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", g_dir.c_str());   // before anything asks paths::appData()
+    SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", g_dir.c_str());   // before anything asks paths::appData()
 
     testGenius();
     testMusicBrainz();

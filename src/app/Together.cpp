@@ -162,8 +162,8 @@ uint64_t g_timer = 0;               // Dispatcher::postDelayed id of the next ti
 bool g_timerOn = false;
 #endif
 std::string g_device;
-std::string g_inviteFile;           // SHADETUBE_JAM_INVITE_FILE (dev)
-// Dev (SHADETUBE_JAM_DEV, host): "control" = guests may control playback from the start, "rotate@<s>" = a new invite
+std::string g_inviteFile;           // FADEMUSIC_JAM_INVITE_FILE (dev)
+// Dev (FADEMUSIC_JAM_DEV, host): "control" = guests may control playback from the start, "rotate@<s>" = a new invite
 // link <s> seconds into the session, "kick@<s>" = the first guest removed then.
 // "quit@<s>" = the app quits that long into the session (either role: restart tests). "match@<s>=<video id>" = the
 // host picks that video for the song that plays then, as "Yanlış eşleşme?" does (guests load it again).
@@ -214,7 +214,7 @@ void wipe(void* p, size_t n) {
 
 void writeSealed(const fs::path& p, const json& j) {
     std::string text = j.dump(-1, ' ', false, json::error_handler_t::replace);
-    const auto sealed = protect(asBytes(text), L"ShadeTube listen together");
+    const auto sealed = protect(asBytes(text), L"FadeMusic listen together");
     wipe(text.data(), text.size());
     if (!sealed) {
         ST_LOG_WARN(kTag, "could not seal {}", toUtf8(p.filename().wstring()));
@@ -292,7 +292,7 @@ std::string windowsFirstName() {
 
 std::string defaultName() {
     const std::string w = clip(windowsFirstName());
-    return w.empty() ? std::string("ShadeTube") : w;
+    return w.empty() ? std::string("FadeMusic") : w;
 }
 
 namespace {
@@ -1726,7 +1726,7 @@ std::wstring syncText() {
     case Decision::Hold::Unsupported:
         // A 0.10.0 host doesn't share them; a newer one didn't have what a guest needs (a private feed, say).
         return g.state->featureLevel < 2
-                   ? tr(L"Oturum sahibi bir podcast ya da radyo dinliyor. Bunları birlikte dinlemek için onun ShadeTube'u da güncel olmalı.")
+                   ? tr(L"Oturum sahibi bir podcast ya da radyo dinliyor. Bunları birlikte dinlemek için onun FadeMusic'u da güncel olmalı.")
                    : tr(L"Oturum sahibinin dinlediği yayın paylaşılmıyor.");
     case Decision::Hold::Failed: return tr(L"Bu şarkı burada çalınamadı; oturum sahibi sonrakine geçince devam edilir.");
     case Decision::Hold::Idle: return tr(L"Oturum sahibi şu an bir şey çalmıyor.");
@@ -1790,7 +1790,7 @@ void promptJoin() {
                                       L"saklanır ve oturumdan ayrılınca geri gelir."),
                                    520);
         if (!d) return;
-        auto* box = d->body()->add<ui::TextBox>(ui::TextBox::Look::Field, L"shadetube://jam/…");
+        auto* box = d->body()->add<ui::TextBox>(ui::TextBox::Look::Field, L"fademusic://jam/…");
         auto submit = [d, box] {
             const std::string text = toUtf8(box->text());
             if (!parseInvite(text)) {
@@ -2055,7 +2055,7 @@ void initTogether() {
                         toast(catalog::isPodcastId(g.lastItemId) ? tr(L"Kendi eklediğin RSS akışlarının bölümleri birlikte dinlemede paylaşılmaz")
                                                                  : tr(L"Bu istasyon birlikte dinlemede paylaşılamıyor"));
                     else if (std::any_of(g.members.begin(), g.members.end(), [](const auto& m) { return m.online && m.level < 2; }))
-                        toast(tr(L"Bazı misafirlerin ShadeTube'u eski: podcast ve radyoyu onlar dinleyemez"));
+                        toast(tr(L"Bazı misafirlerin FadeMusic'u eski: podcast ve radyoyu onlar dinleyemez"));
                 }
             }
         } else if (g.role == Role::Guest) {
@@ -2076,20 +2076,20 @@ void initTogether() {
     Dispatcher::post([] { resumeAtStartup(); });
 
 #ifdef _WIN32
-    // The shadetube: URL protocol, for the real profile only (a sandbox leaves it alone unless a test key is given).
+    // The fademusic: URL protocol, for the real profile only (a sandbox leaves it alone unless a test key is given).
     if (!winshell::registrationAllowed() && !protocolKeyOverridden()) {
-        ST_LOG_INFO(kTag, "sandbox profile: shadetube: URL protocol left alone");
+        ST_LOG_INFO(kTag, "sandbox profile: fademusic: URL protocol left alone");
     } else {
         background(Priority::Low, [exe = winshell::currentExe(), key = protocolKeyPath()] {
-            if (registerUrlProtocol(exe, key)) ST_LOG_INFO(kTag, "shadetube: URL protocol registered");
+            if (registerUrlProtocol(exe, key)) ST_LOG_INFO(kTag, "fademusic: URL protocol registered");
         });
     }
-#endif   // Linux: the desktop file's x-scheme-handler/shadetube (installed by the package)
+#endif   // Linux: the desktop file's x-scheme-handler/fademusic (installed by the package)
 
     // Dev: a host and a guest in two sandbox profiles.
-    g_inviteFile = toUtf8(envVar(L"SHADETUBE_JAM_INVITE_FILE"));
+    g_inviteFile = toUtf8(envVar(L"FADEMUSIC_JAM_INVITE_FILE"));
     {
-        std::wstringstream plan(envVar(L"SHADETUBE_JAM_DEV"));
+        std::wstringstream plan(envVar(L"FADEMUSIC_JAM_DEV"));
         std::wstring item;
         while (std::getline(plan, item, L',')) {
             const size_t at = item.find(L'@');
@@ -2109,10 +2109,10 @@ void initTogether() {
             }
         }
     }
-    if (envVar(L"SHADETUBE_JAM_HOST") == L"1") Dispatcher::post([] { startHosting(); });
-    if (const std::wstring link = envVar(L"SHADETUBE_JAM_JOIN"); !link.empty())
+    if (envVar(L"FADEMUSIC_JAM_HOST") == L"1") Dispatcher::post([] { startHosting(); });
+    if (const std::wstring link = envVar(L"FADEMUSIC_JAM_JOIN"); !link.empty())
         Dispatcher::post([text = toUtf8(link)] {
-            if (!join(text)) ST_LOG_WARN(kTag, "SHADETUBE_JAM_JOIN is not an invite link");
+            if (!join(text)) ST_LOG_WARN(kTag, "FADEMUSIC_JAM_JOIN is not an invite link");
         });
 }
 

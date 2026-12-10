@@ -1,9 +1,9 @@
-# ShadeTube development guide
+# FadeMusic development guide
 
-How ShadeTube is built, how it is put together and how to test and release it. For what the app does, see the
+How FadeMusic is built, how it is put together and how to test and release it. For what the app does, see the
 [README](../README.md); for what changed between versions, see the [changelog](../CHANGELOG.md).
 
-ShadeTube is a native Windows x64 app in C++20: Direct2D + DirectWrite UI with its own widget tree and window chrome,
+FadeMusic is a native Windows x64 app in C++20: Direct2D + DirectWrite UI with its own widget tree and window chrome,
 Media Foundation and built-in Opus / Vorbis decoders → WASAPI audio (shared or exclusive), catalog data from an open
 catalog (YouTube Music or MusicBrainz; no account), and audio streamed from YouTube through a C++ YoutubeExplode port.
 
@@ -29,10 +29,10 @@ repository; it builds as a CMake subproject (WinHTTP backend) and also provides 
 their SHA-256 in each CMakeLists.txt) build as static C libraries.
 
 ```bat
-build.bat Debug                         :: configure (Ninja) + build everything -> build\Debug\bin\ShadeTube.exe
-build.bat Release                       :: /O2 /GL /LTCG -> build\Release\bin\ShadeTube.exe
+build.bat Debug                         :: configure (Ninja) + build everything -> build\Debug\bin\FadeMusic.exe
+build.bat Release                       :: /O2 /GL /LTCG -> build\Release\bin\FadeMusic.exe
 build.bat Debug st_audio                :: build one target
-build.bat Debug ShadeTube build\other   :: use a separate build folder
+build.bat Debug FadeMusic build\other   :: use a separate build folder
 ```
 
 `build.bat` finds Visual Studio with `vswhere` and enters the x64 developer environment itself (works from cmd or
@@ -43,12 +43,12 @@ configure time) re-run `cmake -S . -B build\Debug` or delete the build folder. T
 The result is a **single self-contained exe**: static CRT, static WebView2 loader, and every file under `assets/`
 embedded as an `RCDATA` resource named by its relative path (generated `resources.rc`; names starting with `_` are
 skipped). At run time the YouTube Music history's Google sign-in (3.89) needs the Evergreen **WebView2 Runtime**
-(included in Windows 11); nothing else does. Next to it the build makes `bin\ShadeTubeSetup.exe`, the setup that
+(included in Windows 11); nothing else does. Next to it the build makes `bin\FadeMusicSetup.exe`, the setup that
 carries that exe (3.57).
 
 **First run** shows the welcome screen (`app/ConnectScreen`): *YouTube Music ile keşfet* or *MusicBrainz ile keşfet*
 picks the open catalog (3.56), *Spotify kitaplığını içe aktar…* picks YouTube Music and opens the import of Spotify's
-data export (3.5). User data lives in `%LOCALAPPDATA%\ShadeTube` ([3.14](#314-user-data)); during
+data export (3.5). User data lives in `%LOCALAPPDATA%\FadeMusic` ([3.14](#314-user-data)); during
 development use a sandbox profile instead ([5.1](#51-sandbox-profiles)).
 
 ### Linux
@@ -74,14 +74,14 @@ sudo apt-get install libicu-dev libasound2-dev libwebp-dev libjpeg-turbo8-dev li
 ```sh
 cmake -S . -B build/linux-debug -G Ninja -DCMAKE_BUILD_TYPE=Debug     # Release: -DCMAKE_BUILD_TYPE=Release
 cmake --build build/linux-debug -j8
-SHADETUBE_DATA_DIR=/tmp/st-dev build/linux-debug/tests/coreport/coreport_test
+FADEMUSIC_DATA_DIR=/tmp/st-dev build/linux-debug/tests/coreport/coreport_test
 ```
 
 Assets are compiled into each executable (`st_embed_assets`, `cmake/Assets.cmake`), so a binary works from anywhere
-with no data folder to find. User data follows the XDG base directories: `~/.local/share/ShadeTube` (library,
-history, downloads in its `downloads` folder), `~/.config/ShadeTube/settings.json`, `~/.cache/ShadeTube`, logs in
-`~/.local/state/ShadeTube/logs`, sockets and locks in `$XDG_RUNTIME_DIR/ShadeTube` (0700).
-`SHADETUBE_DATA_DIR` puts everything in that one folder, laid out as on Windows ([5.1](#51-sandbox-profiles)).
+with no data folder to find. User data follows the XDG base directories: `~/.local/share/FadeMusic` (library,
+history, downloads in its `downloads` folder), `~/.config/FadeMusic/settings.json`, `~/.cache/FadeMusic`, logs in
+`~/.local/state/FadeMusic/logs`, sockets and locks in `$XDG_RUNTIME_DIR/FadeMusic` (0700).
+`FADEMUSIC_DATA_DIR` puts everything in that one folder, laid out as on Windows ([5.1](#51-sandbox-profiles)).
 **WSL**: build from a copy on the Linux disk (`rsync -a --exclude .git --exclude build <repo>/ ~/st/src/`), not from
 `/mnt/c` (much slower); WSLg plays sound on the Windows speakers, so test programs that play audio run with the null
 backend or at volume 0.
@@ -90,7 +90,7 @@ backend or at volume 0.
 
 macOS builds the Linux sources with Homebrew's libraries and Apple clang ([3.88](#388-macos-port); Apple Silicon,
 built and run on macOS 27). The build and `make-app.sh`'s app link those libraries, so they run where they were built;
-`bundle-app.sh` makes a self-contained, ad-hoc signed `ShadeTube.app` that runs without Homebrew, and `make-dmg.sh`
+`bundle-app.sh` makes a self-contained, ad-hoc signed `FadeMusic.app` that runs without Homebrew, and `make-dmg.sh`
 puts it into a `.dmg` (the `macos.yml` workflow does all of it, 3.88).
 
 ```sh
@@ -98,15 +98,15 @@ brew install ninja pkgconf glib libsecret curl openssl@3 ffmpeg gtk4 librsvg icu
     cairo pango harfbuzz fontconfig gdk-pixbuf
 ./build-mac.sh Debug                  # configure (Ninja, Homebrew's pkg-config paths) + build -> build/mac-debug
 ./build-mac.sh Release st_core        # one target
-packaging/macos/make-app.sh build/mac-debug   # -> build/mac-debug/ShadeTube.app (Info.plist, icon, ad-hoc signature)
-SHADETUBE_DATA_DIR=/tmp/st-dev build/mac-debug/ShadeTube.app/Contents/MacOS/shadetube   # a sandbox profile
+packaging/macos/make-app.sh build/mac-debug   # -> build/mac-debug/FadeMusic.app (Info.plist, icon, ad-hoc signature)
+FADEMUSIC_DATA_DIR=/tmp/st-dev build/mac-debug/FadeMusic.app/Contents/MacOS/fademusic   # a sandbox profile
 ./build-mac.sh Release && packaging/macos/bundle-app.sh build/mac-release   # self-contained: libraries + GTK data
-packaging/macos/check-bundle.sh --launch build/mac-release/ShadeTube.app   # no Homebrew left in it; starts without it
-packaging/macos/make-dmg.sh build/mac-release/ShadeTube.app dist   # -> dist/ShadeTube-<ver>-arm64.dmg (+ .sha256)
+packaging/macos/check-bundle.sh --launch build/mac-release/FadeMusic.app   # no Homebrew left in it; starts without it
+packaging/macos/make-dmg.sh build/mac-release/FadeMusic.app dist   # -> dist/FadeMusic-<ver>-arm64.dmg (+ .sha256)
 ```
 
-User data follows the Linux layout (`~/.local/share/ShadeTube`, `~/.config/ShadeTube`, `~/.cache/ShadeTube`, logs in
-`~/.local/state/ShadeTube/logs`). Run it from the `.app`: Now Playing, the menu bar icon and the window list use its
+User data follows the Linux layout (`~/.local/share/FadeMusic`, `~/.config/FadeMusic`, `~/.cache/FadeMusic`, logs in
+`~/.local/state/FadeMusic/logs`). Run it from the `.app`: Now Playing, the menu bar icon and the window list use its
 bundle identifier.
 
 ### Android
@@ -130,9 +130,9 @@ OpenGL ES, so it is not used.
 # once: the SDK (ANDROID_HOME, default ~/Android/Sdk) with ndk;27.2.12479018, platforms;android-35, build-tools;35.0.0;
 # vcpkg (VCPKG_ROOT, default ~/vcpkg); a JDK 17+
 tools/build-android.sh deps                 # the libraries: ~1 h the first time -> build/android/vcpkg
-tools/build-android.sh lib Release          # libshadetube.so
-tools/build-android.sh apk Release          # -> build/android/ShadeTube-release.apk (debug key without ST_ANDROID_KEYSTORE)
-adb install -r build/android/ShadeTube-release.apk; adb logcat -s ShadeTube
+tools/build-android.sh lib Release          # libfademusic.so
+tools/build-android.sh apk Release          # -> build/android/FadeMusic-release.apk (debug key without ST_ANDROID_KEYSTORE)
+adb install -r build/android/FadeMusic-release.apk; adb logcat -s FadeMusic
 ```
 
 A release is signed with the project's key (`ST_ANDROID_KEYSTORE`, `ST_ANDROID_KEY_ALIAS`, `ST_ANDROID_KEY_PASS`;
@@ -143,7 +143,7 @@ and `ANDROID_KEY_PASS`).
 ## 2. Repository layout
 
 ```
-ShadeTube/
+FadeMusic/
 ├─ CMakeLists.txt, build.bat     top-level build (version lives here), build helper
 ├─ README.md, CHANGELOG.md, LICENSE, THIRD_PARTY_NOTICES.md
 ├─ cmake/WebView2.cmake          fetches the WebView2 SDK at configure time, `webview2` static target
@@ -161,12 +161,12 @@ ShadeTube/
 ├─ packaging/macos/              Info.plist template, make-app / bundle-app / check-bundle / make-dmg scripts (3.88)
 ├─ .github/workflows/            pages.yml (the website), linux.yml (Linux build, tests, packages; 3.87),
 │                                macos.yml (the .dmg; 3.88)
-├─ bucket/shadetube.json         Scoop manifest: the repository doubles as a Scoop bucket
+├─ bucket/fademusic.json         Scoop manifest: the repository doubles as a Scoop bucket
 ├─ external/YoutubeExplode/      C++ YoutubeExplode (dependency; change it upstream)
 ├─ external/qrcodegen/           Nayuki's QR Code generator (C++, MIT, vendored unchanged; the remote's pairing code)
 ├─ external/libopus/ opusfile/ libvorbis/ libogg/   Xiph decoders (BSD-3-Clause, decoder parts vendored unchanged; 3.52)
 ├─ tools/
-│   package.ps1                  Release build -> dist\ShadeTube-<ver>-win64.zip + ShadeTube-<ver>-setup.exe (+ .sha256)
+│   package.ps1                  Release build -> dist\FadeMusic-<ver>-win64.zip + FadeMusic-<ver>-setup.exe (+ .sha256)
 │   update_manifests.py          winget + Scoop manifests for the packaged release (see 6)
 │   package-linux.sh             Linux: .deb / .rpm / AppImage / Flatpak into dist/ (+ .sha256), 3.87
 │   run-linux-tests.sh           Linux: runs the tests listed in tests/CMakeLists.txt `_linux_tests` offline
@@ -209,10 +209,10 @@ ShadeTube/
 │                                Soundtrack + AudioAlign (the official video's alignment, 3.42)
 │   ui/          st_ui           Widget, Window, Layout, Controls, TextBox, Popups (menu/toast/dialog), Acrylic (the
 │                                overlay surface and material, 3.36), Anim,
-│                                ScrollPhysics (smooth scrolling, 3.28), ScrollDemo (SHADETUBE_SCROLL_DEMO),
+│                                ScrollPhysics (smooth scrolling, 3.28), ScrollDemo (FADEMUSIC_SCROLL_DEMO),
 │                                PageMotion (page transitions' timeline + cover flight, 3.31),
 │                                HoldGesture (press and hold, 3.30)
-│   app/         ShadeTube.exe   main.cpp, App (composition root), AppContext, Router, Shell, Components, PageWidgets,
+│   app/         FadeMusic.exe   main.cpp, App (composition root), AppContext, Router, Shell, Components, PageWidgets,
 │                                PageTransition (page transitions + the shared cover, 3.31)
 │                                pages: Home, Search, Artist, BrowsePages (library), Collection, Blend, NowPlaying,
 │                                Downloads, LocalFiles, Podcasts, Radio, Stats, SmartLists, Settings (+ About/AltSource/
@@ -257,10 +257,10 @@ ShadeTube/
 │                                SmartOrder + SmartReorder (Akıllı sırala, 3.82),
 │                                Audiobooks + AudiobooksPage + AudiobookUi (Sesli kitaplar, LibriVox, 3.92),
 │                                WorldMap + WorldMapView + ArtistCountries (Sanatçı dünya haritası, 3.94),
-│                                MemDemo (SHADETUBE_MEM_DEMO) + MemProfile (ST_MEMPROFILE builds): memory measurements
+│                                MemDemo (FADEMUSIC_MEM_DEMO) + MemProfile (ST_MEMPROFILE builds): memory measurements
 │                st_install      Installer + Updater + Autostart (defined in app/CMakeLists.txt, sources in app/): the
 │                                app and the setup link it
-│   setup/       ShadeTubeSetup.exe  the setup (3.57): st_setup_core (Payload, SetupArgs, SetupEngine), setup_pack (the
+│   setup/       FadeMusicSetup.exe  the setup (3.57): st_setup_core (Payload, SetupArgs, SetupEngine), setup_pack (the
 │                                build-host packer), SetupUi + main
 └─ tests/                        console test programs (not shipped, see 5.2): altsource, artistinfo, audio,
                                  audiobooks, audiocache, audiodsp, autoeq, automix, blend, browse, cast, codecs,
@@ -275,11 +275,11 @@ ShadeTube/
                                  visualizer, winshell, worldmap, ytmhistory, ytmsync, ytmusic, ytstreams
 ```
 
-The original design package (`ShadeTube-Design/`: specs, tokens, screens) is **not part of the repository**.
+The original design package (`FadeMusic-Design/`: specs, tokens, screens) is **not part of the repository**.
 `tools/import_design.py` expects it locally at the repository root and regenerates the SVGs (stripping C2PA
 metadata that `ID2D1SvgDocument` rejects), tokens, textures and `app.ico`. Without it, edit `assets/` directly.
 The icons are the exception: `tools/icons.py` draws them and writes both `assets/icons` and, with
-`--design ShadeTube-Design`, the package's `icons/` (3.43), so an import brings back the same files.
+`--design FadeMusic-Design`, the package's `icons/` (3.43), so an import brings back the same files.
 
 **Module dependencies** (never reverse them): `core ← catalog ← musicbrainz, youtube, ytmusic`;
 `core ← audio, lyrics, gfx`; `gfx ← ui`; `audio + gfx ← video` (it reuses the audio module's ProgressiveBuffer and
@@ -396,14 +396,14 @@ gets `src/<module>/CMakeLists.txt`, links only what it uses and is added to this
   MusicBrainz' in-memory response cache in front of the disk cache holds at most 100 bodies / 4 MB and none above
   256 KB (it was 200 / 24 MB; a hit only saves reading a small cached file); DirectWrite reads the embedded fonts in
   place instead of copying them (0.6 MB).
-- `SHADETUBE_MEMLOG=1` logs a breakdown every 2 s (`core/MemoryStats`: commit, private working set, heap, mapped,
+- `FADEMUSIC_MEMLOG=1` logs a breakdown every 2 s (`core/MemoryStats`: commit, private working set, heap, mapped,
   image, GPU segments, image cache, icons, audio buffers).
-- **Measuring** (`app/MemDemo`, 5.4): `SHADETUBE_MEM_DEMO` scripts a session (routes, scrolling, Now Playing, the
+- **Measuring** (`app/MemDemo`, 5.4): `FADEMUSIC_MEM_DEMO` scripts a session (routes, scrolling, Now Playing, the
   tray, the mini player, trims) and appends categorized reports to `logs\memreport.txt`: the private commit split into
   heaps / thread stacks / other private allocations (the driver's), every heap, every thread's stack, the largest
   other allocations and mapped views, the default heap by block size, the GPU segments, the image cache by bucket,
   icons, acrylic, audio buffers, widget counts and the main window's frame times since the previous report. A
-  `-DST_MEMPROFILE=ON` build (`app/MemProfile`, never shipped) adds, with `SHADETUBE_MEMPROFILE=1`, the live
+  `-DST_MEMPROFILE=ON` build (`app/MemProfile`, never shipped) adds, with `FADEMUSIC_MEMPROFILE=1`, the live
   `operator new` bytes by allocating function and by call stack (symbols from the PDB: build with `/Z7` + `/DEBUG`).
   The numbers of section 7 come from these scripts.
 
@@ -417,7 +417,7 @@ gets `src/<module>/CMakeLists.txt`, links only what it uses and is added to this
   failed `ResizeBuffers` drops the swap chain; the next frame makes a new one) and `begin()` retries once on a new
   device. A frame that still throws is dropped, not fatal: `Window::render()` abandons the half-drawn target, keeps
   the window dirty and tries again after 50 ms, doubling up to 2 s while it keeps failing (`Window::failedFrames()`;
-  the log has the first three failures, then every 50th). Dev: `SHADETUBE_GPU_LOSS` simulates a removed device
+  the log has the first three failures, then every 50th). Dev: `FADEMUSIC_GPU_LOSS` simulates a removed device
   (5.4); `gpuloss_test` covers it.
 - Invalidation-driven frames: vsync while animating, otherwise the loop sleeps in `MsgWaitForMultipleObjects`
   (0 % CPU when idle); hidden windows never render. Neither do windows nobody can see, and animations and the caret
@@ -472,7 +472,7 @@ gets `src/<module>/CMakeLists.txt`, links only what it uses and is added to this
   window's: `Window::systemCaptionWidth()` gives the title bar their room and it leaves out its own (`TitleBar::
   captionWidth()`), `hitTestNc()` answers `HTMINBUTTON` / `HTMAXBUTTON` / `HTCLOSE` there (DWM's hit test, or the
   button bounds in thirds when maximized) and DefWindowProc runs them as on a standard frame (hover, snap layouts;
-  maximized, DWM shows no hover). `SHADETUBE_FRAME_TEST=extend` simulates such a hook. Painting (`Canvas::translucent()`): the
+  maximized, DWM shows no hover). `FADEMUSIC_FRAME_TEST=extend` simulates such a hook. Painting (`Canvas::translucent()`): the
   frame is cleared to `Canvas::surface()`, `bg.base` at 55 % (dark) / 50 % (light) (`Palette::bgBackdrop`), instead
   of `bg.base`. Surfaces that cover content use `Canvas::fillSurface()`, which replaces the pixels instead of blending
   over them (sticky headers, player bar, welcome screen). Content that dissolves into the background uses
@@ -621,7 +621,7 @@ gets `src/<module>/CMakeLists.txt`, links only what it uses and is added to this
 
 ### 3.5 Spotify library import and the old sign-in
 
-ShadeTube has no Spotify sign-in (0.18): no cookie, no web-player token, nothing is asked of Spotify. A Spotify
+FadeMusic has no Spotify sign-in (0.18): no cookie, no web-player token, nothing is asked of Spotify. A Spotify
 library comes over as a file instead, and what earlier versions kept of a sign-in is cleaned up once.
 
 **Import** (`app/SpotifyExport` = the reader, standalone; `app/SpotifyExportUi.cpp` = the picker, the summary and the
@@ -679,17 +679,17 @@ working whichever catalog is active (3.56).
 ### 3.7 Downloads
 
 Downloads are for offline playback inside the app. `app/Downloads` is a background queue (one download at a time)
-writing to `<appData>\downloads\<Artist>\<Album>\` (`paths::downloadsDir()`: `%LOCALAPPDATA%\ShadeTube\downloads`,
-on Linux the XDG data folder's `ShadeTube/downloads`) and recording items and user collections in `downloads.json`.
+writing to `<appData>\downloads\<Artist>\<Album>\` (`paths::downloadsDir()`: `%LOCALAPPDATA%\FadeMusic\downloads`,
+on Linux the XDG data folder's `FadeMusic/downloads`) and recording items and user collections in `downloads.json`.
 `audio/Downloader` keeps the stream's own audio: the AAC (MP4) bytes come through `ProgressiveBuffer` (or from the song
 cache's file when it holds the song as MP4, 3.45) and are written verbatim as `.m4a`, with no decoding or re-encoding,
 at the playback quality (`Settings.quality`: Normal = ≤ 128 kbps AAC); they go to `<file>.part`, which takes the
 file's place only once complete. There is no download quality or folder setting and no tag writing: the files are the
-app's own and play inside ShadeTube (`Player::localFileFor`). With SponsorBlock on, the record keeps the video id and
+app's own and play inside FadeMusic (`Player::localFileFor`). With SponsorBlock on, the record keeps the video id and
 its SponsorBlock segments (`"v"`, `"sk"`, `"sj"` in `downloads.json`); the file is not cut, and playing it skips the
 segments as the stream does, also offline (`App`'s `sponsor_.stored`). With `Settings.lyricsInDownloads` (and lyrics
 on) synced lyrics are saved as `<file>.lrc` next to it (3.15). Downloads made by earlier versions (MP3s or `.m4a`s in
-`Music\ShadeTube`) keep their records and files where they are and still play.
+`Music\FadeMusic`) keep their records and files where they are and still play.
 
 **Files and records** (`app/DownloadRecords`: the `downloads.json` format and the file rules, standalone and tested).
 - **Names**: `st::sanitizeFileName` (`core/FileName`, shared with podcast episodes) makes each of Artist / Album /
@@ -796,7 +796,7 @@ not kept (`State::retired`): their downloads become the user's own, so dropping 
     behind it absorbs the change, a shrink leaves a `free` box, else `stco` / `co64` entries behind moov move along,
     and so do the `tfhd` base offsets / `tfra` entries of fragmented files). WAV, WMA, ADTS AAC and Ogg / Opus are not
     writable: their menu entry is disabled with a tooltip (`MenuItem::tooltip`).
-  - **Safety**: the new file is written next to the original (`~<name>.<random>.shadetube.tmp`, hidden), flushed,
+  - **Safety**: the new file is written next to the original (`~<name>.<random>.fademusic.tmp`, hidden), flushed,
     read back and checked - the edited fields, every frame / block / item that wasn't edited (byte for byte), a SHA-256
     of the audio payload (MP3: between the tags; FLAC: the frames; MP4: every mdat) and, for MP4, the first bytes at a
     sample of chunk offsets - and the original must still have the size and mtime it had when it was read. Only then
@@ -830,7 +830,7 @@ not kept (`State::retired`): their downloads become the user's own, so dropping 
   URI get an `import:<hash>` id. `ListenStats::buildImport()` (worker) dedupes the rows against everything known: the
   same song whose interval overlaps a known play by ≥ 50 % of the shorter one, or that ended within 60 s of it with
   the same length (the account data has minute precision), is the same play, so re-importing or importing both
-  formats adds nothing and plays heard in ShadeTube are not doubled. Imported plays live in
+  formats adds nothing and plays heard in FadeMusic are not doubled. Imported plays live in
   `listening-imported.json` (flat, delta-coded, about 12 bytes a play; at most 2 million), written only by an import,
   *İçe aktarılanları kaldır* or a clear; the regular 30 s saves never touch it. Plays stored while an import runs are
   carried over. In memory all histories share one index and one time-ordered play list (imported plays flagged, with
@@ -868,8 +868,8 @@ songs named in the title) qualify. A SoundCloud stand-in plays for this time onl
   longer than 30 s and min(50 %, 4 min) really listened. Credentials DPAPI-encrypted in `scrobble.dat`. The same rule
   adds plays to the YouTube Music history when that is on (`onListened`, 3.89).
 - **Discord Rich Presence** (`app/DiscordRpc`): local IPC pipe, own thread, silent without Discord; off by default.
-- **Single instance**: a second launch posts `ShadeTube.Activate`; the running app restores itself (or its mini player).
-  A second launch with `--open-link <link>` (a clicked `shadetube:` invite) hands the link over as `WM_COPYDATA` (3.24).
+- **Single instance**: a second launch posts `FadeMusic.Activate`; the running app restores itself (or its mini player).
+  A second launch with `--open-link <link>` (a clicked `fademusic:` invite) hands the link over as `WM_COPYDATA` (3.24).
 - **Pasted links** (`app/Links` parser, standalone; `app/LinkOpener`): the search box and Ctrl+V outside a text field
   recognize YouTube / YouTube Music videos (`watch?v=`, `youtu.be`, `shorts`, `embed`, `live`), YouTube Music albums
   and artists, YouTube playlists (their page in the YouTube Music catalog, else imported as a local list) and
@@ -879,15 +879,15 @@ songs named in the title) qualify. A SoundCloud stand-in plays for this time onl
   video becomes a `yt:<videoId>` track titled from the video (`links::videoSong`: "Artist - Title (Official Video)" ->
   artist / title) whose video is pinned in `MatchService`, so it never re-matches. Deezer, Apple Music and TIDAL
   playlists, albums and songs (and Deezer's short links) are imported / opened / played through their match in the
-  catalog (3.60). A `shadetube://jam/` invite joins a listen-together session (3.24; never logged). `open.spotify.com`
+  catalog (3.60). A `fademusic://jam/` invite joins a listen-together session (3.24; never logged). `open.spotify.com`
   URLs and `spotify:` URIs are still recognized, but only toast: Spotify's catalog is not asked (3.5). Links of those
   services to anything else (episodes, YouTube channels) only toast; other text is searched.
 - **Windows shell** (`app/WinShell`): the process gets the AppUserModelID before any window exists (the Start menu
   shortcut carries the same id, so the media flyout names the app), `HKCU\Software\Classes\AppUserModelId\<AUMID>`
   names its notifications, the taskbar button has Previous / Play-Pause / Next thumbnail buttons (glyphs rendered from
   `assets/icons` for the Windows light / dark mode) and the jump list has the same tasks plus the mini player. A task
-  runs `ShadeTube.exe --command <name>`, which a running instance receives as the registered `ShadeTube.Command`
-  message. Sandbox profiles leave the machine-wide parts alone unless `SHADETUBE_AUMID` names a test id.
+  runs `FadeMusic.exe --command <name>`, which a running instance receives as the registered `FadeMusic.Command`
+  message. Sandbox profiles leave the machine-wide parts alone unless `FADEMUSIC_AUMID` names a test id.
 - **Taskbar progress** (`app/WinShell`, `ThumbBar::setProgress`): the playing song's position on the taskbar button:
   normal while playing, paused (yellow) with a position, indeterminate while the first audio is on its way, error (red)
   for 4 s after a playback error, none for idle, radio stations and when `Settings.taskbarProgress` is off.
@@ -920,35 +920,35 @@ songs named in the title) qualify. A SoundCloud stand-in plays for this time onl
   the last keystroke, `source::search` on a worker. `shortcuts::fuzzyScore` ranks (exact > prefix > word start >
   substring > subsequence; `foldForSearch` makes it accent / case / I-ı insensitive); recent picks are kept in
   `palette-recent.json`.
-- **Start with Windows** (`app/Autostart`, standalone): the HKCU `Run` value `ShadeTube` = `"<exe>" --autostart`,
+- **Start with Windows** (`app/Autostart`, standalone): the HKCU `Run` value `FadeMusic` = `"<exe>" --autostart`,
   pointed at the installed copy when there is one. `commands::initSystemFeatures()` re-syncs it at every start (moved
   portable copy, new install), the uninstaller removes it, and turning the option on clears Windows' own *Startup
   apps* switch (`Explorer\StartupApproved\Run`) when it had been turned off there. `--autostart` with *Start in the
   tray* never shows the main window (the tray icon arrives with the taskbar; after 30 s without one the window is
   shown minimized); a second `--autostart` launch exits silently. Sandbox profiles never touch the real value unless
-  `SHADETUBE_RUN_KEY` names a test key.
+  `FADEMUSIC_RUN_KEY` names a test key.
 
 ### 3.11 Installer and updater
 
 - **Installer** (`app/Installer`, in `st_install` with the updater and `app/Autostart`): the per-user install the setup
-  (3.57) runs: the exe in `%LOCALAPPDATA%\Programs\ShadeTube` (or another folder), a Start menu shortcut, optionally
-  one on the desktop, and `HKCU\…\Uninstall\ShadeTube` (no admin rights). The app no longer installs itself: *Settings ›
+  (3.57) runs: the exe in `%LOCALAPPDATA%\Programs\FadeMusic` (or another folder), a Start menu shortcut, optionally
+  one on the desktop, and `HKCU\…\Uninstall\FadeMusic` (no admin rights). The app no longer installs itself: *Settings ›
   About* shows the installed copy (and *Uygulamayı kaldır*) only when there is one, a portable copy offers nothing.
-  Windows' *Installed apps* runs `ShadeTube.exe --uninstall` (the quiet uninstall string adds `--quiet`); files still
+  Windows' *Installed apps* runs `FadeMusic.exe --uninstall` (the quiet uninstall string adds `--quiet`); files still
   in use are deleted by a detached helper once the process has exited. The installed copy refreshes its
   `DisplayVersion` / `EstimatedSize` at every start (after an in-app update).
 - **Updater** (`app/Updater`, UI in `AboutSettings.cpp`): at most once a day, ~20 s after startup, it queries
-  `api.github.com/repos/shadesofdeath/ShadeTube/releases/latest`. *Download and install* downloads the asset
-  (`ShadeTube-<ver>-win64.zip`, else any ShadeTube zip or exe, never the setup: a name with `setup` / `installer`; an
+  `api.github.com/repos/SugarSV11/FadeMusic-Desktop/releases/latest`. *Download and install* downloads the asset
+  (`FadeMusic-<ver>-win64.zip`, else any FadeMusic zip or exe, never the setup: a name with `setup` / `installer`; an
   installed and a portable copy both update from the zip) in ranged chunks, checks its SHA-256 against GitHub's
-  asset digest and any `sha256: <hex>` line in the release notes, extracts `ShadeTube.exe` with a built-in ZIP reader,
-  verifies it (PE x64 GUI, `ProductName` "ShadeTube", `ProductVersion` == the release tag's version) and swaps it
-  in (the old exe is parked as `ShadeTube.old.exe`, rolled back on failure). Leftovers are recorded in
+  asset digest and any `sha256: <hex>` line in the release notes, extracts `FadeMusic.exe` with a built-in ZIP reader,
+  verifies it (PE x64 GUI, `ProductName` "FadeMusic", `ProductVersion` == the release tag's version) and swaps it
+  in (the old exe is parked as `FadeMusic.old.exe`, rolled back on failure). Leftovers are recorded in
   `update-leftovers.txt` before they exist and removed on the next start. The app restarts with the queue kept.
-- **Android updater**: the same check; *Download and install* takes `ShadeTube-<ver>-android.apk` only, downloads it
+- **Android updater**: the same check; *Download and install* takes `FadeMusic-<ver>-android.apk` only, downloads it
   into the cache, applies the same SHA-256 checks and hands it to the system's package installer
   (`MainActivity.installApk`, a `PackageInstaller` session; `REQUEST_INSTALL_PACKAGES`). Android asks the user (the
-  first time also to allow installs from ShadeTube), checks that the APK carries the installed app's signature and
+  first time also to allow installs from FadeMusic), checks that the APK carries the installed app's signature and
   replaces the app; the next start deletes the APK. Linux and macOS only announce a release (their package managers
   update).
 
@@ -956,14 +956,14 @@ songs named in the title) qualify. A SoundCloud stand-in plays for this time onl
 
 `core/CrashHandler` (installed first thing in `wWinMain`) writes a minidump for unhandled SEH exceptions,
 `std::terminate`, pure virtual calls and invalid CRT parameters from a thread created up front (so stack overflows
-are reported too). Dumps go to `crashes\ShadeTube-<yyyymmdd-hhmmss>-<pid>.dmp`, the newest 5 are kept, nothing is
+are reported too). Dumps go to `crashes\FadeMusic-<yyyymmdd-hhmmss>-<pid>.dmp`, the newest 5 are kept, nothing is
 uploaded. The next launch shows a one-time notice; *Settings › Library and storage* opens the folder.
 
 Before the dump (Linux: the text report) the **log's waiting lines** are written: `core/Log` collects DBG / INF lines
 in a fixed 16 KB buffer and writes them together (at a WRN / ERR line, when the buffer is full, at the first line a
 second after the oldest waiting one, at exit), and `log::crashFlush()` writes what is still waiting without a lock or
 an allocation (Linux: `write(2)` from that buffer, async-signal-safe), so the lead-up of a crash is in
-`shadetube.log`.
+`fademusic.log`.
 
 ### 3.13 Localization (i18n)
 
@@ -985,14 +985,14 @@ an allocation (Linux: `write(2)` from that buffer, async-signal-safe), so the le
   python tools\i18n_check.py --dump assets\i18n\_keys.json   :: every key with its call sites (for translators)
   ```
 
-- **Testing a translation without rebuilding**: set `SHADETUBE_I18N_DIR` to a folder with `<code>.json`; it is read
+- **Testing a translation without rebuilding**: set `FADEMUSIC_I18N_DIR` to a folder with `<code>.json`; it is read
   instead of the embedded copy (the log says so).
 - Adding a language: `kLanguages` and the plural `category()` in `I18n.cpp`, `LANGS` and `PLURAL_FORMS` in
   `i18n_check.py`, plus the new JSON file.
 
 ### 3.14 User data
 
-Everything lives under `%LOCALAPPDATA%\ShadeTube` (or `SHADETUBE_DATA_DIR`): `settings.json`, `listening.json`,
+Everything lives under `%LOCALAPPDATA%\FadeMusic` (or `FADEMUSIC_DATA_DIR`): `settings.json`, `listening.json`,
 `listening-imported.json`, `listening-lastfm.json`, `listening-listenbrainz.json` (3.55), `blacklist.json`,
 `smart-lists.json`, `library-recents.json`, `rule-lists.json`, `rule-sources.json` + `rule-sources\` (3.64),
 `home-layout.json` (3.69), `snoozed.json` (3.71) (before 0.18 these could sit in a Spotify account's `accounts\<id>\`;
@@ -1008,7 +1008,7 @@ DPAPI, 3.51), `blends.dat` (DPAPI, 3.50), `recognized.json` (recognized songs an
 playlists' own pictures), `themes\` (custom color themes, 3.35 Theme studio), `shell\` (the notification icon, the
 song notification's cover `now-playing-{0,1}.png`, 3.49), `cache\` (images, `matches.json`, lyrics, credits, `mb`,
 `ytmusic`, `local-covers`, `dropped-covers`, `podcasts`, `audiobooks`, `stats-artwork.json`, `officialvideos.json`, `audio` = the
-song cache, 3.45), `downloads\` (offline downloads, 3.7; podcast episodes in its `Podcasts` folder), `logs\shadetube.log`
+song cache, 3.45), `downloads\` (offline downloads, 3.7; podcast episodes in its `Podcasts` folder), `logs\fademusic.log`
 and `crashes\`.
 
 **Saving, power cuts and damaged files** (`core/SafeFile`). Every file above that holds the user's data is written the
@@ -1214,7 +1214,7 @@ history (`ListenStats`: this PC's plays and the imported histories, streams only
   match cache knows it. An `IFileSaveDialog` (Music folder, the list's name, the last format used) picks the file and
   the format: **M3U8** (players such as VLC / foobar2000; a location per song: the file, else a MusicBrainz / YouTube
   URL (an old Spotify id: its open.spotify.com URL), else a YouTube Music search URL), **CSV** (UTF-8 BOM, CRLF, one column per field; cells starting with
-  `= + - @` get a `'` so spreadsheets don't run them), **XSPF**, or **ShadeTube JSON** (`"shadetube.playlist"` v1,
+  `= + - @` get a `'` so spreadsheets don't run them), **XSPF**, or **FadeMusic JSON** (`"fademusic.playlist"` v1,
   every field, round-trips exactly). A toast offers "Dosyayı göster".
 - **Import** ("İçe aktar" in the Library header, the sidebar "+" menu, the palette's "Çalma listesi içe aktar", a
   pasted YouTube playlist link, a playlist file dropped on the window): files in those four formats plus the CSV of
@@ -1266,7 +1266,7 @@ responses, SSE framing), `RemoteAuth` (pairing secret, device tokens, throttle),
 (JSON), `RemoteServer` (sockets, adapter addresses).
 
 - **Server** (`st-remote` thread, started / stopped by the toggle, stopped at exit by a `persistHooks` entry): Winsock
-  IPv4 on all interfaces (`SHADETUBE_REMOTE_BIND` narrows it), `SO_EXCLUSIVEADDRUSE`, the configured port (default
+  IPv4 on all interfaces (`FADEMUSIC_REMOTE_BIND` narrows it), `SO_EXCLUSIVEADDRUSE`, the configured port (default
   48484) or the next free one of 10; non-blocking sockets + `WSAPoll`, woken by a datagram to its own UDP socket on
   127.0.0.1. HTTP/1.1 keep-alive and pipelining (one request at a time per connection), at most 32 connections and 8
   event streams; request line + headers ≤ 8 KB / 48 headers, target ≤ 2 KB, bodies ≤ 16 KB with Content-Length only
@@ -1361,8 +1361,8 @@ UI thread, player hooks, palette commands) and `app/TogetherPanel.cpp` (side pan
   or hears nothing from the host for 35 s tries the next one; "Başka sunucuya taşı" leaves a retained state with
   `movedTo` (and a `move` message) on the old broker.
 - **Room and encryption**: room id = 128 random bits, key = 256 random bits; both exist only in the invite
-  `shadetube://jam/<base64url(1 | flags | room | key | broker host:port/path)>` (~115 characters). Topics:
-  `shadetube/jam/v1/<hex SHA-256(room id)>/{state,h,g}` (retained host state, host messages, guest messages). Every
+  `fademusic://jam/<base64url(1 | flags | room | key | broker host:port/path)>` (~115 characters). Topics:
+  `fademusic/jam/v1/<hex SHA-256(room id)>/{state,h,g}` (retained host state, host messages, guest messages). Every
   payload is AES-256-GCM (random 96-bit nonce, the topic as associated data) of `{v, t, d, s, b}`: type, the sender's
   device id (random, `jam.json`), a sequence number and the body. Receivers keep a 64-entry replay window per device;
   sequence numbers are `(epoch << 24) | counter` with a new epoch (unix second) per connection, and each connection's
@@ -1404,8 +1404,8 @@ UI thread, player hooks, palette commands) and `app/TogetherPanel.cpp` (side pan
   `--route jam`): start / join, the invite link + copy + new link, participants (remove), the permission, the broker
   and link state, the guest's sync state ("Eşit · ±0,03 sn"), leave / end. The player bar shows "Birlikte dinleniyor ·
   <host>" (guests) or "… · n kişi" (host). Invite links open from the search box, Ctrl+V, the "Katıl" dialog,
-  `--open-link` and the `shadetube:` URL protocol: `HKCU\Software\Classes\shadetube` → `"<exe>" --open-link "%1"`,
-  written at startup for the real profile only (sandbox profiles leave it alone unless `SHADETUBE_PROTOCOL_KEY` names
+  `--open-link` and the `fademusic:` URL protocol: `HKCU\Software\Classes\fademusic` → `"<exe>" --open-link "%1"`,
+  written at startup for the real profile only (sandbox profiles leave it alone unless `FADEMUSIC_PROTOCOL_KEY` names
   a test key) and removed by the uninstaller; a second launch hands the link to the running instance as `WM_COPYDATA`.
   Ayarlar › Birlikte dinle (`settings:jam`): the display name (`Settings::jamName`; default: the Windows user's first
   name) and the own broker (`Settings::jamBroker`).
@@ -1438,7 +1438,7 @@ UI thread, player hooks, palette commands) and `app/TogetherPanel.cpp` (side pan
   list rows from 64 to 48 (art 48 → 36). A change
   calls `Window::relayoutAll()` (every widget lays out again, also those whose size did not change).
 - `settings.json`: `"uiZoom": 100`, `"compactLists": false`. Dev: write them into a sandbox profile's settings file
-  before a `--screenshot` run; `SHADETUBE_KEYS_DEMO` (5.4) presses the zoom keys / runs actions live.
+  before a `--screenshot` run; `FADEMUSIC_KEYS_DEMO` (5.4) presses the zoom keys / runs actions live.
 
 ### 3.26 Settings page
 
@@ -1578,7 +1578,7 @@ time of the event.
   that slid under a still pointer get their hover.
 - **Painting** stays cheap while scrolling: `Widget::paintChildren` skips children outside the clip, `hitTest` children
   outside the point, and the long lists paint only their visible rows (`TrackTable`, `LibraryView`, the queue). Measured
-  with `SHADETUBE_SCROLL_DEMO` on Stats with 25 000 imported plays (Release, 240 Hz): 97 % of frames on consecutive
+  with `FADEMUSIC_SCROLL_DEMO` on Stats with 25 000 imported plays (Release, 240 Hz): 97 % of frames on consecutive
   vblanks, frame CPU up to the page's paint 1.3 ms median / 3.9 ms p99.
 
 ### 3.29 Player bar
@@ -1723,7 +1723,7 @@ Press and hold a song (or a card's cover) to hear about 20 s of it without touch
 - **Measured** (Debug, sandbox): a local file is audible 10-20 ms after the hold fires (~370 ms after the press); a
   MusicBrainz album tile: lookup 1.3-4 s, YouTube resolve ~2.5 s, first sound 5-9 s after the press, the current song
   playing on until then.
-- Dev: `SHADETUBE_PREVIEW_DEMO` (5.4) presses, holds and releases at window DIPs; the log's `preview` lines give each
+- Dev: `FADEMUSIC_PREVIEW_DEMO` (5.4) presses, holds and releases at window DIPs; the log's `preview` lines give each
   transition with its time and the current song's state and position.
 ### 3.31 Page transitions
 
@@ -1740,7 +1740,7 @@ to, Push / Back / Forward / Replace).
   change, 3.3) and kept, detached, until it has faded out, then `deferDelete`d: no input, no layout, not in the Tab
   order; its own async continuations still land on it. Each page is painted inside `Canvas::pushSurfaceGroup()` (3.3),
   so under Mica a sticky header fading out never adds a second layer of the translucent tint (measured with
-  `SHADETUBE_BACKDROP=force`: the pinned bar's alpha goes from 147 to the surface's 140, never above). A navigation in
+  `FADEMUSIC_BACKDROP=force`: the pinned bar's alpha goes from 147 to the surface's 140, never above). A navigation in
   the middle of one drops the old outgoing page; the page that was arriving leaves from the opacity it had.
 - **Shared cover**: a card or row with a cover calls `pagetx::arm(SharedCover)` right before it navigates (click,
   Enter, its play button: "#play" opens the page too): `MediaCard`, `ListRow`, `Tile` (its round photo), the Library's
@@ -1772,7 +1772,7 @@ to, Push / Back / Forward / Replace).
 - **Adding a source**: implement `CoverSource::coverFor` (the cover it shows for a key; `pagetx::imageCover` /
   `pagetx::likedCover` build it), arm it before navigating and skip the artwork while `pagetx::presence(owner)` is 0.
   A page with a cover in its header overrides `Page::coverSlot`.
-- **Dev**: `SHADETUBE_NAV_DEMO` (clicks / Back / Forward at set times) with `SHADETUBE_MOTION_SCALE` (slow motion) and
+- **Dev**: `FADEMUSIC_NAV_DEMO` (clicks / Back / Forward at set times) with `FADEMUSIC_MOTION_SCALE` (slow motion) and
   `--screenshot` capture the middle of a transition (5.4).
 ### 3.32 Micro-interactions
 
@@ -1785,7 +1785,7 @@ are the motion tokens (80-240 ms, standard / decelerate, no overshoot) and every
   Settings › Accessibility › Visual effects; read once, again on `WM_SETTINGCHANGE` in `Window::handleMessage`).
   `motion::microMs(ms)` is `ms` or 0, so a micro-interaction written as `anim.to(v, motion::microMs(motion::fast))`
   becomes an instant change when either is off; the playing bars then stand still in a fixed pose, the heart and the
-  card just switch. `SHADETUBE_CLIENT_ANIM=0 / 1` overrides the Windows setting (5.4). Reduce motion alone keeps
+  card just switch. `FADEMUSIC_CLIENT_ANIM=0 / 1` overrides the Windows setting (5.4). Reduce motion alone keeps
   collapsing every `Anim` as before (page transitions, scrolling, the seek wave are not gated by the Windows setting).
 - **Controls** (`ui/Controls`): every hover / press / active fade goes through `microMs`. `Ghost` and `Chip` buttons
   press to 98 % with `overlay.pressed`, `Nav` / `SidebarItem` get a light pressed fill. `Toggle`: the knob slides
@@ -1894,13 +1894,13 @@ under three rows. `app/Shell` (`Sidebar::layout`) now budgets the height, top to
   appear while the pointer is over the shelf and there is more that way (a page of whole cards per click, landing on a
   column), and keyboard focus (`revealRect`). After a glide the hover is refreshed. `smart::addSection(c, makeRow)` and
   `addUpcomingShelf(c, makeRow)` take the row factory so those sections become shelves.
-- **Dev**: `SHADETUBE_HOME_DEMO` (5.4) scrolls the page / a shelf for screenshots.
+- **Dev**: `FADEMUSIC_HOME_DEMO` (5.4) scrolls the page / a shelf for screenshots.
 ### 3.35 Theme studio (presets, custom themes, accent, corners, UI font)
 
 `gfx/ThemeSpec` (themes as data, standalone), `app/ThemeStore` (built-in + the user's themes, standalone),
 `app/ThemeStudio` (selection, live switching, files), `app/ThemeStudioUi` (Ayarlar › Görünüm rows and dialogs).
 
-- **Theme files** (`"$schema": "shadetube-theme/1"`, `gfx/ThemeSpec.h`): `name`, `base` (`dark` / `light`), `keys`
+- **Theme files** (`"$schema": "fademusic-theme/1"`, `gfx/ThemeSpec.h`): `name`, `base` (`dark` / `light`), `keys`
   (the five key colors: `background`, `surface`, `text`, `outline`, `accent`) and `color` / `effects` in the tokens'
   paths (`color.bg.raised`, `color.hairline.default`, `effects.menuShadow`...). What a file leaves out comes from the
   default theme of its base; `keys` derive a whole palette (`derivePalette`: surfaces stepped towards the text color,
@@ -1974,12 +1974,12 @@ under three rows. `app/Shell` (`Sidebar::layout`) now budgets the height, top to
     asked for `DWMWCP_ROUNDSMALL` always. Leaving full screen restores this preference (no longer `DWMWCP_DEFAULT`). On
     Linux GTK draws the client-side window's corners from the CSS `border-radius` of `window.csd` and clips the content
     to it (its own theme: 8 px, top corners only), so `Window::loadCss` gives a `themeCorners` window (class
-    `shadetube-corners`) the value itself in logical px on all four corners, and 0 where GTK squares them too
+    `fademusic-corners`) the value itself in logical px on all four corners, and 0 where GTK squares them too
     (maximized, full screen, tiled, `solid-csd`: no compositor). `Window::cornerRadius()` reports the radius the system
     really draws (0 / 4 / 8 px · DPI on Windows, the value on Linux), which the edge light (3.96) turns with.
   - *Older files*: `settings.json`'s `cornerStyle` sharp / default / round is read as 0 / 2 / 8 when there is no
     `cornerRadius` (`Settings::cornerRadiusFromStyle`) and no longer written. Theme files (import / export, the custom
-    themes) never carried a corner style, so there is nothing to map there. `SHADETUBE_THEME_DEMO`'s step is
+    themes) never carried a corner style, so there is nothing to map there. `FADEMUSIC_THEME_DEMO`'s step is
     `corners:<0..16>` (the old names still work).
   - *Tests*: `theme_test` (now built and run on Linux too): the value → radii (0, the tokens at 2, Yuvarlak at 8, 12,
     16, the straight lines between, surface = v and nothing shrinking at every step, clamping), the value → DWM
@@ -1996,8 +1996,8 @@ machine, logged), each name in its own font (only visible rows are shaped), with
   `Fonts::generation()`, which every `gfx::Text` compares before using its cached layout; `Theme::touch()` makes the
   baked bitmaps (Now Playing, lyrics) rebuild. A family that is not installed keeps the bundled font (a toast at
   startup); JetBrains Mono is never replaced.
-- **Dev**: `SHADETUBE_THEME_PRESET=<id>` (this run's theme, not saved), `SHADETUBE_THEME_DEMO` (live changes on a timer),
-  `SHADETUBE_THEME_DIALOG` (opens the accent / font picker or the editor), `SHADETUBE_THEME_IMPORT` (imports a file),
+- **Dev**: `FADEMUSIC_THEME_PRESET=<id>` (this run's theme, not saved), `FADEMUSIC_THEME_DEMO` (live changes on a timer),
+  `FADEMUSIC_THEME_DIALOG` (opens the accent / font picker or the editor), `FADEMUSIC_THEME_IMPORT` (imports a file),
   see 5.4. `theme_test` (5.2) covers parsing, the presets' contrast, import validation and the theme folder.
 ### 3.36 Menus, dialogs, toasts and tooltips (the overlay family)
 
@@ -2039,7 +2039,7 @@ zoom badge use the same surface without the backdrop.
   capture. The effects are created per capture and dropped.
 - **Opaque fallback**: with Windows' transparency effects off (`Personalize\EnableTransparency`), in high contrast (both
   re-read at most once a second) or when a capture fails (logged once), the surface is the plain surface color, the
-  look before acrylic. `SHADETUBE_ACRYLIC=force|off` overrides the system check (5.4).
+  look before acrylic. `FADEMUSIC_ACRYLIC=force|off` overrides the system check (5.4).
 - **Memory** (3.2): a material holds one bitmap covering its surfaces plus the 40 DIP margin at half the window's pixel
   resolution (a track menu at 175 %: about 0.3-0.5 MB), plus the shared 256 KB noise tile. It goes when its overlay is deleted after the
   exit animation, the toast layer's when its last toast has left, the tooltip's when it has faded out, the noise tile
@@ -2089,8 +2089,8 @@ zoom badge use the same surface without the backdrop.
   and Blend pages' button, song recognition).
 - **Toasts**: up to three, the newest at the bottom; a fourth sends the oldest out (animated). The text wraps to three
   lines and the toast grows (min 56 DIP).
-- **Tooltips** are painted in `--screenshot` captures too (`SHADETUBE_HOVER_AT`).
-- **Checks**: `popups_test` (5.2); `SHADETUBE_OVERLAY_DEMO` (5.4) opens menus, submenus (by key), dialogs, toasts and
+- **Tooltips** are painted in `--screenshot` captures too (`FADEMUSIC_HOVER_AT`).
+- **Checks**: `popups_test` (5.2); `FADEMUSIC_OVERLAY_DEMO` (5.4) opens menus, submenus (by key), dialogs, toasts and
   the palette for `--screenshot`, and its `stats` step logs the captures made and the bytes held.
 - **Anatomy** (written down by the 0.11.0 polish pass of the chrome; a new overlay follows it):
   - *Dialog* (`ui::Dialog`): 480 DIP wide (forms with a picture or a list 520-680, the share card 1040), padding 28;
@@ -2157,7 +2157,7 @@ the palette command, the dev hooks).
 - **Export** (`share::exportCard`, posted, never inside the click): images or palettes still missing are waited for (a
   thread timer every 100 ms, at most ~3 s, then the card goes out with placeholders). *Copy* puts a bottom-up 32-bit
   `CF_DIB` (Windows adds `CF_BITMAP` / `CF_DIBV5`) and the registered `PNG` format (24-bit, what browsers, Discord
-  and WhatsApp paste) on the clipboard; *Save* asks with an `IFileSaveDialog` (Pictures, "Artist - Title" / "ShadeTube
+  and WhatsApp paste) on the clipboard; *Save* asks with an `IFileSaveDialog` (Pictures, "Artist - Title" / "FadeMusic
   2025 - Özet") and writes through a flushed `.tmp`; the toast offers "Dosyayı göster".
 - **Lyrics card** ("Sözleri paylaş": a share button rightmost in Now Playing's lyrics header and in the full-screen
   lyrics' top controls, for synced and unsynced lyrics; the views only call `openLyricsShare(lyrics, activeLine,
@@ -2167,7 +2167,7 @@ the palette command, the dev hooks).
   Space / Enter, Shift; it starts on the sung line and the next. Options: ground *Renk geçişi* (the cover's colors as a
   diagonal gradient), *Bulanık kapak*, *Koyu*, *Açık*; *Kare* / *Hikâye* (9:16) / *Geniş* (16:9, the cover large on the
   left); *Sola* / *Ortaya*; *Çeviri* (only when the view shows a translation: the translated line under each line,
-  smaller). The lines take the largest size that fits between the header (cover, title, artist) and the ShadeTube mark
+  smaller). The lines take the largest size that fits between the header (cover, title, artist) and the FadeMusic mark
   (the logo with the card's accent + the wordmark; binary search on half units). The choices are kept for the session.
 - **Year in review** ("Yılın özeti", `review::build`): one local calendar year or the last 12 months (the 12 calendar
   months ending with the current one) of `ListenStats` (this PC's plays and the imported history), ListenStats' rules
@@ -2264,9 +2264,9 @@ the palette command, the dev hooks).
   (the content just gets shorter), compact list density (the dock is the table's top), Back / Forward offsets.
 - **Cost** per frame: one gradient, the header's fade layer (only while the header is on screen and something dissolves),
   one bitmap (and its shadow while the cover is bigger than the bar's) and one or two text draws; `compute()` is plain
-  arithmetic. `SHADETUBE_SCROLL_DEMO=notch,touch` through the collapse of a playlist (Debug, 120 Hz): 292 frames, median
+  arithmetic. `FADEMUSIC_SCROLL_DEMO=notch,touch` through the collapse of a playlist (Debug, 120 Hz): 292 frames, median
   gap 8.3 ms, frame CPU at most 2.9 ms.
-- Dev: `SHADETUBE_HEADER_SCROLL=<dips>` (5.4) opens such pages scrolled that far (screenshots of any stage).
+- Dev: `FADEMUSIC_HEADER_SCROLL=<dips>` (5.4) opens such pages scrolled that far (screenshots of any stage).
 
 ### 3.39 Mini player modes
 
@@ -2346,7 +2346,7 @@ the tray's jump list task, `Ctrl+Shift+M` or a mode key; it hides the main windo
   frames a second plus vsync during each 240 ms lyrics slide (~4-7 %), the square while its controls show ~32 (~4 %).
 - **Memory** (3.2): the mini player owns no device objects (covers through `ImageCache`, DirectWrite layouts); a hidden
   mini player never draws or moves, so the idle graphics release works as before.
-- **Dev**: `--mini` with `SHADETUBE_MINI_MODE` and `SHADETUBE_MINI_DEMO` (5.4) for captures of every mode, the hover
+- **Dev**: `--mini` with `FADEMUSIC_MINI_MODE` and `FADEMUSIC_MINI_DEMO` (5.4) for captures of every mode, the hover
   look, a frame in the middle of a switch, the volume pill.
 
 ### 3.40 Now Playing
@@ -2436,8 +2436,8 @@ lyrics), the queue panel of `app/Shell.cpp` embedded in a tab. Tested by `nowpla
   82.2 → 77.7 MB, GPU segment 65.2 → 62.2 MB); paused 0.15 % and no frames in both. Queue / Hakkında tab: 32 frames/s,
   the field 10.7 renders/s at about 0.2 ms each. Reduce motion: the field never re-renders.
 
-Dev: `SHADETUBE_NP_TAB` (the first tab), `SHADETUBE_NP_LOG=1` (every 5 s: frames/s, field size, renders/s and their
-cost). Screenshots: open the view after the playing file started with `SHADETUBE_KEYS_DEMO=2500:action:now-playing`.
+Dev: `FADEMUSIC_NP_TAB` (the first tab), `FADEMUSIC_NP_LOG=1` (every 5 s: frames/s, field size, renders/s and their
+cost). Screenshots: open the view after the playing file started with `FADEMUSIC_KEYS_DEMO=2500:action:now-playing`.
 ### 3.41 Video mode
 
 "Video modu" shows the music video of the playing song, silent, slaved to the app's own audio. The audio pipeline is
@@ -2523,7 +2523,7 @@ while nothing shows a video opens Now Playing.
 - **Overlays over the video** (3.36 overlay family): the views repaint through `Window::invalidateAfter`, which is not a
   widget `invalidate()`, so a playing picture never makes an open menu / toast / tooltip recapture its acrylic backdrop:
   the material keeps the blurred frame of its last capture. Measured with a track menu over the playing video in Now
-  Playing (`SHADETUBE_ACRYLIC=force`, 6 s): 6 captures, exactly as many as without video (Now Playing's own drifting
+  Playing (`FADEMUSIC_ACRYLIC=force`, 6 s): 6 captures, exactly as many as without video (Now Playing's own drifting
   backdrop invalidates the area: one capture a second at most); the video adds none.
 - **Song preview** (3.30): the preview voice adds no runs to the engine's position, and a held main track
   writes silence runs, so `AudioEngine::clock()` stands still at the held position (rate 0): the picture holds its frame
@@ -2555,8 +2555,8 @@ while nothing shows a video opens Now Playing.
   surface pool and the slots take ~70 MB of GPU memory at 720p (shared system memory on an integrated GPU; slots +
   display texture 11.4 MB of it), Media Foundation ~25 MB of heap: commit 74 → 209-218 MB in Now Playing, and back
   when the picture goes.
-- **Dev**: `SHADETUBE_VIDEO_FILE` plays a local video as every song's picture (a burned-in timecode against the
-  audio), `SHADETUBE_VIDEO_DEMO` scripts the feature (5.4); `video` lines in the log report the sync every 10 s and
+- **Dev**: `FADEMUSIC_VIDEO_FILE` plays a local video as every song's picture (a burned-in timecode against the
+  audio), `FADEMUSIC_VIDEO_DEMO` scripts the feature (5.4); `video` lines in the log report the sync every 10 s and
   when a picture is dropped (frames shown / dropped, resyncs, frame vs. audio average / worst, frames more than a frame
   off, slot memory, DXVA or software). `video_test` (5.2) covers the pure parts and the decoder.
 
@@ -2564,7 +2564,7 @@ while nothing shows a video opens Now Playing.
 
 Most songs resolve to an Art Track or an audio upload (the matcher prefers them for the sound), whose picture is one
 still (3.41). For those, video mode plays the picture of the artist's official music video of the same song, silent,
-against ShadeTube's own audio, after checking by ear that it is the same recording and working out how its timeline
+against FadeMusic's own audio, after checking by ear that it is the same recording and working out how its timeline
 relates to the song's. `app/OfficialVideo` (the decision, the picker), `app/OfficialVideoCache` (standalone),
 `youtube/OfficialVideo` (search, ranking), `video/Soundtrack` and `video/AudioAlign` (pure maths), wired into
 `app/VideoMode` (`findOfficial`, the time map in `paint` / `openPlayer`).
@@ -2641,16 +2641,16 @@ relates to the song's. `app/OfficialVideo` (the decision, the picker), `app/Offi
   Jean's micro-edit played through without a resync. Re-measured 2026-11-27 on 0.11.0's decoder (the built-in Opus
   path): the same offsets and errors on the same songs; a decision in 3.6-5.7 s (soundtracks ~1 s each in Debug).
   Checked together with (2026-11-27, Debug, sandbox): an Art Track from the song cache (its AAC with an edit list),
-  online (the stored decision at once) and with `SHADETUBE_OFFLINE=1` (the cover, "Çevrimdışı"); a crossfade from
+  online (the stored decision at once) and with `FADEMUSIC_OFFLINE=1` (the cover, "Çevrimdışı"); a crossfade from
   "Blinding Lights" into "Billie Jean" and from it into "Bohemian Rhapsody" (each picture starts with its song's
   audio, the next song's lookup meanwhile); Billie Jean's SponsorBlock segment (289.3 → 294.3 s, a jump past the
   video's end: resync, then the next song); a song preview held 6.6 s over the video window (identical frames 2 s
-  apart, no resync after it); WASAPI exclusive mode (`SHADETUBE_EXCLUSIVE=1`, 6 ms average, a hold); a `yt:` track of
+  apart, no resync after it); WASAPI exclusive mode (`FADEMUSIC_EXCLUSIVE=1`, 6 ms average, a hold); a `yt:` track of
   a pasted Art Track link (AAC with an edit list, its official video in 3.6 s).
 - **Remaining error**: the picture shows the frame of the clock's time, both on the presentation timeline: none from the
   codecs when the engine plays Opus (the normal case) or AAC with an edit list. When it plays an AAC stream without
   one, its clock counts the 36 ms of priming as song, and every picture (3.41's too) is 36 ms early.
-- **Dev**: `SHADETUBE_VIDEO_DEMO` steps `menu=x,y`, `picker`, `reject`, `official=0|1` (5.4); `video` log lines say the
+- **Dev**: `FADEMUSIC_VIDEO_DEMO` steps `menu=x,y`, `picker`, `reject`, `official=0|1` (5.4); `video` log lines say the
   candidates, each alignment (verdict, coverage, r, segments) and the decision's time. `video_test official` runs the
   offline checks (synthetic songs: intros, a 0.3 % speed difference, an insert, a cut, repeated choruses, silence,
   another song, live takes, a reordered edit; the time map; YouTube Music fixtures and the ranking; the cache),
@@ -2786,7 +2786,7 @@ page, never shown as an empty box.
 
 **Cost**: both pages hold no bitmaps of their own (artwork through `ImageCache` at the painted size; 3.2) and are
 destroyed on navigation. Idle (Debug, 1440 × 900 DIP at 175 %, 10 s after loading): artist page 0 ms CPU; search
-results 47 ms and the empty view ~80 ms in 10 s (the focused box's caret). `SHADETUBE_SCROLL_DEMO=notch,touch,keys`
+results 47 ms and the empty view ~80 ms in 10 s (the focused box's caret). `FADEMUSIC_SCROLL_DEMO=notch,touch,keys`
 (Debug): MusicBrainz artist page 313 frames, frame CPU median 2.7 / max 6.9 ms; a full artist page with a header
 image, a gallery and every shelf median 2.9, p90 10 ms, the heavy frames on first view of a shelf of new covers (bitmap uploads). The About card fades its
 biography with a gradient over its opaque fill instead of a layer (14 -> 7 ms frames there).
@@ -2846,7 +2846,7 @@ with the track.
   after a restart with the match known: network 1.2-2.5 s (manifest, URL check, first range), song cache 40-80 ms
   (0.9 s once, on a busy startup). Replay in the same session: network 80-110 ms (its URL is still cached), song cache
   under 16 ms (the tick's resolution; 234 ms once). The stream was stored about 1 s after it started playing.
-- **Dev**: `SHADETUBE_OFFLINE=1` (5.4) cuts the shared transport off; `songcache` log lines; `player` lines "playing
+- **Dev**: `FADEMUSIC_OFFLINE=1` (5.4) cuts the shared transport off; `songcache` log lines; `player` lines "playing
   after N ms (network | song cache | preloaded | file | station | feed)"; `audiocache_test` (5.2).
 ### 3.46 Song credits and the lyrics picker
 
@@ -2911,7 +2911,7 @@ Two features around Now Playing: who made the song, and a way out when the autom
   "Sözleri ara" under "no lyrics"), the full-screen lyrics' search button (a picker over the view). A stored pick adds
   "SENİN SEÇİMİN" to both headers; None shows "Bu şarkıda sözleri kapattın.".
 
-Dev: `SHADETUBE_OVERLAY_DEMO` steps `credits` and `lyricspicker` open the two dialogs for the playing song (5.4).
+Dev: `FADEMUSIC_OVERLAY_DEMO` steps `credits` and `lyricspicker` open the two dialogs for the playing song (5.4).
 ### 3.47 Lists: the track table, the Library, the queue and the shared states
 
 `app/TrackColumns` (standalone geometry, `lists_test`), `TrackTable` and `badge::` in `app/Components`, `LibraryView` +
@@ -3002,7 +3002,7 @@ Dev: `SHADETUBE_OVERLAY_DEMO` steps `credits` and `lyricspicker` open the two di
     skeleton rows), Radyo (its station skeleton on the shared painter), İstatistikler (`showLoading(Shelves)`), Yeni
     çıkanlar (`showLoading(Cards)`, filter without results), Home's skeletons (the shared painter). Search and the artist
     page are left to their own redesign.
-- **Cost** (`SHADETUBE_SCROLL_DEMO=notch,spin,touch,end` on a 5 000-song local playlist, Debug, thread cycles of
+- **Cost** (`FADEMUSIC_SCROLL_DEMO=notch,spin,touch,end` on a 5 000-song local playlist, Debug, thread cycles of
   `TrackTable::paint` per frame, the 0.10.0 table and the new one instrumented the same way and run alternately on the
   same machine, batches of 200 paints): comfortable density, median per batch 3.3-3.4 M cycles after vs 4.2-9.8 M
   before over five runs each (p90 4.1-4.5 M vs 4.8-13 M; the single worst frames, new rows' first layouts, 11-32 M vs
@@ -3029,7 +3029,7 @@ Dev: `SHADETUBE_OVERLAY_DEMO` steps `credits` and `lyricspicker` open the two di
   - Covers: an open-catalog search that comes up with placeholder art was late, not broken: MusicBrainz answered 503
     (busy) and the client backed off for several seconds before the results and then their Cover Art Archive covers
     came. Artist photos from Wikimedia Commons, though, failed for good with HTTP 429: Wikimedia refuses the browser-like
-    agent of the shared transport, so `http::getLimited` names ShadeTube to `*.wikimedia.org` / `wikipedia.org` /
+    agent of the shared transport, so `http::getLimited` names FadeMusic to `*.wikimedia.org` / `wikipedia.org` /
     `wikidata.org`. The image cache's expiry never drops the current page's covers (only pages two steps back, unpainted
     for 20 s), so nothing on screen or about to scroll in reloads.
   - Catalog tags in mono labels use `toUpperData` (invariant casing unless the text has Turkish letters: "TURKISH
@@ -3075,14 +3075,14 @@ Dev: `SHADETUBE_OVERLAY_DEMO` steps `credits` and `lyricspicker` open the two di
   - States: only the shared ones above (compact inside a section, the full panel for a page); an unknown song length
     shows nothing (an imported history), never "00:00".
   - Keyboard: Tab follows what is seen: sidebar, the page's header actions, its controls, the content, the player bar.
-    `SHADETUBE_FOCUS_LOG=1` logs every focus change (class, window rect, tooltip): with `SHADETUBE_OVERLAY_DEMO`'s
+    `FADEMUSIC_FOCUS_LOG=1` logs every focus change (class, window rect, tooltip): with `FADEMUSIC_OVERLAY_DEMO`'s
     `key=Tab` steps it gives a page's order without looking (checked for Search: box → chips → top result → "Tümünü
     gör" → songs → artists...; the Library, Yerel dosyalar, İndirilenler, Podcastler, Radyo, İstatistikler, Home, a
     playlist and an artist). Paint: a text drawn every frame is a `gfx::Text` measured once (on a copy when its natural
     width is needed): `SectionHeader`, the collection and podcast show headers laid out several DirectWrite layouts per
     frame before.
 - **The 5 000-song list's open, measured again** (the previous pass read a slowest frame of 22.6 ms against 17-19 and a
-  mean of 11.3 against 9-10 ms, Debug): `SHADETUBE_MEM_DEMO` (`route=playlist:<5 000 songs>`, `frames=` 3 s later, then
+  mean of 11.3 against 9-10 ms, Debug): `FADEMUSIC_MEM_DEMO` (`route=playlist:<5 000 songs>`, `frames=` 3 s later, then
   20 wheel notches), the pre-polish build (84d845f), the polish build and this one run alternately on one profile, six
   runs each: open mean 8.92 / 8.62 / 8.82 ms, slowest 19.3 / 18.5 / 18.6 ms (medians of the runs), scrolling 6.90 /
   6.99 / 6.78 ms. Single runs of the same build ranged 6-13 ms mean and 14-42 ms slowest while other builds ran, so the
@@ -3091,7 +3091,7 @@ Dev: `SHADETUBE_OVERLAY_DEMO` steps `credits` and `lyricspicker` open the two di
   open 3.8 / 3.8, scroll 6.9 / 6.7 ms; the 5 000-song list 9.2 / 9.7 open, 6.8 / 6.7 scroll; an artist 5.5 / 4.5 open,
   7.4 / 6.6 scroll; Search 4.3 / 4.7 open, 4.7 / 4.8 scroll; the Library 7.8 / 7.7 open, 6.9 / 6.9 scroll; idle CPU 0 %
   on every page but Search (0.3-0.6 %, the box's caret). `memory_test` passes.
-- Dev: `SHADETUBE_LIST_DEMO` (5.4) selects rows, sorts through the header path, sets the columns, queues rows, opens
+- Dev: `FADEMUSIC_LIST_DEMO` (5.4) selects rows, sorts through the header path, sets the columns, queues rows, opens
   the queue, scrolls, shows a reorder drag in place and fakes play counts for `--screenshot`.
 ### 3.49 Song-change notification
 
@@ -3103,23 +3103,23 @@ Ayarlar › Pencere ve sistem › "Şarkı değişince bildirim göster" (`Setti
   (`installer::appUserModelId()`): the cover as `appLogoOverride`, title, artist, album as attribution, "Sonraki" and
   "Beğen" buttons (Beğen only when the song can be liked and isn't), silent, tag `song` / group `now-playing` so each
   song replaces the previous one (one entry in the notification center), `ExpirationTime` = when the song would end
-  (1-15 min), and the group removed from the notification center when ShadeTube quits. The cover is decoded at 256 px
+  (1-15 min), and the group removed from the notification center when FadeMusic quits. The cover is decoded at 256 px
   (`ImageCache::decodePixels`) and written as `<data>\shell\now-playing-{0,1}.png` (two files in turn). Buttons come
   back through the toast's `Activated` event (in process, posted to the UI thread; the notification object is kept
   alive): "next" skips only if that song is still playing, "like" likes that song, the body brings the app back
   (`show-window`). An unpackaged app needs its AUMID to be known to the shell: the Start menu shortcut carrying it
   (`installer::ensureStartShortcut`) does that; without it (e.g. a test AUMID) `Show` fails with 0x80070490 and the
-  tray balloon is used instead (title and artist, no buttons, no cover). Notifications turned off for ShadeTube in
+  tray balloon is used instead (title and artist, no buttons, no cover). Notifications turned off for FadeMusic in
   Windows are respected (no fallback).
 - **When** (`songnotify::decide`; a change is judged `kDebounceMs` = 1.5 s after it happened and only if that song is
-  still current, so skipping through songs gives one notification): never when a ShadeTube window is in view - the
+  still current, so skipping through songs gives one notification): never when a FadeMusic window is in view - the
   foreground window is ours, or one of our thread's top-level windows (main window, mini player, video window) is
   shown, not minimized, not cloaked (another virtual desktop) and not under the foreground window by 90 % of its area
   (a window above the foreground one in the z-order, like the always-on-top mini player, counts as in view). So the mini
   player on screen, which shows the song and gets the app's toasts, means no notification. Not for a change within
   3 s of a command from Windows' media controls (SMTC buttons: media keys, the flyout, the lock screen; and the taskbar
   thumbnail buttons): Windows' own media overlay / the thumbnail shows the new song. **Decision on hotkeys**: skips
-  through ShadeTube's global hotkeys do notify (nothing else shows the song then); a burst of them is one notification
+  through FadeMusic's global hotkeys do notify (nothing else shows the song then); a burst of them is one notification
   thanks to the debounce. Not as a listen-together guest while changes come in a burst (2 within 10 s: joining,
   catching up, the host skipping around); a host's single change does notify. Not while Windows says the user is busy
   (`SHQueryUserNotificationState` other than "accepts": a full-screen app or game, presentation mode, quiet hours, a
@@ -3149,9 +3149,9 @@ transport (3.24). `app/Blend` (standalone, pure: the taste profile, its JSON, th
   row knows whose taste it is (`from`). **Taste match**: the mean over pairs of `0.7 × artists + 0.3 × songs`, each a
   weighted overlap (Σ min of the two members' shares, integer cross products), shown as `100 × (1 − (1 − c)³)`, so half
   the taste in common reads ~88 %.
-- **Invite and topics**: `shadetube://blend/<base64url(1 | flags | blend id (16) | key (32) | broker)>` (the session
-  invite's payload under its own prefix: neither opens as the other, and 0.10.0 answers "can't open this ShadeTube
-  link"); topics `shadetube/blend/v1/<hex SHA-256(blend id)>/…`. Each member has a random member id per blend (not the
+- **Invite and topics**: `fademusic://blend/<base64url(1 | flags | blend id (16) | key (32) | broker)>` (the session
+  invite's payload under its own prefix: neither opens as the other, and 0.10.0 answers "can't open this FadeMusic
+  link"); topics `fademusic/blend/v1/<hex SHA-256(blend id)>/…`. Each member has a random member id per blend (not the
   Jam device id, so blends and sessions can't be linked).
 - **Exchange**: `p/<member>` holds that member's profile as a **retained** JamProtocol envelope (type `taste`, sealed
   with the blend key, the topic as associated data; the envelope's device must be the topic's member), so a member who
@@ -3178,8 +3178,8 @@ transport (3.24). `app/Blend` (standalone, pure: the taste profile, its JSON, th
   "Çalma listesi olarak kaydet" (`promptNewPlaylist`), Blend'den ayrıl. Waiting for a friend / consent pending: the
   page says so with a button (copy the link / see what would be shared). Invite links open from paste, the search box,
   "Blend davetiyle katıl…" (palette), `--open-link` and the URL protocol (`links::Kind::BlendInvite`).
-- **Dev**: `SHADETUBE_BLEND=create | <invite> | refresh:<id> | leave:<id>`, a trailing `!` agrees without the dialogs;
-  `SHADETUBE_BLEND_INVITE_FILE` receives a new blend's link; `blend` lines log every mix change with an order
+- **Dev**: `FADEMUSIC_BLEND=create | <invite> | refresh:<id> | leave:<id>`, a trailing `!` agrees without the dialogs;
+  `FADEMUSIC_BLEND_INVITE_FILE` receives a new blend's link; `blend` lines log every mix change with an order
   fingerprint (two members' logs show the same one when they built the same list).
 - **Measured** (two sandbox profiles, EMQX): A created and quit; B opened the link after A had quit, got A's profile
   in ~1 s and built the list; A started again 30 s later, its startup visit got B's profile: both logs show the
@@ -3226,8 +3226,8 @@ Additions to 3.24 in 0.11.0, in the same files (`app/JamProtocol`, `app/JamSync`
   invite in `jam-guest.dat` (DPAPI; rewritten every minute while in a session); the next start within the window joins
   the room again by itself (its own queue was restored on exit as before and is saved again on the join). Leaving,
   being removed, the session ending or not being found deletes it.
-- **Dev**: `SHADETUBE_JAM_DEV=quit@<s>` quits the app (either role) that long into a session; `SHADETUBE_PLAY_STATION`
-  plays a station by name at startup; `--play-episode` and `SHADETUBE_VIDEO_DEMO=speed@<ms>=1.5` drive episodes.
+- **Dev**: `FADEMUSIC_JAM_DEV=quit@<s>` quits the app (either role) that long into a session; `FADEMUSIC_PLAY_STATION`
+  plays a station by name at startup; `--play-episode` and `FADEMUSIC_VIDEO_DEMO=speed@<ms>=1.5` drive episodes.
 - **Measured** (two / three sandbox instances, EMQX): an NPR episode at 120 s followed within +2 … +16 ms, the host's
   switch to 1.5x reached the guest with one seek; Radio Paradise followed across a "next station" and a station error;
   host quit + restart 17-30 s later resumed the room with both a 0.11 and a 0.10.0 guest following again; a guest
@@ -3291,7 +3291,7 @@ statically (`external/libopus` 1.6.1 decoder, `opusfile` 0.12, `libvorbis` 1.3.7
 ### 3.53 WASAPI exclusive mode
 
 *Ayarlar › Ses › Özel mod (WASAPI)* (`Settings.exclusiveAudio`, off by default; `Player::applyAudioSettings` →
-`AudioEngine::setExclusive`, live; `SHADETUBE_EXCLUSIVE=1|0` overrides it for test programs and sandboxed runs).
+`AudioEngine::setExclusive`, live; `FADEMUSIC_EXCLUSIVE=1|0` overrides it for test programs and sandboxed runs).
 
 - **Opening** (`audio/WasapiOutput`): IsFormatSupported(EXCLUSIVE) on the requested rate and channel count, best
   format first: 32-bit integer, 24-in-32, packed 24-bit, 32-bit float, 16-bit (TPDF dither). Event-driven with equal
@@ -3329,7 +3329,7 @@ statically (`external/libopus` 1.6.1 decoder, `opusfile` 0.12, `libvorbis` 1.3.7
   a second) shows "Şu an özel modda: 44,1 kHz · 24 bit" or why it plays shared.
 - **Tests**: `codecs_test --exclusive` (exclusive at the file's rate, a second engine refused → Busy, released while
   paused, a 44.1 → 48 kHz handoff reopening, a crossfade keeping the rate, the preview, back to shared while playing),
-  `audio_test --exclusive [--webm]`, and `playback_test` / `preview_test` with `SHADETUBE_EXCLUSIVE=1`.
+  `audio_test --exclusive [--webm]`, and `playback_test` / `preview_test` with `FADEMUSIC_EXCLUSIVE=1`.
 ### 3.54 Search kinds
 
 **Search** (`app/SearchPage.cpp`, "Artist and Search pages" above). `catalog::SearchResults` holds tracks, albums,
@@ -3403,14 +3403,14 @@ dedupes, times and stores them; `app/StatsPage.cpp` has the dialog, the cards, t
 - **Duplicates** (every source and this PC at once, per song): two measured plays (this PC, Spotify's files) as before
   (overlap / same end, 3.8). A scrobble on either side carries only its start: it is a play already known when both
   started within half the song's length (a measured play's own length; for a scrobble the song's known length, else
-  unknown: 30 s), clamped to 30 s .. 2 min. ShadeTube's own scrobble starts a few seconds after the play it records;
+  unknown: 30 s), clamped to 30 s .. 2 min. FadeMusic's own scrobble starts a few seconds after the play it records;
   Spotify's scrobble is the real start while its file gives end minus time played (later by any pause); the same
   scrobble on Last.fm and ListenBrainz has the same second. Two real plays of one song are at least half its length
   apart (a scrobble needs half the song), so a song repeated is not merged. Plays left out as duplicates are not stored,
   so removing a source can take a play another source also had: a removal forgets the other sources' cursors, and
   their next import reads the whole account again and brings those back.
 - **Minutes**: scrobbles carry no listening time. A scrobble lasts its song's length when some source knows it
-  (ShadeTube's catalog, ListenBrainz's `duration_ms` / `duration`), else the longest play of it measured here or in
+  (FadeMusic's catalog, ListenBrainz's `duration_ms` / `duration`), else the longest play of it measured here or in
   Spotify's history when that is at least a minute, else 3:30 (`listen::kScrobbleDefaultMs`); never past the start of
   the next play in the merged history (any source: a radio's scrobbles a minute apart count a minute each), and never
   under what makes it a stream (30 s, or half a song shorter than a minute; a scrobble means it was listened to). The
@@ -3431,7 +3431,7 @@ dedupes, times and stores them; `app/StatsPage.cpp` has the dialog, the cards, t
   one batch. Offline (Release): a 64.5 MB Ghan JSON of 100 000 scrobbles reads in 1.0 s with no measurable memory
   growth; 100 000 listens through `runJob` in 6 batches in 2.0 s. A Debug build is 3-25× slower and needs about twice
   the memory.
-- **Dev**: `SHADETUBE_IMPORT_SCROBBLES` starts an import once the history is loaded, `SHADETUBE_IMPORT_DIALOG` opens
+- **Dev**: `FADEMUSIC_IMPORT_SCROBBLES` starts an import once the history is loaded, `FADEMUSIC_IMPORT_DIALOG` opens
   the dialog (5.4); `history_test` (5.2) replays fake Last.fm / ListenBrainz servers, reads every export format from
   `tests/history/fixtures` (`make_fixtures.py` regenerates them) and runs live imports.
 ### 3.56 YouTube Music catalog
@@ -3532,17 +3532,17 @@ UI-thread only) and reopens the current page on a switch.
   search, paging songs and playlists, the full discography, the disk cache) and plays a search result through
   `MatchService` to check the video is the one YouTube Music named.
 
-### 3.57 Setup (ShadeTubeSetup.exe)
+### 3.57 Setup (FadeMusicSetup.exe)
 
-Releases ship two editions: the portable zip (as before) and `ShadeTube-<ver>-setup.exe`, a small native setup with
+Releases ship two editions: the portable zip (as before) and `FadeMusic-<ver>-setup.exe`, a small native setup with
 its own window, built on the app's `gfx` / `ui` libraries (no installer framework). The app itself no longer offers
 "Bilgisayara kur" (3.11).
 
 - **Targets** (`src/setup/CMakeLists.txt`): `st_setup_core` (Payload, SetupArgs, SetupEngine; links `st_install`, the
-  installer / updater / autostart code the app uses too), `setup_pack` (a build-host tool) and `ShadeTubeSetup`
-  (`bin\ShadeTubeSetup.exe`: SetupUi + main, linking `st_ui`). The setup's VERSIONINFO says `ShadeTube Setup`, never
-  `ShadeTube`, so the updater's `verifyExe` can never take it for the app; its manifest is `asInvoker` + PerMonitorV2.
-- **Payload** (`setup/Payload`): `ShadeTube.exe` of the same build plus `LICENSE.txt`, `THIRD_PARTY_NOTICES.md` and
+  installer / updater / autostart code the app uses too), `setup_pack` (a build-host tool) and `FadeMusicSetup`
+  (`bin\FadeMusicSetup.exe`: SetupUi + main, linking `st_ui`). The setup's VERSIONINFO says `FadeMusic Setup`, never
+  `FadeMusic`, so the updater's `verifyExe` can never take it for the app; its manifest is `asInvoker` + PerMonitorV2.
+- **Payload** (`setup/Payload`): `FadeMusic.exe` of the same build plus `LICENSE.txt`, `THIRD_PARTY_NOTICES.md` and
   `OFL.txt`, packed by `setup_pack payload` into the RCDATA resource `payload`. Format: magic `STSETUP1`, the app
   version, a file table (name, size, SHA-256), the files' bytes concatenated and cut into 4 MB blocks, each compressed
   on its own with the Windows Compression API (cabinet.dll: LZMS for release builds, XPRESS_HUFF in Debug, which packs
@@ -3550,7 +3550,7 @@ its own window, built on the app's `gfx` / `ui` libraries (no installer framewor
   names only, block count and sizes consistent) before anything is trusted; `unpack()` decompresses block by block
   (progress per block, one block of memory), checks every file's SHA-256 and size and deletes what it wrote on any
   failure. The packer refuses an exe whose ProductVersion is not the build's version, and the setup runs
-  `updater::verifyExe` (PE x64 GUI, ProductName `ShadeTube`, ProductVersion == the payload's version) on the unpacked exe
+  `updater::verifyExe` (PE x64 GUI, ProductName `FadeMusic`, ProductVersion == the payload's version) on the unpacked exe
   before it touches the install folder.
 - **Translations**: `setup_pack i18n` scans the setup's sources plus what it links that calls `tr()` (`ui`, `gfx`,
   `core`, Installer, Updater, Autostart) with the rule of `tools/i18n_check.py` and embeds only those keys of each
@@ -3559,34 +3559,34 @@ its own window, built on the app's `gfx` / `ui` libraries (no installer framewor
 - **What it does** (`setup/SetupEngine`, no UI: the silent mode and `setup_test` call it directly): `detect()` reads the
   uninstall key (installed folder, version of its exe, missing exe), whether the Start menu / desktop shortcuts start
   that exe, "Windows ile başlat" (the app's `startWithWindows` in settings.json and its Run value) and the running
-  ShadeTubes (`installer::runningInstances()`, windows of the app's class). `actionFor()`: nothing installed =
+  FadeMusics (`installer::runningInstances()`, windows of the app's class). `actionFor()`: nothing installed =
   Install, older = Update, the same or the exe missing = Repair, newer = Downgrade. `run()` for an install: read +
-  seal (8 %), every running ShadeTube asked to quit with WM_QUIT, the way the uninstaller does it (App::run saves
+  seal (8 %), every running FadeMusic asked to quit with WM_QUIT, the way the uninstaller does it (App::run saves
   settings, library and queue on the way out; 30 s each, then the single-instance mutex is awaited; a copy that stays
   is not fatal: `install()` renames its exe away like the updater's swap and the new one starts next time), unpack
-  into `%TEMP%\ShadeTubeSetup-<pid>-<tick>` (15-75 %), `verifyExe`, `installer::install()` (exe through a temp copy and
+  into `%TEMP%\FadeMusicSetup-<pid>-<tick>` (15-75 %), `verifyExe`, `installer::install()` (exe through a temp copy and
   one rename, the licenses, the uninstall key, the shortcuts asked for; one of ours no longer wanted is removed, a
   user's own shortcut never), the old folder's own files when the install moved, then "Windows ile başlat":
   `installer::setStartWithWindows()` patches settings.json's `startWithWindows` in place (every other value, also a
   newer version's, stays) and writes / removes the Run value, because the app re-syncs the Run value from that setting
   at every start. Uninstall: the copies running from the install folder quit (one that doesn't is an error), with the
   data also the others (one that stays keeps the data), then `installer::uninstall()`. The registration is the one the
-  app knows: `UninstallString` stays `"<dir>\ShadeTube.exe" --uninstall`, so Windows' *Installed apps* and the app's
+  app knows: `UninstallString` stays `"<dir>\FadeMusic.exe" --uninstall`, so Windows' *Installed apps* and the app's
   own *Uygulamayı kaldır* keep working, and the in-app updater keeps updating the installed exe in place.
 - **The window** (`setup/SetupUi`): an 800 × 620 DIP `ui::Window` (custom chrome, not resizable, class
-  `ShadeTube.Setup` so running-instance lookups never see it, rounded corners asked for on Windows 11; on a work area
+  `FadeMusic.Setup` so running-instance lookups never see it, rounded corners asked for on Windows 11; on a work area
   too small, e.g. 1366 × 768 at 125 %, it is zoomed out to fit). Left: a sunken panel with the accent's glow and the
   record: the logo mark (recolored to the theme's accent) inside two hairline rings and a dial of 72 ticks that light
   up clockwise with the progress; the mark spins like a record while files are written and slows to a stop, then a
   check (or error) badge appears. Right, one page at a time (pages slide / fade in 240 ms, out in 120 ms): *welcome*
   (mono label, a two-line hero set at the largest size that fits, the subtitle, the folder field with *Değiştir…*,
-  an `IFileOpenDialog` folder picker; a picked folder gets `\ShadeTube` appended and is checked for writing without
-  admin rights, one note line under it: the size needed / free / no admin rights, or ShadeTube is open, or the folder
+  an `IFileOpenDialog` folder picker; a picked folder gets `\FadeMusic` appended and is checked for writing without
+  admin rights, one note line under it: the size needed / free / no admin rights, or FadeMusic is open, or the folder
   can't be used; options as rows with the app's toggles: Start menu, desktop, start with Windows, open when done; Kur),
   *maintenance* (update / repair / downgrade text and button, the installed folder read only, *Kaldır…*),
   *uninstall* (*Ayarlarımı ve kitaplığımı sakla*, on by default; the focus starts on *Vazgeç*), *progress* (the
   percentage in the language's order (`%{}`), the player bar's flowing wave line as the bar, the steps ticking off with
-  checks, the taskbar button's progress), *done* (*ShadeTube'u aç* / *Kapat*; with "open when done" the app starts
+  checks, the taskbar button's progress), *done* (*FadeMusic'u aç* / *Kapat*; with "open when done" the app starts
   with `--installed` / `--updated`, which toast in the app, and the window closes 1.8 s later), *error* (the reason,
   *Tekrar dene*). The work runs on a worker thread; progress reaches the UI through the `Dispatcher` and the shown
   value eases towards it; the progress page stays at least 1.2 s (0.4 s without motion) so it can be read. A page
@@ -3594,7 +3594,7 @@ its own window, built on the app's `gfx` / `ui` libraries (no installer framewor
   the app's own mode from the profile's settings.json (dark when there is none, like the app; "Sistem" follows
   Windows, live); "Hareketi azalt" and Windows' animation effects off stop the spin, the wave and the transitions.
   Keyboard: Enter = the page's main action, Esc = back / close (the window ignores closing while it works), Tab /
-  Shift+Tab with the app's focus ring; the empty areas drag the window. One setup at a time (`Local\ShadeTube.Setup`,
+  Shift+Tab with the app's focus ring; the empty areas drag the window. One setup at a time (`Local\FadeMusic.Setup`,
   per sandbox): a second one brings the first to the front, or exits 1618 with `/S`. An elevated setup ("Run as
   administrator") starts the app through Explorer (`IShellDispatch2::ShellExecute`) so it runs with normal rights.
 - **Command line** (`setup/SetupArgs`; `/?` shows it): `/S` silent (no window, the result in the exit code), `/D=<folder>`
@@ -3603,19 +3603,19 @@ its own window, built on the app's `gfx` / `ui` libraries (no installer framewor
   shortcuts as they are (a desktop shortcut only goes away when asked), "Windows ile başlat" is left alone unless
   `/AUTOSTART`. Exit codes: 0 done, 1 failed, 87 bad command line, 1602 the window was closed before anything was
   done, 1618 another setup is running.
-- **Sandbox** (tests, screenshots): `SHADETUBE_SETUP_SANDBOX=<folder>` (`installer::applySandbox()`, called first by
-  the setup and by `setup_test`) sets the installer's locations (`SHADETUBE_INSTALL_DIR`, `_SHORTCUT_DIR`,
-  `_DESKTOP_DIR` inside the folder, `_UNINSTALL_KEY` and `SHADETUBE_RUN_KEY` under `HKCU\Software\ShadeTubeSandbox\<id>`,
-  `<id>` a hash of the folder), the profile (`SHADETUBE_DATA_DIR`) and the instance class / mutex, each unless set
+- **Sandbox** (tests, screenshots): `FADEMUSIC_SETUP_SANDBOX=<folder>` (`installer::applySandbox()`, called first by
+  the setup and by `setup_test`) sets the installer's locations (`FADEMUSIC_INSTALL_DIR`, `_SHORTCUT_DIR`,
+  `_DESKTOP_DIR` inside the folder, `_UNINSTALL_KEY` and `FADEMUSIC_RUN_KEY` under `HKCU\Software\FadeMusicSandbox\<id>`,
+  `<id>` a hash of the folder), the profile (`FADEMUSIC_DATA_DIR`) and the instance class / mutex, each unless set
   already; child processes (an app the setup starts, the uninstall helper) inherit them. Nothing of the user's is
   touched then: no Start menu, desktop, *Installed apps* or Run entry, no app identity, and the user's running
-  ShadeTube is never asked to quit. Remove `HKCU\Software\ShadeTubeSandbox` afterwards (`setup_test` does).
+  FadeMusic is never asked to quit. Remove `HKCU\Software\FadeMusicSandbox` afterwards (`setup_test` does).
 - **Dev flags**: `--screenshot <folder>` renders every page with made-up states (`welcome`, `welcome-running`,
   `folder-error`, `update`, `repair`, `downgrade`, `uninstall`, `progress`, `progress-update`, `progress-uninstall`,
   `done`, `done-launch`, `done-update`, `uninstalled`, `error`) to `<page>.png` without showing a window or installing
   anything; `--page <name>` only that one; `--theme dark|light`, `--scale <f>` (e.g. 1.5, whatever the monitor),
-  `--lang <code>`. E.g. `set SHADETUBE_SETUP_SANDBOX=%TEMP%\st-sb` then
-  `ShadeTubeSetup.exe --screenshot %TEMP%\st-shots --theme light --scale 1.5`.
+  `--lang <code>`. E.g. `set FADEMUSIC_SETUP_SANDBOX=%TEMP%\st-sb` then
+  `FadeMusicSetup.exe --screenshot %TEMP%\st-shots --theme light --scale 1.5`.
 - **Size and speed**: 8.2 MB (Release), an install in about a quarter of a second; numbers and what was not run
   live in 7.
 ### 3.58 Lyrics tools: the synchronizer and "Sözden şarkı bul"
@@ -3656,7 +3656,7 @@ search) are standalone (core only, `lyrictools_test`); `app/LyricsSync` and `app
   yükle…" does: it wins over every online source, survives restarts, and the views reload. For a download or a local
   file the .lrc also goes next to the audio file (`writeLyricsSidecar`); a sidecar already there is kept as
   `<stem>.lrc.bak`. Esc, *Kapat* and the scrim ask before throwing away unsaved stamps.
-- **Dışa aktar…**: an `IFileSaveDialog` for `<Artist> - <Title>.lrc` (`SHADETUBE_LYRICS_EXPORT` answers it in tests).
+- **Dışa aktar…**: an `IFileSaveDialog` for `<Artist> - <Title>.lrc` (`FADEMUSIC_LYRICS_EXPORT` answers it in tests).
 - **LRCLIB'e gönder…** (needs a title, an artist and a length of 1-3600 s): a second dialog says what goes public (title,
   artist, album, length, line count) and that it can't be taken back; only *Herkese açık olarak gönder* sends it. Then,
   on a Low worker: `POST /api/request-challenge` → `{prefix, target}` (64 hex digits, 5 minutes), the proof of work
@@ -3665,7 +3665,7 @@ search) are standalone (core only, `lyrictools_test`); `app/LyricsSync` and `app
   about 2^24 tries: 3 s in a Debug build, well under a second in Release), then `POST /api/publish` with
   `X-Publish-Token: <prefix>:<nonce>` and `{trackName, artistName, albumName, duration, plainLyrics, syncedLyrics}`.
   201 → a thank-you toast; `IncorrectPublishTokenError`, another 4xx (its message shown), 429 / 5xx / offline → an error
-  toast. Nothing is ever sent without that button. `SHADETUBE_LRCLIB_URL` points the flow at a mock server.
+  toast. Nothing is ever sent without that button. `FADEMUSIC_LRCLIB_URL` points the flow at a mock server.
 
 **Sözden şarkı bul**:
 
@@ -3705,11 +3705,11 @@ search) are standalone (core only, `lyrictools_test`); `app/LyricsSync` and `app
 - **Privacy**: only the typed line goes to Genius (with the app's User-Agent, nothing about the user); the catalog
   lookups are the usual catalog searches.
 
-**Dev**: `SHADETUBE_OVERLAY_DEMO` step `lyricsync` opens the synchronizer for the playing song (`key=Ctrl+Enter` steps
+**Dev**: `FADEMUSIC_OVERLAY_DEMO` step `lyricsync` opens the synchronizer for the playing song (`key=Ctrl+Enter` steps
 on, `key=Space` stamps); `--route "search:lyrics:<line>"` opens the tab; `lyrictools_test` (5.2).
 ### 3.59 Song recognition ("Şarkıyı tanı")
 
-ShadeTube listens for a few seconds to what this PC plays (a video in the browser, a game, a stream) or to the
+FadeMusic listens for a few seconds to what this PC plays (a video in the browser, a game, a stream) or to the
 microphone (music in the room), identifies the song and offers to play it, like it, add it to a playlist or start its
 radio. Module `src/recognize` (`st_recognize`: core + audio's `Resampler`), app side `app/Recognition` (standalone)
 and `app/RecognizeUi` (`Recognize.h`).
@@ -3740,9 +3740,9 @@ and `app/RecognizeUi` (`Recognize.h`).
 - **Capture** (`recognize/Capture`, own thread `st-capture`, COM MTA): *Bilgisayarın sesi* first opens a
   process-loopback client (`ActivateAudioInterfaceAsync(VIRTUAL_AUDIO_DEVICE_PROCESS_LOOPBACK)`,
   `PROCESS_LOOPBACK_MODE_EXCLUDE_TARGET_PROCESS_TREE` on our own pid, Windows 10 2004+ / 11): everything played on
-  the PC except ShadeTube itself, asked for 16 kHz mono float (the audio engine converts), so the app never recognizes
-  its own playback. Without it, the default render endpoint's loopback (ShadeTube's sound included: the listening view
-  then warns while ShadeTube plays). *Mikrofon*: the default capture endpoint (eConsole). Shared mode, a 1 s buffer
+  the PC except FadeMusic itself, asked for 16 kHz mono float (the audio engine converts), so the app never recognizes
+  its own playback. Without it, the default render endpoint's loopback (FadeMusic's sound included: the listening view
+  then warns while FadeMusic plays). *Mikrofon*: the default capture endpoint (eConsole). Shared mode, a 1 s buffer
   drained every 20 ms; any format is mixed to mono and resampled to 16 kHz (`audio::Resampler`). A new default device
   or a lost one reopens on the current default without stopping (an `IMMNotificationClient` flag, like WasapiOutput);
   none for 4 s = NoDevice. A microphone denied by Windows' privacy settings is AccessDenied (the state offers
@@ -3771,7 +3771,7 @@ and `app/RecognizeUi` (`Recognize.h`).
   `invalidateAfter`, a still level shape with Hareketi azalt; the status, a 12 s progress line; the result card: cover,
   title, artist, album · year · genre, *Çal* (closes the dialog), the heart (`Library::canLike`), *Listeye ekle* (the
   playlist menu), *Radyo* (`radioAvailable()` and a seed: YouTube Music songs; disabled with a reason
-  otherwise), "Yanlış mı? Tekrar dene", a note when it is the song ShadeTube plays; the not-found / silent / failure
+  otherwise), "Yanlış mı? Tekrar dene", a note when it is the song FadeMusic plays; the not-found / silent / failure
   states as compact `MessagePanel`s), the privacy line ("Ses bu bilgisayardan çıkmaz; ... yalnızca sesin parmak izi
   gönderilir."), and *Son tanınanlar*: `recognized.json` (newest first, 20 at most, a song recognized again moves up,
   the resolved track kept; *Temizle* clears it). A history row shows its card again. Capture starts when the dialog
@@ -3784,8 +3784,8 @@ and `app/RecognizeUi` (`Recognize.h`).
   exactly seven peaks, right band, within 4 Hz and 20 ms; the same at -6 dB 2048 magnitude units lower; any feeding
   pattern gives the same peaks; silence none), the binary format against `fixtures/synthetic.uri`, recorded answers
   (`answer_match.json`, `answer_nomatch.json`), the session with test audio and a fake service, the catalog matching
-  and the history store; live modes against the service and the devices. Dev: `SHADETUBE_RECOGNIZE_DEMO` and
-  `SHADETUBE_RECOGNIZE_LOOPBACK` (5.4).
+  and the history store; live modes against the service and the devices. Dev: `FADEMUSIC_RECOGNIZE_DEMO` and
+  `FADEMUSIC_RECOGNIZE_LOOPBACK` (5.4).
 ### 3.60 Import from Deezer, Apple Music and TIDAL
 
 `app/ServiceImport` reads a list of another service without an account (standalone: core + catalog + JSON);
@@ -3940,11 +3940,11 @@ The Spotify data-export import (3.5) matches through the same `CatalogMatch`.
   adds its stretched curtains, Halka its glow and ~180 lines, Dalga five stroked polylines (the trail ones at half the
   points).
 
-Dev: `SHADETUBE_VIZ_MODE` (the mode for this run, not saved), `SHADETUBE_VIZ_LOG=1` (every 5 s: mode, size, frames/s,
-paint time, analyses/s, backdrop renders/s; `visualizer` lines), `SHADETUBE_VIZ_SHOTS=<folder>;<ms>;<count>;<gap ms>`
-(consecutive frames as PNGs, to judge motion). Open it with `SHADETUBE_KEYS_DEMO=3000:action:visualizer`; music to react
+Dev: `FADEMUSIC_VIZ_MODE` (the mode for this run, not saved), `FADEMUSIC_VIZ_LOG=1` (every 5 s: mode, size, frames/s,
+paint time, analyses/s, backdrop renders/s; `visualizer` lines), `FADEMUSIC_VIZ_SHOTS=<folder>;<ms>;<count>;<gap ms>`
+(consecutive frames as PNGs, to judge motion). Open it with `FADEMUSIC_KEYS_DEMO=3000:action:visualizer`; music to react
 to: `visualizer_test wav <file>` writes 90 s of synthetic drums + bass + chords + arpeggio (drop it with a `cover.png`
-into a folder and play that with `SHADETUBE_PLAY_FILES`).
+into a folder and play that with `FADEMUSIC_PLAY_FILES`).
 ### 3.62 Lyrics rendering
 
 `gfx/TextShape` (display text as geometry) and `app/LyricsRender` (`lyricsview::`: drawing, the karaoke fill, the
@@ -3995,12 +3995,12 @@ player. Tested by `lyricsview_test`.
     line's style into the sung line's (cross-faded like Now Playing), the line after it fades in from below; no layers,
     `motion::slow`.
 - **Cost** (Debug, 1440 × 900 DIP at 175 %, a playing local file with synced lyrics, million UI-thread cycles a frame
-  with `SHADETUBE_FRAME_CYCLES=1`, medians of three 12 s runs; "text" = the same motion drawn as text with
-  `SHADETUBE_LYRICS_SHAPES=0`): Now Playing 3.76 (text 5.11; before this change 3.9 without any motion); full screen
+  with `FADEMUSIC_FRAME_CYCLES=1`, medians of three 12 s runs; "text" = the same motion drawn as text with
+  `FADEMUSIC_LYRICS_SHAPES=0`): Now Playing 3.76 (text 5.11; before this change 3.9 without any motion); full screen
   6.15 (text 10.44; before 7.3 at half the fill's frame rate). Memory in Now Playing after 14 s: commit 75 vs 88 MB,
   GPU 56 vs 68 MB (text at changing sizes fills DirectWrite's glyph cache); a realization is ~110-170 KB of GPU memory
   for a 30-character line at 44-64 DIP, Japanese lines alike; 12 shapes live with the Now Playing tab open
-  (`SHADETUBE_NP_LOG` prints the count and the rows built).
+  (`FADEMUSIC_NP_LOG` prints the count and the rows built).
 - **Not shared**: the lyrics share card (3.37) paints its own text into an export bitmap (static, no motion).
 
 ### 3.63 Lyrics romanization
@@ -4081,7 +4081,7 @@ the list page, the editor, menus, import / export), `app/RuleSources` the cached
   until the next would pass the minutes; unknown lengths count 3:30).
 - **Store** (`rule-lists.json`): `{"v":1,"lists":[{"id","created","updated","def":<definition>,
   "last":{"count","ms","covers","done"}}]}`; "last" is the latest evaluation, so the sidebar and the Library show counts
-  and covers at once after a start. A definition (also the exported file, *Kuralları dışa aktar…*): `{"shadetube.rulelist":1,
+  and covers at once after a start. A definition (also the exported file, *Kuralları dışa aktar…*): `{"fademusic.rulelist":1,
   "name","match":"all|any","groups":[{"match","rules":[{"field","op","text"?,"a"?,"b"?}]}],"sort":{"by","desc"},
   "limit":{"kind":"none|songs|minutes","value"},"sources":[...]}` with names, not numbers; reading drops rules with an
   unknown field / operator (counted, toasted on import), clamps limits and values, keeps at most 40 rules and refuses
@@ -4132,8 +4132,8 @@ The tempo of songs, for the track tables (a column, sorting, a range filter), No
 (the worker, lookups, settings rows, the tag editor's hand-over).
 
 - **Sources**, in order: a BPM tag in the file (ID3 `TBPM`, MP4 `tmpo`, Vorbis `BPM` / `TEMPO`; read by `audio/TagWriter`
-  for local files and downloads), else ShadeTube's own analysis of audio it already has: local files, downloads and the
-  song cache (`player/AudioCache::songs()`). No catalog offers a tempo without credentials ShadeTube doesn't have:
+  for local files and downloads), else FadeMusic's own analysis of audio it already has: local files, downloads and the
+  song cache (`player/AudioCache::songs()`). No catalog offers a tempo without credentials FadeMusic doesn't have:
   Spotify's audio features are a Web API call (an app token, closed to new apps since 2024), MusicBrainz has no tempo, AcousticBrainz is shut down, the BPM databases want an API key.
   Nothing is asked on the network.
 - **Estimator** (`audio/Tempo.h` has the details): mono at 11.025 kHz, 512-point frames every 128 samples; onset
@@ -4179,7 +4179,7 @@ The tempo of songs, for the track tables (a column, sorting, a range filter), No
   124.0, Shape of You 96 → 191.9 (doubled) and Never Gonna Give You Up 113 → 181.8 (wrong: its envelope has no peak near
   113, confidence 0.36), i.e. 6 / 8 within 2 %. Shape of You led to the last rule (past 180 BPM the comb must agree
   too; 96.0 after it, nothing else changed). So: 19 / 20 within 2 % now, two of the fixes tuned on these songs; the
-  honest holdout figure is 6 / 8 exact, 7 / 8 within an octave. `SHADETUBE_TEMPO_DEBUG=1` prints a file's candidates.
+  honest holdout figure is 6 / 8 exact, 7 / 8 within an octave. `FADEMUSIC_TEMPO_DEBUG=1` prints a file's candidates.
 - **Cost** (Debug): an MP3 / FLAC / WAV song decodes in 46-75 ms (70 s at 11 kHz) and estimates in 120-140 ms; a cached
   Opus stream took 2.8-11 s to decode in Debug (the built-in decoder and resampler unoptimized, other builds running),
   so the worst case is a quarter of one core at below-normal priority with one song per 12 s; Release was not measured.
@@ -4262,7 +4262,7 @@ episode), `app/PodcastChapterList` (Now Playing's *Kısımlar* tab), `audio/Spee
   from 10 s on.
 - **Network**: chapter files, transcripts and range requests go through the podcast client (public hosts only, unless
   the feed was added by URL on the local network; capped bodies: 512 KB chapters, 8 MB transcripts).
-- **Dev**: `SHADETUBE_PLAY_EPISODE=<feed URL>[|<index>]` plays a feed's episode at startup; `SHADETUBE_NP_TAB=chapters`.
+- **Dev**: `FADEMUSIC_PLAY_EPISODE=<feed URL>[|<index>]` plays a feed's episode at startup; `FADEMUSIC_NP_TAB=chapters`.
 
 ### 3.68 Proxy
 
@@ -4300,7 +4300,7 @@ startup apply and the failure toasts.
   way on: an HTTP proxy gets a CONNECT with Basic auth (or the absolute request itself, with `Proxy-Authorization`); a
   SOCKS5 proxy gets the name (ATYP domain: no DNS on this PC, like `socks5h`) and RFC 1929 user / password. Plain HTTP
   answers get `Connection: close` (one request per connection; ICY answers pass as they are). A failure answers `502`
-  with `X-ShadeTube-Proxy: <reason>` and reports a `proxy::Problem` (`Unusable`, `NameNotFound`, `Unreachable`,
+  with `X-FadeMusic-Proxy: <reason>` and reports a `proxy::Problem` (`Unusable`, `NameNotFound`, `Unreachable`,
   `Timeout`, `AuthRequired`, `AuthFailed`, `Protocol`, `Refused`); `app/ProxySettings` turns those of the proxy itself
   into one toast per run of failures (the same problem at most once a minute). An "HTTP proxy" that closes, resets or
   answers with something other than HTTP, and a "SOCKS5 proxy" that doesn't answer the greeting within 6 s, are
@@ -4310,7 +4310,7 @@ startup apply and the failure toasts.
   HttpStream's Shoutcast v1 path uses it.
 - **No leaks**: with HTTP / SOCKS5 set, every request goes to the bridge and the bridge never falls back to direct. An
   incomplete setting (no server or port) gives the sessions a proxy name that never resolves
-  (`shadetube-proxy-unavailable.invalid`), so requests fail. `http::isLocalHost` (getLimited's local-target check) does
+  (`fademusic-proxy-unavailable.invalid`), so requests fail. `http::isLocalHost` (getLimited's local-target check) does
   no DNS query while a proxy is set (the LAN's own names count as local), and internet radio skips its own SRV lookup of
   the radio-browser servers (the fixed list is used). WinHTTP never sends loopback targets (`127.0.0.0/8`, `localhost`,
   `::1`) to a named proxy: they stay direct with or without *Yerel adresleri atla*. That toggle makes the bridge
@@ -4379,7 +4379,7 @@ fetches to skip).
   cards (Home, Search, the browse pages), the album / playlist / Liked Songs page header and the artist page's ⋯. A
   pin keeps what its card shows (name, subtitle, picture), refreshed from the library when it has the item; newest
   first.
-- **Dev**: `SHADETUBE_HOME_DEMO=edit` (5.4) opens the editor once Home has its content.
+- **Dev**: `FADEMUSIC_HOME_DEMO=edit` (5.4) opens the editor once Home has its content.
 
 ### 3.70 Headphones, Bluetooth and calls
 
@@ -4399,9 +4399,9 @@ of its own: the engine's device handling (`audio/WasapiOutput` reopens the strea
 - **Calls** (*Aramalarda*, `callAction`: `none` / `duck` / `pause`, default none): Windows reports a communications
   stream starting / ending (Teams, Zoom, Discord) only while *Sound › Communications* is not "Do nothing". *Sesi kıs*
   lowers the volume to 30 % and restores it after the call (unless the user changed it meanwhile); *Duraklat* pauses
-  and plays again 0.6 s after the call, only if ShadeTube paused. With duck / pause the session opts out of Windows'
+  and plays again 0.6 s after the call, only if FadeMusic paused. With duck / pause the session opts out of Windows'
   own attenuation (`SetDuckingPreference`) so the two don't stack. A quit during a ducked call saves the full volume.
-- **Dev**: `SHADETUBE_AUDIOFOCUS_DEMO=unplug|call` (5.4) feeds fake events through the same path 4 s after start.
+- **Dev**: `FADEMUSIC_AUDIOFOCUS_DEMO=unplug|call` (5.4) feeds fake events through the same path 4 s after start.
 
 ### 3.71 Snoozed songs (30 gün ertele)
 
@@ -4446,18 +4446,18 @@ While it is on, plays leave no trace. `app/PrivateSession` (the rules and the st
 A quiet way to support the developer: `https://buymeacoffee.com/berkayay`. `app/HomeCustomize` (`openSupportPage`,
 `addSupportCard`).
 
-- **Home**: a card with a thin outline (accent cup, *ShadeTube'a destek ol*, one line, *Bir kahve ısmarla*, a ×),
+- **Home**: a card with a thin outline (accent cup, *FadeMusic'a destek ol*, one line, *Bir kahve ısmarla*, a ×),
   placed right after the first section with content; it is the `support` section, so the editor (3.69) moves or hides it.
   × hides it for 60 days (`Settings.supportCardHiddenAt`) with a toast naming Ayarlar › Hakkında.
-- **Always reachable**: Ayarlar › Hakkında (*Destek ol*), the command palette (*ShadeTube'a destek ol*) and the tray
+- **Always reachable**: Ayarlar › Hakkında (*Destek ol*), the command palette (*FadeMusic'a destek ol*) and the tray
   menu.
 - The link opens in the default browser (`ShellExecuteW`); every open is logged (`support opening <url>`), and
-  `SHADETUBE_NO_BROWSER=1` (5.4) only logs it (tests).
+  `FADEMUSIC_NO_BROWSER=1` (5.4) only logs it (tests).
 
 ### 3.74 Cast to device
 
 Songs, episodes and stations play on a Chromecast / Google or Nest speaker / Android TV (CASTV2), a DLNA media renderer
-(smart TVs, AV receivers, network speakers) or a Sonos speaker (UPnP); not Spotify Connect. ShadeTube stays the
+(smart TVs, AV receivers, network speakers) or a Sonos speaker (UPnP); not Spotify Connect. FadeMusic stays the
 controller: the queue, next / previous, seeking, likes, lyrics, Now Playing, the phone remote, the media keys and
 scrobbling keep working on the device's position. The standalone core is `app/Cast*` (no app dependencies; `cast_test`
 compiles it): `CastProtocol` (pure: the XML reader, SSDP / mDNS / UPnP description / SOAP / DIDL-Lite / protocolInfo,
@@ -4504,7 +4504,7 @@ output while a device plays.
   and calls (3.70) concern this PC's sound: losing the headphones doesn't pause the device and a call doesn't lower its
   volume or pause it (a call that lowered this PC's volume gives it back when playback returns here).
 - **Media** (`CastMedia::MediaServer`, only while a device is connected): an HTTP/1.1 server on this PC's address that
-  routes to the device (`localAddressFor`: a UDP `connect` + `getsockname`; `SHADETUBE_CAST_BIND` overrides), an
+  routes to the device (`localAddressFor`: a UDP `connect` + `getsockname`; `FADEMUSIC_CAST_BIND` overrides), an
   ephemeral port, every path `/<128-bit random token>/<n>.<ext>`; GET / HEAD / OPTIONS, one byte range (`a-b`, `a-`,
   `-n`; 416 past the end), keep-alive, `transferMode.dlna.org: Streaming`, `contentFeatures.dlna.org`, CORS for the Cast
   receiver, at most 24 connections, 64 KB writes (a paused device that stops reading is dropped after 5 min). Only the
@@ -4544,16 +4544,16 @@ output while a device plays.
 - **Falling back**: lost (the device stops answering, closes the connection or is taken over) = the player goes back to
   this PC paused where the device was, with a toast; connecting fails = a toast, nothing changes. A device that never
   fetched anything from the media server when an item fails (after the PCM try) can't reach this PC: it is stopped, the
-  player goes back to this PC paused, and the toast says to allow ShadeTube in Windows Firewall. An expired YouTube URL
+  player goes back to this PC paused, and the toast says to allow FadeMusic in Windows Firewall. An expired YouTube URL
   under the device = the player's usual re-resolve. *Bu bilgisayarda çal* (the picker, the palette) = back here at the
   device's position, playing on; the device stops. Picking another device = the same, then that device. Leaving the
   app stops the device (`persistHooks`, at most 2.5 s).
 - **Firewall**: like the phone remote (3.23), the media server's first `listen` on a LAN address makes Windows Firewall
   ask; *Allow* on private networks is what the devices need (on a network Windows marks Public, the default answer
   blocks them: the firewall toast above). Discovery needs no rule (its answers are replies to its own queries). Testing
-  with `SHADETUBE_CAST_BIND=127.0.0.1` and local mocks asks nothing.
-- **Dev**: `SHADETUBE_CAST_DEVICES` replaces discovery with given devices (`dlna:<description URL>` /
-  `cast:<ip>[:port][=Name]`), `SHADETUBE_CAST_BIND`, `SHADETUBE_CAST_DEMO` (5.4). The test mocks used for this feature
+  with `FADEMUSIC_CAST_BIND=127.0.0.1` and local mocks asks nothing.
+- **Dev**: `FADEMUSIC_CAST_DEVICES` replaces discovery with given devices (`dlna:<description URL>` /
+  `cast:<ip>[:port][=Name]`), `FADEMUSIC_CAST_BIND`, `FADEMUSIC_CAST_DEMO` (5.4). The test mocks used for this feature
   (not in the repository): a Python UPnP renderer (description, AVTransport / RenderingControl / ConnectionManager SOAP,
   a playback clock with SetNext, and a fetch of every URI it gets, its DIDL-Lite and cover) and a Python CASTV2 receiver
   (TLS with a self-signed certificate, the framing, receiver / media namespaces, LOAD with a fetch, FINISHED, refusals).
@@ -4618,7 +4618,7 @@ playable from the active catalog. `lyrics/SongFacts` (Genius' search + song page
   Music's or MusicBrainz' song search; the first playable hit that is the same
   song) and plays it (context "Şarkı hakkında"), closing the dialog. Not found: the row says "Bu katalogda yok · aramak
   için seç" and a second activation opens Search for "<artist> <title>". Rows are focusable (Tab, Enter).
-- **Dev**: `SHADETUBE_OVERLAY_DEMO=songinfo@3000[=Artist - Title]` opens the dialog for the playing song, a sample one,
+- **Dev**: `FADEMUSIC_OVERLAY_DEMO=songinfo@3000[=Artist - Title]` opens the dialog for the playing song, a sample one,
   or that song (5.4).
 
 ### 3.77 Several queues
@@ -4655,7 +4655,7 @@ delete), `app/QueueSwitcher` (the picker's menu, the name dialogs, the palette e
   the player refuses their `SwitchQueue` / `EditQueues` commands (the same toast as shuffle / repeat).
 - **Tests**: `queues_test` (the set, its JSON including damaged files, and a real Player on generated WAVs: switching
   while playing / paused, empty queues, new, move, delete, shuffle order per queue, restore after a restart).
-  `SHADETUBE_OVERLAY_DEMO` steps `queuemenu`, `queuenew`, `queuemove`, `queuedelete` (5.4).
+  `FADEMUSIC_OVERLAY_DEMO` steps `queuemenu`, `queuenew`, `queuemove`, `queuedelete` (5.4).
 
 ### 3.78 Radio builder ("Radyo oluştur")
 
@@ -4717,7 +4717,7 @@ page's section, the palette entries); `stations_test`.
   extremes, determinism, blocklist, exclusions, duplicates, artist cap and spacing, the era with open ends and unknown
   years) and `stations.json` (round trip, damaged entries, limits, names, summaries, definition keys).
   `stations_test live`: an artist radio, a tag radio (an unknown tag gives none), metadata for 30 recordings and the
-  explore endpoint's 401 without a token. `SHADETUBE_OVERLAY_DEMO` steps `stationbuilder[=id|first]` and
+  explore endpoint's 401 without a token. `FADEMUSIC_OVERLAY_DEMO` steps `stationbuilder[=id|first]` and
   `stationstart=<id>` (5.4).
 - **Checked live** (December 2026, a sandbox profile, YouTube Music catalog): a station of Massive Attack,
   Portishead and "trip hop" at 60 % discovery and 1990–2009: 191 new songs from the LB blocks in 4 s, a batch of 30
@@ -4874,7 +4874,7 @@ mode *AutoMix* in *Ayarlar › Ses › Şarkılar arası geçiş* (3.4). `audio/
   the overlap, no lost samples, the heard mix's beats aligned within 1.1 ms mean (max 1.5 ms over 31 beats); a mix
   cut 1.5 s in by a speed change is over in ~0.3 s (B then at 1.25 × its ramp, 1.222), by a seek or an open in one
   block (the tempo back to 1, the position where asked), with `onEnded(A, B)` only and no error. The app
-  (a sandbox profile, *AutoMix*, 6 s, `SHADETUBE_PLAY_FILES` with the songs `automix_test songs <dir>` writes, 44.1 kHz
+  (a sandbox profile, *AutoMix*, 6 s, `FADEMUSIC_PLAY_FILES` with the songs `automix_test songs <dir>` writes, 44.1 kHz
   WAVs on a 48 kHz device): 124 → 128 BPM analysed in 1.0-1.6 s (Debug), mixed over 8 bars at ×0.9688 from the
   outgoing song's last full phrase into the incoming one's first steady downbeat (past its spoken intro, 6.3 s in), the
   badge lit during it; 128 → 174 BPM and 174 BPM → a pad fell back to the smart crossfade ("the tempos are too far
@@ -4915,7 +4915,7 @@ sets. `lyrics/WordSources` (the formats, the matching, the sources' order and th
     one, else its line LRC (credits dropped), `pureMusic` = instrumental. Mostly line-level outside Chinese pop, ~1.4 s.
   - Not used: Musixmatch's richsync (needs a user token taken out of its desktop app, against its terms), QQ Music's
     QRC (its client's DES keys), the "lyricsplus" worker (gone).
-  - Every request: `User-Agent: ShadeTube/0.13`, nothing about the user; at least 1 s between Better Lyrics requests,
+  - Every request: `User-Agent: FadeMusic/0.13`, nothing about the user; at least 1 s between Better Lyrics requests,
     2 s Paxsenix, 0.5 s iTunes, 0.5 s KuGou, 1 s NetEase (per source, process-wide).
 - **Order** (`Settings::lyricsSources`, "" = the default `betterlyrics,apple,lrclib,kugou,-netease`; "-" = off):
   `parseSourceOrder` drops unknown (also `spotify`, a source before 0.18) and repeated ids and puts a source the setting doesn't name (a new one, an older
@@ -5003,8 +5003,8 @@ store or file.
 
 - **Sources**: a key tag (ID3 `TKEY`, Vorbis `INITIALKEY` / `KEY`, MP4 `----:com.apple.iTunes:initialkey`; read and
   written by `audio/TagWriter` with the tempo tag; `key::parse` takes "Am", "A min", "A minor", "C#m", "E♭", "8A",
-  "1m" / "1d" (Open Key), "C:min"), else ShadeTube's own analysis of the same 70 s excerpt the tempo decodes (one decode
-  for both). Nothing is asked on the network: no catalog offers keys without credentials ShadeTube doesn't have (3.65).
+  "1m" / "1d" (Open Key), "C:min"), else FadeMusic's own analysis of the same 70 s excerpt the tempo decodes (one decode
+  for both). Nothing is asked on the network: no catalog offers keys without credentials FadeMusic doesn't have (3.65).
 - **Estimator** (`audio/Key.h` has the details): spectral peaks of 8192-point frames (50 Hz-3.5 kHz, parabolic
   refinement), the excerpt's tuning against A = 440 as a weighted circular mean, an HPCP-style chroma (each peak adds
   to the fundamentals it can be the 1st-4th harmonic of, cos² spread, per-frame normalization) and a bass chroma
@@ -5052,8 +5052,8 @@ store or file.
 - **Entry points**: the "…" menu of own playlists (applied with `Library::reorderPlaylist`, the column sort reset to
   the list's own order); the queue panel's header button and its row menu (`openQueue`: the last run
   of list songs after the playing one, reordered by `Player::reorderUpcoming`, which refuses unless the same items
-  are still upcoming); the rule lists' sort. Dev: `SHADETUBE_OVERLAY_DEMO` step `smartreorder` opens it for the queue,
-  else for 24 sample songs; `SHADETUBE_KEY_DEBUG=1` prints the key scores and chromas.
+  are still upcoming); the rule lists' sort. Dev: `FADEMUSIC_OVERLAY_DEMO` step `smartreorder` opens it for the queue,
+  else for 24 sample songs; `FADEMUSIC_KEY_DEBUG=1` prints the key scores and chromas.
 - **Validation** (`key_test`, synthetic, 106 signals): eight chord progressions in all 12 tonics, relative pairs 12 / 12
   told apart, drums, noise down to 10 dB, 432 Hz / +45 cents tuning and other timbres 10 / 10, noise /
   drums / silence give no key: 100 / 106 exact (94 %), 5 relative, 1 fifth, MIREX score 0.962. The order: 120 songs'
@@ -5099,7 +5099,7 @@ pass their offline tests on Linux; Windows builds exactly as before.
   every other host is unchanged (any family). Only for direct transfers: through a proxy (`proxy::applyToCurl` returns
   whether the transfer goes through one: the named proxy, or the environment's / GNOME's in Sistem) it stays any
   family, since the family would be that of the connection to the proxy, and the proxy decides the route. YoutubeExplode's "not available" error now carries the player's reason,
-  which is how the bot check is told apart from a removed video. Dev: `SHADETUBE_YOUTUBE_FAMILY=v4|v6` starts on that
+  which is how the bot check is told apart from a removed video. Dev: `FADEMUSIC_YOUTUBE_FAMILY=v4|v6` starts on that
   family. Windows (WinHTTP) has no per-request family: unchanged there.
 - **Address family (a refused stream URL)**: YouTube may also hand out a manifest and then refuse its stream URLs
   over one family only (HTTP 403 on every googlevideo URL bound to the network's IPv6 address, while the IPv4 ones
@@ -5122,8 +5122,8 @@ pass their offline tests on Linux; Windows builds exactly as before.
   derived (HKDF-SHA256) from `/etc/machine-id`, the user id and a random 0600 `secret.salt` in the profile: that only
   stops the files from working on another machine or for another user; anything running as the user can read them.
   The blob header says which key sealed it. Empty secrets are refused on both (DPAPI takes no empty data).
-  A sandbox profile (`SHADETUBE_DATA_DIR`), `SHADETUBE_SECRET_BACKEND=file` and `secret::useDerivedKeyOnly` (tests)
-  never touch the user's keyring (`SHADETUBE_SECRET_BACKEND=keyring` tries it anyway, e.g. under a private
+  A sandbox profile (`FADEMUSIC_DATA_DIR`), `FADEMUSIC_SECRET_BACKEND=file` and `secret::useDerivedKeyOnly` (tests)
+  never touch the user's keyring (`FADEMUSIC_SECRET_BACKEND=keyring` tries it anyway, e.g. under a private
   `dbus-run-session`).
 - **Files**: `SafeFile` writes with fsync + rename + a directory fsync, mode 0600. `sanitizeFileName` makes portable
   names on Linux too (downloads, podcast episodes): Windows' characters and control characters become `_`, trailing
@@ -5172,7 +5172,7 @@ pass their offline tests on Linux; Windows builds exactly as before.
   userdata` and `collections`' `playlist_edit_test` (covers through GdkPixbuf), plus the Linux-only `localscan`
   (exact-case paths, fstab mount points) (the lyrics folder's `translate_test`, `lyrictools_test`,
   `romanize_test`, `wordlyrics_test`), and once `st_audio` builds also `lyrics_test`, `queues_test`, `queueundo_test`
-  and `audiocache_test` (run with `SHADETUBE_AUDIO_BACKEND=null`). `smartshuffle`, `playback` and `preview` compile app
+  and `audiocache_test` (run with `FADEMUSIC_AUDIO_BACKEND=null`). `smartshuffle`, `playback` and `preview` compile app
   sources and Media Foundation code and wait for those ports.
 
 ### 3.84 Linux port — ui
@@ -5225,7 +5225,7 @@ Direct2D / DirectWrite / D3D11 unchanged.
   The video window (`VideoWindow.cpp`) is a `ui::Window` on GTK: the picture is a drag region (moves the window; a
   double click toggles full screen through `Window::setFullscreen`, where the surface is client area as on Windows),
   F / Esc / Ctrl+W as on Windows. Only its size is remembered (the desktop places it); no "always on top" button.
-  `SHADETUBE_VIDEO_DEMO` runs (`minimize` / `restore` through `Window::show`, `captiondblclick` through the drag
+  `FADEMUSIC_VIDEO_DEMO` runs (`minimize` / `restore` through `Window::show`, `captiondblclick` through the drag
   region's double click; `nchit` is Windows-only).
 - **Frame cost on Linux** (every pixel is drawn on the CPU; GTK only shows the picture):
   - *GTK's renderer is cairo* (`GSK_RENDERER=cairo` set before the first window unless the user set one,
@@ -5255,10 +5255,10 @@ Direct2D / DirectWrite / D3D11 unchanged.
   - Left: GTK's cairo renderer replays the drawing area's cairo node through a temporary image and blends it into the
     window buffer every frame (~1.5-2 ms at 1440 × 900, ~5 ms at 2560 × 1440, the whole window even for a partial
     frame: GTK 4.14 diffs a cairo node as changed everywhere). Idle is 0 % (no frame clock ticks: frames on demand).
-  - `SHADETUBE_FRAME_STATS=1` logs every window's frames (count, partial ones, the UI thread's CPU per frame: mean,
+  - `FADEMUSIC_FRAME_STATS=1` logs every window's frames (count, partial ones, the UI thread's CPU per frame: mean,
     p95, max, our paint; frames that came later than 1.5 refresh periods after an animating one; size) per burst or
-    every 5 s, and the renderer GTK picked. `SHADETUBE_MEM_DEMO` (`wheel` = `Window::simulateWheel`; `gpuclear` /
-    `d2dcache` are Direct2D's) and `SHADETUBE_SCROLL_DEMO` run on Linux too; the memory demo's frame numbers are the UI
+    every 5 s, and the renderer GTK picked. `FADEMUSIC_MEM_DEMO` (`wheel` = `Window::simulateWheel`; `gpuclear` /
+    `d2dcache` are Direct2D's) and `FADEMUSIC_SCROLL_DEMO` run on Linux too; the memory demo's frame numbers are the UI
     thread's CPU per frame (`Window::onFramePainted`).
 - **HiDPI**: the frame image is the drawing area's size times `gdk_surface_get_scale` (fractional on Wayland with
   `wp_fractional_scale_v1`, an integer on X11 / `GDK_SCALE`), every widget draws at that scale (text, icon masks per
@@ -5272,18 +5272,18 @@ Direct2D / DirectWrite / D3D11 unchanged.
   language): "masaüstü bildirimi", the desktop's animation switch, its light / dark preference and font, "Sistem dili"
   (the session's language), the desktop's scale, the proxy (environment variables, else GNOME's setting), the shortcut
   problems (the Super key, the media keys through MPRIS), the real XDG Music folder of the downloads (`/home/…/Müzik/
-  ShadeTube`), crash reports as `.log`. Rows that do nothing there are left out: the taskbar progress, the tray rows
+  FadeMusic`), crash reports as `.log`. Rows that do nothing there are left out: the taskbar progress, the tray rows
   where the desktop shows no tray icons (the page is built again when the StatusNotifierWatcher's answer comes),
   "genel kısayollar" (`commands::globalHotkeysAvailable()`; no GlobalShortcuts portal client yet). The welcome screen
   says "GTK 4 · CAIRO".
 - **Gated on Linux** (no dead buttons): the Mica row of Ayarlar › Görünüm (and "Mica" in that card's subtitle), the
-  mini player's and the video window's "always on top", the pointer steps of `SHADETUBE_PREVIEW_DEMO`, Windows' touch
-  press-and-hold switch. `SHADETUBE_OVERLAY_DEMO` runs on both: its `key=` / `type=` steps go through
+  mini player's and the video window's "always on top", the pointer steps of `FADEMUSIC_PREVIEW_DEMO`, Windows' touch
+  press-and-hold switch. `FADEMUSIC_OVERLAY_DEMO` runs on both: its `key=` / `type=` steps go through
   `Window::simulateKey` / `simulateText` on Linux.
 - **Packages**: `libgtk-4-dev librsvg2-dev libpango1.0-dev libcairo2-dev libharfbuzz-dev libfontconfig-dev
   libjpeg-turbo8-dev libpng-dev libwebp-dev` (most come with GTK). Tests on both: `uiport_test` (text layouts of the
   bundled fonts and hit testing, caret stops over clusters, an `Offscreen` render read back, and a gallery window in
-  both themes with a menu, a toast and a dialog over it; `SHADETUBE_UIPORT_SHOTS` keeps the PNGs to compare the two
+  both themes with a menu, a toast and a dialog over it; `FADEMUSIC_UIPORT_SHOTS` keeps the PNGs to compare the two
   platforms side by side).
 
 ### 3.85 Linux port — audio
@@ -5300,7 +5300,7 @@ split per platform (`Foo.cpp` shared, `Foo_win.cpp` / `Foo_linux.cpp`). Windows 
   on the output's event; miniaudio's callback drains the ring (`padding` / `writable` / `getBuffer` / `releaseBuffer`
   are WASAPI's, emulated). Shared mode, 32-bit float, 10 ms periods. Backends: PulseAudio (PipeWire's pulse server
   too), then ALSA; only those and the null backend are compiled in, and miniaudio loads them at run time (no link
-  dependency). `SHADETUBE_AUDIO_BACKEND=pulse|alsa|null` picks one; `null` runs the clock without a device (silent:
+  dependency). `FADEMUSIC_AUDIO_BACKEND=pulse|alsa|null` picks one; `null` runs the clock without a device (silent:
   tests and sandboxed runs use it). The device list (Ayarlar › Ses › Çıkış aygıtı, headphone correction per device)
   is miniaudio's enumeration: the id is the sink's name, "headphones" a guess from Bluetooth and the name. Device loss
   and rerouting come from miniaudio's notifications. **Exclusive mode** is Windows-only: its toggle and status are not
@@ -5331,7 +5331,7 @@ split per platform (`Foo.cpp` shared, `Foo_win.cpp` / `Foo_linux.cpp`). Windows 
   a jack keeps the sink); "personal" is the port type, the form factor or Bluetooth. A playback or recording stream with
   the `phone` role (what VoIP apps set) is a call.
 - **Song recognition** (3.59, `Capture_linux.cpp`): libpulse-simple records the default sink's monitor (system sound,
-  ShadeTube's own playback included: `ownSoundIncluded()`) or the default source, already converted to 16 kHz mono by
+  FadeMusic's own playback included: `ownSoundIncluded()`) or the default source, already converted to 16 kHz mono by
   the server; a failed read reopens on the current default for 4 s.
 - **Headphone correction** (3.66): the AutoEq store's write-then-rename uses `rename(2)`.
 - **Texts**: what names Windows in the audio settings has its own Linux wording, chosen with `#ifdef` (the default
@@ -5364,10 +5364,10 @@ split per platform (`Foo.cpp` shared, `Foo_win.cpp` / `Foo_linux.cpp`). Windows 
   `tags` (`tags_test_linux.cpp`: FFmpeg-made files), `tempo`, `video` (H.264 in a fragmented MP4 with an edit list and
   VP9 in WebM, made with libavcodec: every frame's color and time, seeks, the player at 1x / 2x and after a jump; its
   `play` mode played a YouTube video end to end) and `visualizer` build and pass; they run with
-  `SHADETUBE_AUDIO_BACKEND=null`. `tests/common/TestPlatform.h` gives test programs the few Windows names they use
+  `FADEMUSIC_AUDIO_BACKEND=null`. `tests/common/TestPlatform.h` gives test programs the few Windows names they use
   (process id, ticks, `Sleep`, temp folder, environment, `wmain`, the UI queue's pump); `FfSampleFormats.h` asks an
   encoder's sample formats through `avcodec_get_supported_config` from FFmpeg 7.1 on (`AVCodec::sample_fmts` before).
-- **Checked on WSLg's PulseAudio server**, silently: playback into a temporary null sink at volume 0 (a "ShadeTube"
+- **Checked on WSLg's PulseAudio server**, silently: playback into a temporary null sink at volume 0 (a "FadeMusic"
   sink input, 32-bit float, position advancing), capture from a null sink's monitor fed with a test tone (440 Hz read
   back, the microphone path through `PULSE_SOURCE`), the AudioFocus watcher with a null sink of headphone form factor
   and a phone-role recording of its monitor; public Icecast MP3 / AAC stations and an HLS stream played on the null
@@ -5376,10 +5376,10 @@ split per platform (`Foo.cpp` shared, `Foo_win.cpp` / `Foo_linux.cpp`). Windows 
 
 The app's system integration on Linux, everything that isn't drawing: what Windows does with Win32, WinRT, WebView2
 and DPAPI. Windows builds and behaves as before. The Linux files sit next to the Windows ones as `*_linux.cpp` (listed
-per platform in `src/app/CMakeLists.txt`, the binary is `shadetube`); shared files keep small `#ifdef _WIN32` parts.
+per platform in `src/app/CMakeLists.txt`, the binary is `fademusic`); shared files keep small `#ifdef _WIN32` parts.
 
-- **One instance** (`app/Instance.h`, `main_linux.cpp`): a `GtkApplication` (id `io.github.shadesofdeath.ShadeTube`,
-  `SHADETUBE_APP_ID` for tests) owns that name on the session bus. A second launch hands over what it was started for
+- **One instance** (`app/Instance.h`, `main_linux.cpp`): a `GtkApplication` (id `io.github.sugarsv11.FadeMusic`,
+  `FADEMUSIC_APP_ID` for tests) owns that name on the session bus. A second launch hands over what it was started for
   and exits: nothing → the window comes back, `--open-link <url>` or a bare link (the desktop file's `%U`) → it opens,
   `--command play-pause|next|previous|mini` → it runs. App sets the handlers; what arrives while it is still starting
   waits for them. On the way out (`quit()`, and the first lines of `~App` like `kExitingProp` on Windows)
@@ -5388,20 +5388,20 @@ per platform in `src/app/CMakeLists.txt`, the binary is `shadetube`); shared fil
   file, `$APPIMAGE`). SIGTERM (the session ending, systemd, `kill`), SIGINT and SIGHUP quit like "Çıkış" (GLib's
   `g_unix_signal_add` on the UI loop → `quitApp`: settings, queue and window placements saved); a second signal, or one
   before App exists, ends the process the default way.
-- **Media controls** (`app/Smtc`, `Smtc_linux.cpp`): an MPRIS 2.2 player, `org.mpris.MediaPlayer2.ShadeTube` (a
+- **Media controls** (`app/Smtc`, `Smtc_linux.cpp`): an MPRIS 2.2 player, `org.mpris.MediaPlayer2.FadeMusic` (a
   second copy, e.g. `--preview`: `.instance<pid>`), seen by GNOME's media card and lock screen, the media keys
   (gsd-media-keys), KDE, waybar and playerctl. It publishes the metadata (title, artists, album, length, track id, the
   cover as a `file://` URL: fetched through the app's own HTTP stack and proxy into `<cache>/mpris`, since desktops
   read local files reliably; a local song's own cover file as it is; none for a song without one), the playback state, position (`Seeked` on jumps), next / previous, volume, shuffle and
   repeat. Every method and writable property goes back to the player: Play / Pause / PlayPause / Stop / Next /
   Previous / Seek / SetPosition (ignored for another track id), Volume, Shuffle, LoopStatus, Raise, Quit and OpenUri
-  (a `shadetube:` or YouTube link, as a pasted one, 3.10). Changes go out as one `PropertiesChanged` per main-loop turn. The extra
+  (a `fademusic:` or YouTube link, as a pasted one, 3.10). Changes go out as one `PropertiesChanged` per main-loop turn. The extra
   setters and callbacks exist on Windows too and do nothing there (SMTC has no such fields).
 - **Notifications** (`SongNotifier_linux.cpp`, `Tray::balloon`): `GNotification` through the GtkApplication (GNOME's
   `org.gtk.Notifications`, the portal in a Flatpak, `org.freedesktop.Notifications` elsewhere). The song notification
   (id `song`) is replaced by the next song and withdrawn when the song would have ended and at exit; its buttons are
   `app.song-next` / `app.song-like` with the song's key as the target (a stale notification never acts on another
-  song), its body `app.show-window`. Shown only when no ShadeTube window has the focus and the mini player is hidden (a
+  song), its body `app.show-window`. Shown only when no FadeMusic window has the focus and the mini player is hidden (a
   Wayland app can't tell whether another window covers it); Do Not Disturb is the desktop's.
 - **Tray** (`Tray_linux.cpp`, `StatusNotifier_linux.cpp`): a StatusNotifierItem with a `com.canonical.dbusmenu` menu
   (`/MenuBar`, the same entries as on Windows, refreshed on `AboutToShow`) and icon pixmaps of 22 to 64 px from the app's
@@ -5418,13 +5418,13 @@ per platform in `src/app/CMakeLists.txt`, the binary is `shadetube`); shared fil
   sign-in's folder; after each load and cookie change the cookie manager is asked for the cookie URL's cookies, and
   the required names close the window. The app's proxy is given to the session (Sistem: the desktop's own setting).
   The environment variables a spec names (`startUrlEnv` / `cookieUrlEnv`; the Google sign-in's are
-  `SHADETUBE_YTM_LOGIN_URL` / `SHADETUBE_YTM_LOGIN_COOKIE_URL`) point it at a local page: `login_test` names
-  `SHADETUBE_LOGIN_TEST_URL` / `SHADETUBE_LOGIN_TEST_COOKIE_URL` and serves one that sets a fake `session` cookie.
+  `FADEMUSIC_YTM_LOGIN_URL` / `FADEMUSIC_YTM_LOGIN_COOKIE_URL`) point it at a local page: `login_test` names
+  `FADEMUSIC_LOGIN_TEST_URL` / `FADEMUSIC_LOGIN_TEST_COOKIE_URL` and serves one that sets a fake `session` cookie.
 - **Start at sign-in** (`Autostart_linux.cpp`): an XDG autostart entry,
-  `~/.config/autostart/io.github.shadesofdeath.ShadeTube.desktop` with `Exec="<exe>" --autostart` (`$APPIMAGE` or
+  `~/.config/autostart/io.github.sugarsv11.FadeMusic.desktop` with `Exec="<exe>" --autostart` (`$APPIMAGE` or
   `/proc/self/exe`). The desktop's own switch for it (`Hidden` / `X-GNOME-Autostart-enabled=false`) shows in Ayarlar as
   the blocked state, like Windows' Startup apps. In a Flatpak the Background portal writes the entry. A sandbox profile
-  never touches it (`SHADETUBE_AUTOSTART_DIR` names a test folder).
+  never touches it (`FADEMUSIC_AUTOSTART_DIR` names a test folder).
 - **Network** (`NetworkWatch_linux.cpp`): `GNetworkMonitor` (NetworkManager, the portal in a Flatpak, netlink
   otherwise); a change with the network available, or connectivity becoming full, fires once for changes close
   together.
@@ -5441,7 +5441,7 @@ per platform in `src/app/CMakeLists.txt`, the binary is `shadetube`); shared fil
   build's (`ST_APP_VERSION`). `Installer_linux.cpp`: no install of our own, so never "Kurulu" / "Uygulamayı kaldır";
   the exe's location, the command line and starting a process (now, or once this one has exited).
 - **Windows-only features** are left out of the Linux UI: global hotkeys (the desktop's own shortcut settings can run
-  `shadetube --command next`), the taskbar buttons and jump list, the in-app installer; texts that name Windows have
+  `fademusic --command next`), the taskbar buttons and jump list, the in-app installer; texts that name Windows have
   Linux wording ("Oturum açınca başlat").
 - **Tests on Linux**: `smtc_test` (MPRIS through a second bus connection: every property and method, the cover file,
   the name given up), `login_test` (the web view against the local fake page; `--shot <png>` saves the window),
@@ -5449,35 +5449,35 @@ per platform in `src/app/CMakeLists.txt`, the binary is `shadetube`); shared fil
   files opened by a test handler from a temporary XDG folder; the autostart entry), `jam_test`, `remote_test`, and
   `cast_test` once `st_audio` builds. `scrobble_test`'s Discord part uses a fake unix socket. They need a session bus
   and a display (WSLg is enough) and a sandbox profile.
-- **Packaging**: the desktop file `io.github.shadesofdeath.ShadeTube.desktop` (the app id, which MPRIS' `DesktopEntry`
-  and the notifications refer to) with `Exec=shadetube %U` and `MimeType=x-scheme-handler/shadetube;`. A Flatpak needs
-  `--own-name=org.mpris.MediaPlayer2.ShadeTube`, `--talk-name=org.kde.StatusNotifierWatcher` (the tray) and access
+- **Packaging**: the desktop file `io.github.sugarsv11.FadeMusic.desktop` (the app id, which MPRIS' `DesktopEntry`
+  and the notifications refer to) with `Exec=fademusic %U` and `MimeType=x-scheme-handler/fademusic;`. A Flatpak needs
+  `--own-name=org.mpris.MediaPlayer2.FadeMusic`, `--talk-name=org.kde.StatusNotifierWatcher` (the tray) and access
   to Discord's socket (`--filesystem=xdg-run/discord-ipc-0` or the Discord Flatpak's `xdg-run/app/com.discordapp.Discord`).
 
 ### 3.87 Linux port — packaging
 
-How the Linux build is installed and shipped. Identifiers, fixed: app id **`io.github.shadesofdeath.ShadeTube`** (the
+How the Linux build is installed and shipped. Identifiers, fixed: app id **`io.github.sugarsv11.FadeMusic`** (the
 desktop file, the metainfo, the icons, the Flatpak, the GTK application id; the MPRIS name is
-`org.mpris.MediaPlayer2.ShadeTube`), executable **`shadetube`** (`OUTPUT_NAME` of the `ShadeTube` target, set in
-`cmake/LinuxPackaging.cmake`; the Windows exe keeps its name), name "ShadeTube".
+`org.mpris.MediaPlayer2.FadeMusic`), executable **`fademusic`** (`OUTPUT_NAME` of the `FadeMusic` target, set in
+`cmake/LinuxPackaging.cmake`; the Windows exe keeps its name), name "FadeMusic".
 
-- **Install layout** (`cmake --install`, prefix `/usr` in packages): `bin/shadetube`,
-  `share/applications/io.github.shadesofdeath.ShadeTube.desktop` (`Exec=shadetube %U`, `MimeType=
-  x-scheme-handler/shadetube;` so `shadetube:` links open the app like the Windows URL protocol), `share/metainfo/
+- **Install layout** (`cmake --install`, prefix `/usr` in packages): `bin/fademusic`,
+  `share/applications/io.github.sugarsv11.FadeMusic.desktop` (`Exec=fademusic %U`, `MimeType=
+  x-scheme-handler/fademusic;` so `fademusic:` links open the app like the Windows URL protocol), `share/metainfo/
   ….metainfo.xml` (AppStream: description, screenshots from `site/img`, releases, OARS), `share/icons/hicolor/
   {16…512, scalable}/apps/….png|svg` (rendered by `tools/linux-icons.sh` from `assets/logo/app-icon.svg`; commit the
-  output), `share/doc/shadetube/` (`copyright` = LICENSE, THIRD_PARTY_NOTICES.md, the fonts' OFL.txt). Everything
+  output), `share/doc/fademusic/` (`copyright` = LICENSE, THIRD_PARTY_NOTICES.md, the fonts' OFL.txt). Everything
   else is embedded in the binary (`st_embed_assets`). The top-level CMakeLists includes `LinuxPackaging.cmake` on
-  UNIX; without a `ShadeTube` target it installs the data files only. Checks: `desktop-file-validate`,
+  UNIX; without a `FadeMusic` target it installs the data files only. Checks: `desktop-file-validate`,
   `appstreamcli validate --no-net` (one pedantic note: the id has capitals, which Flathub accepts for existing ids).
 - **`tools/package-linux.sh`** `--deb --appimage --flatpak | --all` (`--rpm` on request only) `[--build-dir D] [--out dist]
   [--skip-build] [--jobs 8]`: a Release build with `-DST_BUILD_TESTS=OFF`, then the packages in `dist/` with a `.sha256`
   each and a `sha256: <hex>  <file>` line per file (as `package.ps1`). Tools it downloads (linuxdeploy, appimagetool,
   the AppImage runtime, the FFmpeg and LAME sources) are pinned by version **and SHA-256** (the FFmpeg tarball's GPG signature
-  is checked too) and cached in `~/.cache/shadetube-packaging`.
+  is checked too) and cached in `~/.cache/fademusic-packaging`.
 - **.deb** (CPack, `dpkg-shlibdeps` fills `Depends`): FFmpeg's sonames change between Ubuntu releases (24.04
   libavformat60, 26.04 libavformat62), so **one .deb per Ubuntu LTS**, built on that release; the revision says which
-  (`ST_DEB_RELEASE`, default `1~<os-release ID><VERSION_ID>`; the file is `shadetube_0.14.0-1.ubuntu24.04_amd64.deb`, named as GitHub stores a release asset, which turns `~` into `.`). Recommends
+  (`ST_DEB_RELEASE`, default `1~<os-release ID><VERSION_ID>`; the file is `fademusic_0.14.0-1.ubuntu24.04_amd64.deb`, named as GitHub stores a release asset, which turns `~` into `.`). Recommends
   a Secret Service keyring, `xdg-desktop-portal` and `iso-codes` (the radio's country names) (and `libwebkitgtk-6.0-4`,
   which shlibdeps also puts in Depends while the login window links WebKitGTK directly). Debian 13 and Mint /
   Pop!_OS / Zorin use the build of their Ubuntu base. **.rpm**: CPack on the same Ubuntu build, so its automatic
@@ -5494,7 +5494,7 @@ desktop file, the metainfo, the icons, the Flatpak, the GTK application id; the 
   7.1** (`--build-suffix=-st`, so `libavcodec-st.so.61` can never clash with the system's FFmpeg; decoders, demuxers
   and parsers for what the app plays, plus the MP3 muxer and LAME 3.100 linked in statically for MP3 downloads; no
   network, no other external library, no AV1 decoder (video mode then picks VP9 / H.264): LGPL, the licenses and a
-  source note with both tarballs' SHA-256 under `usr/share/doc/shadetube`; `FFMPEG_CONF` in the script keys the cached
+  source note with both tarballs' SHA-256 under `usr/share/doc/fademusic`; `FFMPEG_CONF` in the script keys the cached
   build, bump it when the configuration changes), and the build machine's **ICU** (the library sort's collator): its
   soname differs between distributions (`libicuuc.so.74` on 24.04, newer later) and so do its symbols, so the bundled
   one lives next to the system's that other libraries load (its Debian copyright file as `<package>-copyright`).
@@ -5502,22 +5502,22 @@ desktop file, the metainfo, the icons, the Flatpak, the GTK application id; the 
   `-DST_LIBJPEG_STATIC=<prefix>` in `src/gfx`, with `--exclude-libs,libjpeg.a` so no `jpeg_*` is exported; the script
   stops if the binary still needs or exports libjpeg). A bundled `libjpeg.so.8` under the system's soname would be the
   one the process loads for everybody: Arch's libtiff (via GTK) then missed libjpeg-turbo 3's `jpeg12_*` and the
-  AppImage did not start (issue #7). Its license (IJG + BSD) is under `usr/share/doc/shadetube`. RUNPATH `$ORIGIN/../lib` (binary) and `$ORIGIN` (the libraries) are set with
+  AppImage did not start (issue #7). Its license (IJG + BSD) is under `usr/share/doc/fademusic`. RUNPATH `$ORIGIN/../lib` (binary) and `$ORIGIN` (the libraries) are set with
   `patchelf`; linuxdeploy runs with `--exclude-library '*'` so nothing else is pulled in, and its `AppRun` symlink is
-  replaced by a script that `exec`s `usr/bin/shadetube` (the process is then called `shadetube`, not `AppRun`); appimagetool 1.9.1 with the
+  replaced by a script that `exec`s `usr/bin/fademusic` (the process is then called `fademusic`, not `AppRun`); appimagetool 1.9.1 with the
   pinned type-2 runtime (static, no libfuse2 needed; `fusermount3` must exist, or run it with
   `--appimage-extract-and-run`). Size: ~28 MB (unpacked: the app 27 MB, ICU 36 MB, FFmpeg 9 MB). No update information is embedded (no zsync channel).
-- **Flatpak** (`packaging/linux/io.github.shadesofdeath.ShadeTube.yml`): GNOME runtime **51** (WebKitGTK 6.0, GTK
+- **Flatpak** (`packaging/linux/io.github.sugarsv11.FadeMusic.yml`): GNOME runtime **51** (WebKitGTK 6.0, GTK
   4.24, FFmpeg 8 with `org.freedesktop.Platform.codecs-extra` installed automatically for AAC / H.264, curl,
   libsecret, librsvg); one `cmake-ninja` module, source = this checkout (`type: dir`; a Flathub submission replaces it
   with a `git` source pinned to the release tag and commit). Permissions and why: `wayland` + `fallback-x11`, `ipc`,
   `dri` (the window), `pulseaudio` (output, PipeWire's Pulse socket included), `network`, `xdg-music` (downloads in
-  ~/Music/ShadeTube and the local library), `org.freedesktop.secrets` (the session in the keyring), `org.freedesktop.
-  Notifications`, own `org.mpris.MediaPlayer2.ShadeTube` (+ `.ShadeTube.*` for the per-instance fallback),
+  ~/Music/FadeMusic and the local library), `org.freedesktop.secrets` (the session in the keyring), `org.freedesktop.
+  Notifications`, own `org.mpris.MediaPlayer2.FadeMusic` (+ `.FadeMusic.*` for the per-instance fallback),
   `org.kde.StatusNotifierWatcher` (the tray icon), and
   Discord's IPC socket (`xdg-run/discord-ipc-0`, `xdg-run/app/com.discordapp.Discord` for Flatpak Discord) for the
-  Discord status. Inside the sandbox the profile is `~/.var/app/io.github.shadesofdeath.ShadeTube/{data,config,
-  cache}/ShadeTube`. `--flatpak` builds with `flatpak-builder --user` (needs `org.gnome.Sdk//51`, `eu-strip` from
+  Discord status. Inside the sandbox the profile is `~/.var/app/io.github.sugarsv11.FadeMusic/{data,config,
+  cache}/FadeMusic`. `--flatpak` builds with `flatpak-builder --user` (needs `org.gnome.Sdk//51`, `eu-strip` from
   elfutils and gdk-pixbuf's SVG loader `librsvg2-common` on the host: flatpak-builder runs the host's `appstreamcli
   compose`, which reads the SVG icon and, without the loader, fails with only `file-read-error`; the script checks for
   it first) into a single-file bundle whose runtime repo is Flathub (`flatpak install --user ./….flatpak` fetches the
@@ -5531,7 +5531,7 @@ desktop file, the metainfo, the icons, the Flatpak, the GTK application id; the 
   `flatpak`, each uploading its files as a workflow artifact (attach them to the release by hand, see 6). The Windows
   build is not in CI (it never was). `actionlint` passes.
 - **Tests on Linux**: `tools/run-linux-tests.sh [build-dir]` runs the programs named in `tests/CMakeLists.txt`'s
-  `_linux_tests`, each with a fresh `SHADETUBE_DATA_DIR`, the null audio backend and offline arguments; programs that
+  `_linux_tests`, each with a fresh `FADEMUSIC_DATA_DIR`, the null audio backend and offline arguments; programs that
   need the network and have no offline mode (`audio`: real YouTube streams) are skipped unless `ST_TESTS_ONLINE=1`
   (CI runners are often refused by YouTube). Its exit code is the number of failures. Run it as a normal user: as root
   `tags_test`'s read-only file is writable. Where bubblewrap can't create user namespaces (containers, chroots, hosts
@@ -5632,13 +5632,13 @@ FFmpeg, libcurl, OpenSSL, libsecret, ICU) build it. Windows and Linux build exac
     (Core Audio would deliver silence), whose message points to System Settings › Privacy & Security › Microphone. A
     binary outside a bundle has no usage description to ask with: the terminal's permission holds then. The system
     sound (macOS 14.2+): a Core Audio process tap (`CATapDescription initStereoGlobalTapButExcludeProcesses:` with
-    ShadeTube's own process object, so the app never recognizes its own playback, as Windows' process loopback), read
+    FadeMusic's own process object, so the app never recognizes its own playback, as Windows' process loopback), read
     through a private aggregate device (the default output as its main sub-device, the tap with drift compensation)
     whose IO block delivers the float samples at the device's rate. The first capture asks for System Audio Recording
     (`NSAudioCaptureUsageDescription` in `Info.plist.in`); without it Core Audio delivers silence. On an older macOS
     `start()` reports NoDevice for it.
-- **Packaging**: `packaging/macos/make-app.sh` wraps a build into `ShadeTube.app` (Info.plist with the bundle id
-  `io.github.shadesofdeath.ShadeTube`, the icon from the Linux 512 px PNG, an ad-hoc signature), linking Homebrew's
+- **Packaging**: `packaging/macos/make-app.sh` wraps a build into `FadeMusic.app` (Info.plist with the bundle id
+  `io.github.sugarsv11.FadeMusic`, the icon from the Linux 512 px PNG, an ad-hoc signature), linking Homebrew's
   libraries. `packaging/macos/bundle-app.sh` (issue #17; it stops with a message when `make-app.sh` made no app) makes
   that app self-contained:
   - **Libraries**: every non-system library the binary needs, transitively (74 on Homebrew of December 2026: GTK,
@@ -5653,7 +5653,7 @@ FFmpeg, libcurl, OpenSSL, libsecret, ICU) build it. Windows and Linux build exac
     without Homebrew's cache folder (the cache goes to `~/.cache/fontconfig`).
   - **At startup** (`main_linux.cpp`, macOS only, before anything reads them; the bundle found through
     `paths::executable()`): when `Contents/Resources` has the `loaders.cache`, the app writes a copy with absolute paths
-    to its temp folder (`$TMPDIR/ShadeTube-loaders-<pid>.cache`; gdk-pixbuf takes no relative ones), points
+    to its temp folder (`$TMPDIR/FadeMusic-loaders-<pid>.cache`; gdk-pixbuf takes no relative ones), points
     `GDK_PIXBUF_MODULE_FILE` at it, has gdk-pixbuf read it at once (`gdk_pixbuf_get_formats()`) and removes it:
     gdk-pixbuf reads the cache only once and loads the loaders later from the paths it read, so no copy is left behind,
     not even when a downloaded app runs from a new App Translocation path at every launch. It also sets `XDG_DATA_DIRS`,
@@ -5671,7 +5671,7 @@ FFmpeg, libcurl, OpenSSL, libsecret, ICU) build it. Windows and Linux build exac
     4000`, which saves the PNG and exits by itself) under `sandbox-exec` with `/opt/homebrew` and `/usr/local`
     unreadable, and fails unless the screenshot is saved, every library loaded (`DYLD_PRINT_LIBRARIES`) is the bundle's
     or the system's, and no fontconfig error or GLib critical is printed.
-  - **`packaging/macos/make-dmg.sh`** puts the app into `ShadeTube-<version>-arm64.dmg` (the version from Info.plist,
+  - **`packaging/macos/make-dmg.sh`** puts the app into `FadeMusic-<version>-arm64.dmg` (the version from Info.plist,
     the architecture from the binary) beside an `Applications` link, LZFSE-compressed (`ULFO`: 57 MB for the 147 MB
     app, UDZO would be 61 MB), checked with `hdiutil verify`, with a `.sha256` next to it. The `.dmg` isn't signed; the
     app in it is.
@@ -5679,7 +5679,7 @@ FFmpeg, libcurl, OpenSSL, libsecret, ICU) build it. Windows and Linux build exac
     pull requests, `v*` tags and manual runs): one job on `macos-26` (Apple Silicon) installs the Homebrew packages of
     1, runs `./build-mac.sh Release`, `bundle-app.sh`, `check-bundle.sh` and `make-dmg.sh`, moves `/opt/homebrew`
     away, mounts the `.dmg` read-only and runs `check-bundle.sh --launch` on the app in it, then uploads the `.dmg` and
-    its `.sha256` as the `shadetube-macos-arm64` artifact. The job summary has the size, the SHA-256 and the oldest
+    its `.sha256` as the `fademusic-macos-arm64` artifact. The job summary has the size, the SHA-256 and the oldest
     macOS the app runs on (the newest `minos` of all its Mach-O files). The runner is a named version, not
     `macos-latest`: Homebrew's bottles are built for the runner's macOS, so it decides the oldest macOS the download
     runs on (26 now), and moving it is a decision of its own. About 13 minutes per run.
@@ -5688,7 +5688,7 @@ FFmpeg, libcurl, OpenSSL, libsecret, ICU) build it. Windows and Linux build exac
   signature and notarization, GTK's translations (its own texts: the file dialogs are the system's) and stripping the
   libraries.
 - **Start at login** ("Oturum açınca başlat", `app/Autostart_linux.cpp` + `Autostart_mac.mm`): a launchd agent,
-  `~/Library/LaunchAgents/io.github.shadesofdeath.ShadeTube.plist` with ProgramArguments `["<exe>", "--autostart"]` and
+  `~/Library/LaunchAgents/io.github.sugarsv11.FadeMusic.plist` with ProgramArguments `["<exe>", "--autostart"]` and
   RunAtLoad, in place of the XDG entry (the parsing and `sync()` are Linux's). The exe is `paths::executable()`
   (`_NSGetExecutablePath`: macOS has no `/proc/self/exe`, which `Updater`, `Installer_linux`, `WinShell_linux` and
   `Commands`' `autostartExe()` read before). System Settings › General › Login Items can turn the agent off and leaves
@@ -5697,10 +5697,10 @@ FFmpeg, libcurl, OpenSSL, libsecret, ICU) build it. Windows and Linux build exac
 - **Checked**: on macOS 27 (Apple Silicon, Apple clang 21, Homebrew GTK 4.24), Debug and Release: the library,
   YouTube and internet radio playback through Core Audio, Now Playing read back from the system, F8 pause /
   play, the traffic lights and the title bar / visualizer layout next to them, ⌘Q and the menu items, the menu bar
-  icon and its menu; from ShadeTube.app with a sandbox profile, the song notifications (permission prompt, cover,
+  icon and its menu; from FadeMusic.app with a sandbox profile, the song notifications (permission prompt, cover,
   Next skips, Like saves the song, after a song's end and after F9), song recognition from the microphone (a 1 kHz
   tone recorded at 1 kHz / 16 kHz through `Capture`; a song from a phone at a webcam's microphone matched in 4.4 s; a
-  song played in another app recognized from the system sound in 4.7 s, ShadeTube's own sound left out), the output
+  song played in another app recognized from the system sound in 4.7 s, FadeMusic's own sound left out), the output
   moving from a Bluetooth speaker to the Mac's own speakers pausing playback. The self-contained app (Release):
   `check-bundle.sh --launch` passes (75 images from the bundle, none from Homebrew) and its screenshot is byte for byte
   the Homebrew-linked build's; without the startup variables fontconfig found no configuration. A test program on the
@@ -5712,7 +5712,7 @@ FFmpeg, libcurl, OpenSSL, libsecret, ICU) build it. Windows and Linux build exac
 
 ### 3.89 YouTube Music listening history
 
-Ayarlar › Bağlantılar › YouTube Music (issue #3): songs really listened to in ShadeTube are added to the history of the
+Ayarlar › Bağlantılar › YouTube Music (issue #3): songs really listened to in FadeMusic are added to the history of the
 user's Google account, so YouTube Music's own history, its recommendations and (as far as Google lets it) Recap see
 them. Optional and off by default (`Settings::ytmHistoryEnabled`); it needs a sign-in. `app/YtmHistory` (standalone:
 core + nlohmann::json, YoutubeExplode's `MusicClient::clientVersion`, `LoginSpec` from `app/LoginWindow.h`), the rows
@@ -5761,14 +5761,14 @@ in `app/YtmHistoryUi.cpp`.
   engine), so the session only goes where `YtmHistory` puts it; streams, search and covers stay anonymous.
 - **Unofficial**: these are the web player's own endpoints, not a public API; a change on Google's side can stop it
   until an update, and Ayarlar says that too.
-- **Dev / tests**: `SHADETUBE_YTM_BASE` replaces `https://music.youtube.com` as the address asked (the ping goes where
-  the player answer says); `SHADETUBE_YTM_LOGIN_URL` / `SHADETUBE_YTM_LOGIN_COOKIE_URL` point the sign-in window at a
+- **Dev / tests**: `FADEMUSIC_YTM_BASE` replaces `https://music.youtube.com` as the address asked (the ping goes where
+  the player answer says); `FADEMUSIC_YTM_LOGIN_URL` / `FADEMUSIC_YTM_LOGIN_COOKIE_URL` point the sign-in window at a
   local page. `ytmhistory_test` (5.2) runs the service against a fake music.youtube.com; `login_test` checks the
   whole-jar capture on both platforms.
 
 ### 3.90 Günün listesi
 
-ShadeTube's own daylist: a list for the part of the day the user is in, built on this PC from what they play at that
+FadeMusic's own daylist: a list for the part of the day the user is in, built on this PC from what they play at that
 time on that kind of day. It is the first card of "Senin için listeler" (Home and the Library
 page's playlists tab), opens like every smart list (`Route{RouteKind::SmartList, "daylist"}`: play, shuffle, queue,
 "Çalma listesi olarak kaydet") and is hidden while the history is too thin. `app/Daylist` (standalone, pure: the parts,
@@ -5822,7 +5822,7 @@ cache, cover) as `smart::Kind::Daylist`, id `daylist`.
   (3.79: MusicBrainz, 1 request/s with the app's User-Agent), only while that lookup is on.
 - **Storage**: in `smart-lists.json` with the other lists: the list's `"p"` (part key), `"m"` (mood), `"g"` (genres)
   and the file's `"period"` (the part of the build) and `"whole"`.
-- **Dev / tests**: `SHADETUBE_DAYLIST_SHIFT=<hours>` moves the daylist's clock (5.4) to see the other parts' lists and
+- **Dev / tests**: `FADEMUSIC_DAYLIST_SHIFT=<hours>` moves the daylist's clock (5.4) to see the other parts' lists and
   covers; `daylist_test` (5.2) runs the parts, picks, stability, thin histories, exclusions, fresh songs and the titles
   in five languages on synthetic histories.
 
@@ -5945,8 +5945,8 @@ listener is, the store; `audiobooks_test`) and `app/AudiobooksPage.cpp` (the pag
   each opened book, fetched again after 7 days, any age when offline (the book page and *Devam et* work without a
   network once a book was opened). Lists are cached in memory for 10 minutes (48 at most).
 - **Network**: only `archive.org` (the search, item thumbnails, the MP3s through its download redirects) and
-  `librivox.org` (the API, the RSS feed, some covers), with the app's User-Agent `ShadeTube/<version>
-  (+https://github.com/shadesofdeath/ShadeTube)` and `Accept`. What is sent: the search words, the browse language's
+  `librivox.org` (the API, the RSS feed, some covers), with the app's User-Agent `FadeMusic/<version>
+  (+https://github.com/SugarSV11/FadeMusic-Desktop)` and `Accept`. What is sent: the search words, the browse language's
   codes, a genre name, a book id, page numbers. When: a search (450 ms after typing stops, or the Search page's chip
   shown), the page's two shelves, a genre / list page and *Daha fazla yükle*, a book opened or played the first time
   (then weekly), a section streamed or downloaded.
@@ -5962,21 +5962,21 @@ listener is, the store; `audiobooks_test`) and `app/AudiobooksPage.cpp` (the pag
 
 ### 3.93 YouTube Music: beğeni ve liste senkronu
 
-Ayarlar › Bağlantılar › YouTube Music, under the history's rows (issue #21): ShadeTube's Beğenilen Şarkılar and the
+Ayarlar › Bağlantılar › YouTube Music, under the history's rows (issue #21): FadeMusic's Beğenilen Şarkılar and the
 playlists the user picks are copied to the YouTube Music account signed in for the history (3.89). One way, off by
-default, additive: ShadeTube never undoes what the user did on YouTube Music. `app/YtmSync` (the plan, the ledger, the
+default, additive: FadeMusic never undoes what the user did on YouTube Music. `app/YtmSync` (the plan, the ledger, the
 requests and the engine; standalone like `app/YtmHistory`, whose session it borrows), `app/YtmSyncUi.cpp` (the wiring,
 the rows, the preview, the toasts), `MatchService::findMatch` (a song's video without a stream).
 
 - **What syncs**: *Beğenilen Şarkılar'ı senkronize et* likes each liked song on YouTube Music (the local likes), oldest
   first so YouTube Music's order matches. *Listeleri seç* (a checkable, filterable menu of the local playlists) picks
   playlists; each becomes a private YouTube Music playlist named like it (`playlist/create`, description "synced
-  with the playlist in ShadeTube") and is kept in step. Every song goes as its current YouTube match: the kept match
+  with the playlist in FadeMusic") and is kept in step. Every song goes as its current YouTube match: the kept match
   (`matches.json`, a "Yanlış eşleşme?" pin included; never a listen-together guest's session pin), a YouTube Music
   song's own video, else a YouTube Music search (one at a time, 250 ms apart, kept as the song's match like a played
   one). Local files, podcast episodes, radio stations and songs without a match are skipped and counted; a song the
   search found nothing for is not searched again for a day (this run). An empty list is not created until it has a song.
-- **The ledger** (`ytmsync.json`, per PC in the data root, `core/SafeFile`): what ShadeTube itself did on the account —
+- **The ledger** (`ytmsync.json`, per PC in the data root, `core/SafeFile`): what FadeMusic itself did on the account —
   every like it made (`videoId`, the liked sources that want it: `local`, when) and every
   playlist it created (`playlistId`, name) with each row it added (`videoId` + YouTube Music's `setVideoId`, read from
   the add answer or, after a create, from the new list read back). Only ledger entries are ever unliked or removed: a
@@ -5992,12 +5992,12 @@ the rows, the preview, the toasts), `MatchService::findMatch` (a song's video wi
 - **A pass** (`YtmSync::runPass`): the collections are listed and matched on a worker (progress "Şarkılar
   eşleştiriliyor: 37 / 142"), compared with the ledger (`ytms::plan`), and turned into requests: new lists (a create
   with the first 50 songs, then `ACTION_ADD_VIDEO` batches of 50 with `DEDUPE_OPTION_SKIP`), likes, then the
-  removals (`ACTION_REMOVE_VIDEO` with `setVideoId`, unlikes). A song unliked or taken out in ShadeTube is unliked /
+  removals (`ACTION_REMOVE_VIDEO` with `setVideoId`, unlikes). A song unliked or taken out in FadeMusic is unliked /
   removed only if it is in the ledger, and only from a listing that is complete and not empty (a song not looked up
   because the search failed, or an empty answer removes nothing). A like two liked sources share is undone only when
   the last one lets go. A corrected match ("Yanlış eşleşme?",
   `ytmSyncMatchChanged`) is the same diff: the new video is liked / added, the old one unliked / removed if it is
-  ShadeTube's. Turning a collection off drops its queued requests and removes nothing; an unpicked list stays on
+  FadeMusic's. Turning a collection off drops its queued requests and removes nothing; an unpicked list stays on
   YouTube Music with its ledger entry. Order is not kept (a swapped song goes to the end).
 - **When**: a library change starts a pass 30 s later (a fingerprint of the synced collections; the library notifies on
   every song start too), a corrected match (3 s) too; a pass at least
@@ -6005,7 +6005,7 @@ the rows, the preview, the toasts), `MatchService::findMatch` (a song's video wi
 - **Confirmation**: the first write to an account and any plan of more than 20 song changes wait for the user. A pass
   the user started opens the preview at once; a background one shows a toast with *Gözden geçir* (once per plan). The
   preview lists "142 şarkı beğenilecek · 3 liste oluşturulacak · … · 7 şarkının eşleşmesi yok", already liked songs and
-  songs not looked up, names the account and says that only ShadeTube's own additions are ever undone. *Vazgeç* keeps
+  songs not looked up, names the account and says that only FadeMusic's own additions are ever undone. *Vazgeç* keeps
   the plan waiting; a plan that changed while the preview was open is shown again instead of being sent.
 - **Sending**: one request at a time on a worker, about one per second (`paceMs`), "Senkron: 37 / 142" in Ayarlar;
   *Durdur* lets the request on its way finish and keeps the rest queued. The queue is saved after every request and goes
@@ -6026,7 +6026,7 @@ the rows, the preview, the toasts), `MatchService::findMatch` (a song's video wi
 - **Unverified** (no real account was used to build this): the shapes of the create / edit / like answers and of the
   Liked music pages are ytmusicapi's, and which statuses Google gives for a refused write (403 vs 400, 409) is
   assumed; any unexpected answer stops the queue with its status in Ayarlar.
-- **Dev / tests**: `SHADETUBE_YTM_BASE` points it at a local server, as for the history; `SHADETUBE_YTMSYNC_DEMO=1`
+- **Dev / tests**: `FADEMUSIC_YTM_BASE` points it at a local server, as for the history; `FADEMUSIC_YTMSYNC_DEMO=1`
   starts the first pass 2 s after the start and opens its preview (screenshots). `ytmsync_test` (5.2).
 
 ### 3.94 Sanatçı dünya haritası
@@ -6070,7 +6070,7 @@ there in that period, and per country a panel to discover its music. `app/WorldM
   worldwide / Europe / unknown → none (`worldmap::mapCode`).
 - **When it asks**: only artists of the history, only once the map is shown — each build of the section queues the
   period's artists, most listened first (`countries::want`); never during a private session (what is queued waits).
-  One artist at a time through the MusicBrainz client (its User-Agent and 1 request/s for all of ShadeTube's
+  One artist at a time through the MusicBrainz client (its User-Agent and 1 request/s for all of FadeMusic's
   MusicBrainz traffic): back to back while a map is on screen, one every 20 s otherwise, 5 minutes after a failure.
   Answers recolor the map in place (no page rebuild), coalesced per housekeeping tick.
 - **Storage**: `artist-countries.json` in the profile (per PC): `{"version":1,"artists":{key:{"c":
@@ -6096,7 +6096,7 @@ there in that period, and per country a panel to discover its music. `app/WorldM
   | music.youtube.com | `youtubei/v1/browse` `FEmusic_charts` with `formData.selectedValues=["<CC>"]` (anonymous, kept 1 h) | a country selected |
   | musicbrainz.org | `artist?query=country:<CC>&limit=100` (cached like every search) | a country YouTube Music has no chart for |
 
-- **Dev**: `SHADETUBE_STATS_COUNTRY=<CC>` opens with a country selected, `SHADETUBE_STATS_HOVER=<CC>` draws one hovered
+- **Dev**: `FADEMUSIC_STATS_COUNTRY=<CC>` opens with a country selected, `FADEMUSIC_STATS_HOVER=<CC>` draws one hovered
   (5.4); a profile with `listening.json` and a seeded `artist-countries.json` shows the map without network.
 - **Tests**: `worldmap_test` (5.2; offline, Windows and Linux): area → country on real answers (London's chain,
   Erzurum's subdivision) and synthetic chains (three steps, too far, a loop, a failed lookup), the search hit picked
@@ -6248,7 +6248,7 @@ faint glow a few DIPs inward.
     with one it overlaps or touches when their bounding box is at most 1.6 × the two, past 8 areas they become one).
     Each area is painted with its own clip (widgets outside are skipped), so the beam's strip at the top and the
     player bar's wave at the bottom no longer make the frame whole; the catch-up of the frame before last's image uses
-    the last frame's areas the same way. `SHADETUBE_FRAME_STATS` logs the clips too.
+    the last frame's areas the same way. `FADEMUSIC_FRAME_STATS` logs the clips too.
 - **Cost** (a song playing on Home, `--preview`, volume 0; process CPU over 20 s from 15 s in, in % of one core):
   - *Windows* (two instances side by side, 720 × 740 DIP each, one with the light and one without, playing at the same
     time so the machine's load hits both alike; three rounds, sides swapped): with the seek wave flowing 3.5 / 5.7 /
@@ -6345,7 +6345,7 @@ dependency, no network: nothing leaves the PC.
 - UTF-8 `std::string` in models; convert with `st::toWide` only at Win32 / DirectWrite boundaries.
 - COM: `Microsoft::WRL::ComPtr`. No raw `new` / `delete` for owning pointers.
 - Errors: exceptions inside services (worker threads), converted to `st::Result<T>` for the UI.
-- Logging: `ST_LOG_INFO("tag", "fmt {}", x)` → `logs\shadetube.log` (WRN / ERR lines at once, DBG / INF ones within
+- Logging: `ST_LOG_INFO("tag", "fmt {}", x)` → `logs\fademusic.log` (WRN / ERR lines at once, DBG / INF ones within
   about a second, and before a crash report: 3.12). Never log cookies, tokens or credentials.
 - **i18n**: every user-visible string goes through `tr()` (with `i18n::format()` for placeholders) or `plural()`.
   Source strings are Turkish, sentence case; mono labels are uppercased with `st::toUpperTr`. Brand names
@@ -6371,19 +6371,19 @@ dependency, no network: nothing leaves the PC.
 
 ### 5.1 Sandbox profiles
 
-**Never test against your real `%LOCALAPPDATA%\ShadeTube`.** Set `SHADETUBE_DATA_DIR` to a scratch folder; the app
+**Never test against your real `%LOCALAPPDATA%\FadeMusic`.** Set `FADEMUSIC_DATA_DIR` to a scratch folder; the app
 and every test program then keep settings, session, caches, logs and crash dumps there:
 
 ```powershell
-$env:SHADETUBE_DATA_DIR = "$env:TEMP\shadetube-dev"
-.\build\Debug\bin\ShadeTube.exe --preview --route settings
+$env:FADEMUSIC_DATA_DIR = "$env:TEMP\fademusic-dev"
+.\build\Debug\bin\FadeMusic.exe --preview --route settings
 ```
 
 `altsource_test`, `playback_test`, `stats_test`, `localfiles_test` and `updater_test` switch to their own profile
 automatically; for the others set the variable yourself (`mb_test` clears the profile's `cache\mb` by default). To get
 a YouTube Music session in a sandbox (the history and its sync, `premiumprobe_test`), run the app once with the
 variable set and sign in under Ayarlar › Bağlantılar › YouTube Music, or paste the Cookie header there (3.89). Note that the single-instance check is shared: without
-`--preview` or `--screenshot`, a sandboxed launch just brings an already running ShadeTube to the front.
+`--preview` or `--screenshot`, a sandboxed launch just brings an already running FadeMusic to the front.
 
 ### 5.2 Test programs
 
@@ -6406,7 +6406,7 @@ Console programs under `build\<Config>\tests\<module>\`; they print each check a
 | `audiodsp_test` | equalizer response / headroom / processing, presets, ReplayGain tag parsing (ID3 / FLAC / MP4), limiter (ceiling, latency, release), time stretch (length, pitch, positions, flush), output-device enumeration, the parametric EQ (the HD 600 profile against scipy and AutoEq's curve at 44.1 / 48 / 96 kHz, clipping safety, rate changes), ParametricEQ.txt / Equalizer APO parsing, silence trimming on synthetic speech (pauses, positions, the saved time), the voice boost | offline |
 | `crossfeed_test` | the headphone crossfeed (`audio/Crossfeed`, 3.91): preset ids and values, the bass levels against libbs2b's formulas, the -3 dB corner; a centred signal bit for bit (sines, noise, through switches), L + R kept; a hard-left sine at 100 Hz / 1 kHz / 5 kHz per preset at 44.1 / 48 kHz against the analytic cross / direct response (0.02 dB) and the analog prototype (0.5 dB); the delay (100 Hz phase delay, impulse centroid) against 1 / (2π·fc); silence, full-scale noise and its tail (no subnormals, bounded, exactly 0 after), a NaN block; ramped switches (on, between presets, mid-ramp, off) add no step while instant ones do, the output is the new preset's 20 ms later; the corner and the bass / mid feed at 22.05-384 kHz and across a reconfigure; mono / 5.1 untouched; cost per frame | offline; `engine` (needs an audio device, Linux: the null backend: the real `AudioEngine` at volume 0 playing a hard-left WAV while the crossfeed is switched every 150 ms, a speed change and a seek; no error, positions, the waveform tap's mono mix); `--wav <folder>` (each preset's impulse responses as float WAVs) |
 | `autoeq_test` | the AutoEq index parser (`app/AutoEq`, 3.66), search (folding, order, sources together), profile / page URLs, the per-device store (`autoeq.json`: set, replace, enable, remove, the engine's map, persistence, a damaged file) | offline; `live` (the real index from GitHub and the HD 600 profile) |
-| `scrobble_test` | MD5 / Last.fm signatures, listened-time rule (and `onListened` with scrobbling off), DPAPI store, Discord IPC framing | offline + bogus-credential live checks; `SHADETUBE_DISCORD_APPID` shows a real presence |
+| `scrobble_test` | MD5 / Last.fm signatures, listened-time rule (and `onListened` with scrobbling off), DPAPI store, Discord IPC framing | offline + bogus-credential live checks; `FADEMUSIC_DISCORD_APPID` shows a real presence |
 | `premiumprobe_test` | live developer probe, not in the offline suite: with the sandbox profile's YouTube Music session, which InnerTube clients list itag 141 / 774 and whether their URLs play past the first MB; `--quickjs` the library's own path with the app's engine (`--node` / `--node-debug`: Node.js, developer only). Prints no cookie, token or stream URL | live; needs a signed-in sandbox profile |
 | `ytmhistory_test` | the YouTube Music history (3.89): pasted sessions (Cookie header, header block, cURL in bash / cmd quoting), the signed-in check, Set-Cookie refreshes, SHA-1 / SAPISIDHASH known answers, the cpn, player / account answers, the sign-in spec; the service against a local fake music.youtube.com (refused and accepted sessions, the encrypted store, the requests' headers and ping parameters, repeats, an unplayable video, an outage retried with the next play, a play dropped after 5 failures, a refused session holding plays until the next sign-in, disconnecting) | offline |
 | `ytmsync_test` | the YouTube Music sync (3.93): the plan (likes, the user's own likes left alone, new lists in batches of 50, removals only of ledger entries and only from complete listings, liked sources sharing a like, a wrong-match swap), the ledger and queue JSON, the create / edit / playlist-page answers (both continuation styles, the suggestions shelf skipped); the engine against a local fake music.youtube.com (nothing sent while off, signed out or in a private session; the account's likes read before the first write; the preview's counts and the confirmation; request shapes and session headers; ~1 s pacing; the ledger saved and read back; small changes sent without asking; a wrong-match swap; the user's own likes and rows untouched; a 429 stopping and a restart resuming; a 401 waiting for a new sign-in; an unexpected answer stopping once; 5xx retried, then stopped; turning a collection off; another account starting a new ledger; no session value in the file or the log) | offline |
@@ -6432,7 +6432,7 @@ Console programs under `build\<Config>\tests\<module>\`; they print each check a
 | `sync_test` | download sync: `sync.json` store, downloadable filter, plan (retries, blocked, storage cap), drops, progress, scheduling / backoff, excluded songs (store, filter, include again, old files), rules of Spotify collections an older version saved (kept apart, never saved again) | offline |
 | `spotifyexport_test` | Spotify's data export as the library (3.5): `YourLibrary.json` (liked songs, albums, artists; nameless rows out), `PlaylistN.json` (name, description, songs, a local file's URI, episodes counted as skipped, `addedDate`), other names and broken JSON refused; `spotify:local:` URIs; `my_spotify_data.zip` (fixtures), the unpacked folder, a single `.json`, nothing usable = an error; a song liked and in a playlist matched once; `app/LegacySpotify` (the active account's files back to the root, never over the root's own, every `spotify.dat` and WebView2 profile deleted, `accounts.json` set aside so it runs once, a profile without Spotify untouched) | offline (temp folder) |
 | `songnotify_test` | song-change notification (3.49): every rule and their order (in view, Windows' media overlay window, a guest's sync burst, busy, paused, repeat), XML escaping, the cover's file URI, the toast with / without cover and "Beğen", hostile tags, every variant parsed by WinRT's `XmlDocument` | offline |
-| `history_test` | Last.fm / ListenBrainz import (`app/ScrobbleImport`, 3.55): dates, Retry-After, Last.fm track objects and pages (now playing, images, MBIDs, a single-object page, errors), ListenBrainz listens (mapped artists, artist_names, durations, covers), every export format (lastfm-to-csv, Ghan CSV / JSON, lastfmstats CSV / JSON, the ListenBrainz ZIP / JSONL / old JSON; other files and the other service's left out), fake Last.fm / ListenBrainz servers (oldest-first paging, 429 + Retry-After, error 8, 503, X-RateLimit, the resume overlap, cancel, unknown user / private / bad key / no key / no network), one history from this PC + Spotify + Last.fm + ListenBrainz counted once (pauses, repeats, credit splitting, MBID matching, estimated minutes, removal per source, incremental runs, persistence), resume after a cancel, an account switch (each account's imported files and cursors, a running import stopped into the account left and resumed when back, the superseded result not touching the new account, a pending removal written by `detach`, the pre-filled account), 100 000-scrobble files and `runJob` (time, peak memory) | offline; sections by name (`timing dates records files lastfm lb merge resume accounts`); `live lb <user> [<max>]`, `live lastfm <user> [<max>]` (key in `SHADETUBE_LASTFM_KEY`): a real import into a temp store, then again (only the new) |
+| `history_test` | Last.fm / ListenBrainz import (`app/ScrobbleImport`, 3.55): dates, Retry-After, Last.fm track objects and pages (now playing, images, MBIDs, a single-object page, errors), ListenBrainz listens (mapped artists, artist_names, durations, covers), every export format (lastfm-to-csv, Ghan CSV / JSON, lastfmstats CSV / JSON, the ListenBrainz ZIP / JSONL / old JSON; other files and the other service's left out), fake Last.fm / ListenBrainz servers (oldest-first paging, 429 + Retry-After, error 8, 503, X-RateLimit, the resume overlap, cancel, unknown user / private / bad key / no key / no network), one history from this PC + Spotify + Last.fm + ListenBrainz counted once (pauses, repeats, credit splitting, MBID matching, estimated minutes, removal per source, incremental runs, persistence), resume after a cancel, an account switch (each account's imported files and cursors, a running import stopped into the account left and resumed when back, the superseded result not touching the new account, a pending removal written by `detach`, the pre-filled account), 100 000-scrobble files and `runJob` (time, peak memory) | offline; sections by name (`timing dates records files lastfm lb merge resume accounts`); `live lb <user> [<max>]`, `live lastfm <user> [<max>]` (key in `FADEMUSIC_LASTFM_KEY`): a real import into a temp store, then again (only the new) |
 | `playlist_edit_test` | playlist editing (`app/PlaylistEditing`): multi-selection moves (order, new positions, the anchor row Spotify gets; randomized), undo runs of a removal, cover pictures (centered square JPEG ≤ 256 KB: noise, small, tight budget, files, garbage), local playlists' `library.json` entry and cover files | offline |
 | `collections_test` | playlist files: M3U8 / CSV / XSPF / JSON round trips, CSV dialects (Exportify, TuneMyMusic, Soundiiz, headerless), formula guard, M3U paths / URIs / links, encodings, durations, 10 000-song timings per format | offline |
 | `services_test` | Deezer / Apple Music / TIDAL (3.60): every link form (playlists, albums, songs, short links, storefronts, browse / listen / embed hosts) and the Unsupported ones; parsers on recorded answers (`tests/services/fixtures`, cut down by `record_fixtures.py`; the token-carrying bundles are stand-ins with fake values): Deezer header / pages / track / errors, Apple's page data, bundle token, amp-api resources and pages, TIDAL's JSON:API header / item pages / track list / bundle client; `svc::read` on a replaying transport (Deezer paging, Apple through amp-api with its headers, a refused token falling back to the page, TIDAL's token and cursor pages, a refused client replaced by the bundle's, 404s, short links, transport retries); `catmatch` scoring (versions, featuring, live / remix, wrong artist, lengths, Turkish letters, other scripts, albums) | offline; `live <link…> [ytm\|mb\|none] [--quiet]` (reads and matches real lists, timings and match rate); `live-set [ytm\|mb]` (two public lists per service) |
@@ -6444,8 +6444,8 @@ Console programs under `build\<Config>\tests\<module>\`; they print each check a
 | `credits_test` | song credits: role folding and groups, merging, MusicBrainz recording / work / label relationships, title cleaning and the recording ranking, `app/Credits` (JSON round trip and expiry, the provider chain, memory + disk cache, an older version's Spotify entry ignored, the summary) | offline (fixtures); `live ["Artist" "Title" [seconds]]` (MusicBrainz search + credits, read-only) |
 | `proxy_test` | the app-wide proxy (3.68): SOCKS5 / CONNECT / request and response heads byte for byte, authorities, local names, the bridge against fake HTTP and SOCKS5 proxies (with and without auth: CONNECT, absolute http, https through WinHTTP, raw tunnels, remote names), wrong passwords, dead and wrong-kind proxies (a clear 502, never direct), *Yerel adresleri atla*, live changes ending old tunnels, the WebView2 arguments | offline; `wire` / `bridge` (one part) |
 | `updater_test` | versions, release JSON, asset choice (the zip, never the setup, in any order), ZIP reader, exe swap, installer + uninstall | default offline; `--e2e <base>` |
-| `setup_test` | the setup (3.57): payload pack / read / unpack with every algorithm (blocks, a file across blocks, an empty file, progress), damage (a flipped byte, the seal, truncation, garbage), forged but sealed headers (format, names, block count, a file's SHA-256: nothing left behind), cancel, the payload of this build's `ShadeTubeSetup.exe` (its exe byte for byte the build's, passing `verifyExe`); the command line; `actionFor` / `folderFor` / `writable`; in a `SHADETUBE_SETUP_SANDBOX`: a fresh install (files, uninstall key, both shortcuts, Run value + settings.json, a newer version's settings kept), a repair changing the options, an update while this build's app runs from the install folder (it quits gracefully first), a moved install, uninstall keeping / removing the data, `ShadeTube.exe --uninstall --quiet` on a setup install, `ShadeTubeSetup.exe /S` (`/D=` with spaces, `/DESKTOP`, `/UNINSTALL`, 87, 1618) | offline; `payload` / `args` / `engine` / `silent` runs one part; starts the build's app (`--preview`) in the sandbox |
-| `links_test` | pasted Spotify / YouTube / MusicBrainz links (YouTube playlists, Spotify shows and profiles too: recognized, so the app can say they don't open), `shadetube://jam/` and `shadetube://blend/` invites, what is not a link, video title -> song | offline |
+| `setup_test` | the setup (3.57): payload pack / read / unpack with every algorithm (blocks, a file across blocks, an empty file, progress), damage (a flipped byte, the seal, truncation, garbage), forged but sealed headers (format, names, block count, a file's SHA-256: nothing left behind), cancel, the payload of this build's `FadeMusicSetup.exe` (its exe byte for byte the build's, passing `verifyExe`); the command line; `actionFor` / `folderFor` / `writable`; in a `FADEMUSIC_SETUP_SANDBOX`: a fresh install (files, uninstall key, both shortcuts, Run value + settings.json, a newer version's settings kept), a repair changing the options, an update while this build's app runs from the install folder (it quits gracefully first), a moved install, uninstall keeping / removing the data, `FadeMusic.exe --uninstall --quiet` on a setup install, `FadeMusicSetup.exe /S` (`/D=` with spaces, `/DESKTOP`, `/UNINSTALL`, 87, 1618) | offline; `payload` / `args` / `engine` / `silent` runs one part; starts the build's app (`--preview`) in the sandbox |
+| `links_test` | pasted Spotify / YouTube / MusicBrainz links (YouTube playlists, Spotify shows and profiles too: recognized, so the app can say they don't open), `fademusic://jam/` and `fademusic://blend/` invites, what is not a link, video title -> song | offline |
 | `jam_test` | listen together core: MQTT remaining length + every packet used (byte for byte) + stream decoder + malformed input, broker URLs, SHA-256 / base64url / AES-256-GCM (known answer, tampering, other topic / key), ECDH, envelopes + replay windows + will sequence numbers, invite links, state / request JSON (hostile input), the new-invite hand-off, clock estimator, reconciliation decisions (load / jump / replace / seek / play / pause / holds / fine corrections / lead learning), level 2 (episodes / stations on the wire, what a 0.10.0 parser keeps of them, hostile data, feature level / speed / away, the envelope still at version 1, episodes at the host's speed, stations followed live), the host's saved room (round trip, resume window) + DPAPI, blend invite links, the URL protocol in a test key | offline (own temp profile + test registry key); `live [wss://broker…]` (two clients per broker: retained sealed state to a late subscriber, a request back, clock pings, the last will, a goodbye flushed at stop, clearing the state) |
 | `blend_test` | Blend (`app/Blend`): song / artist keys, taste profiles (streams only, podcast / radio out, recency, the six-month window and its fallback, caps, weights, features), profile JSON (hostile input), the mix (shared first, then one per member in turn, whose taste, cap, three members, newest profile per member, the same mix in any order), the taste match, the store record, timing with 300 000 plays | offline; `live [wss://broker…]` (two members never online together exchange retained sealed profiles through a real broker and build the same mix; leaving); `retain put <file> [broker]` / `retain get <file>` (how long a broker keeps a retained record) |
 | `radio_test` | radio-browser.info parsing (fixtures), codec filter, station -> track mapping, genre labels, `radio.json` store | offline; `live` (discovery, lists, failover; never counts a click) |
@@ -6464,15 +6464,15 @@ Console programs under `build\<Config>\tests\<module>\`; they print each check a
 | `scroll_test` | smooth scrolling (`ui/ScrollPhysics`) stepped with explicit times: a notch glides monotonically without overshoot (95 % in 120-250 ms), retargeting keeps position and velocity, slow notches add up exactly and fast ones accelerate gently (capped), reversing starts from the current position, spinning into the end never passes it, overshoot after a change of feel stops hard at the bound, shrinking bounds clamp, touchpad deltas move 1:1 with ~1 frame of lag, the same input at 60 / 144 Hz / uneven frames gives the same positions, key repeat, feel order, reduce motion, `SmoothScroll` requests frames only while moving, `wheel::step` follows the system setting | offline |
 | `nowplaying_test` | Now Playing's backdrop colors (`app/CoverGradient`): palettes of two / three-color covers (largest first, a vivid 4 % speck kept), one-color and grayscale covers padded, the dark / light tokens' contrast band (fg.primary 7:1, fg.secondary 4.5:1) and a custom palette never made stricter than its base, every texel of 7 200 fields from random palettes (white, black, primaries, mid cross-fade) inside the band, fg.tertiary lifted to 3:1, 83 ms of drift moving no texel more than 2 levels, timing of a 144 × 90 field and a palette | offline |
 | `pagetx_test` | page transitions (`ui/PageMotion`) stepped with explicit times: durations 180..240 ms, Push (outgoing fades / shifts out, incoming slides in, both monotonic and exact at the end), Back mirrored, shared / Replace without offsets, the cover's flight (lands exactly, even on a moving target, no overshoot, radius morph), the hand-over, holding for an image (no frames; image / scroll / timeout end it), fading when the target goes, 60 / 144 Hz give the same positions | offline |
-| `popups_test` | the overlay family (3.36) on a hidden window over a red / blue page: menu keys (wrap over disabled items and separators, Home / End, Tab, Enter, Escape), separator tidying, submenus by key (Right / Enter / Left / Escape, parent item lit) and by pointer (200 ms open, 300 ms close, click), type-ahead (accents, cycling), long menus (inside the window, End / Home / Down glide the lit item into view, the wheel scrolls the panel; a filterable one: the field has the focus, queued keys type into it, accents ignored, the pinned item stays, Space types, Enter runs the first match; as a submenu the focus goes back on Escape), one acrylic capture per opening and one per settled change behind (never per frame), the material showing the page while `fg.secondary` keeps ≥ 4.5:1 (dark and light), close animations (painted without input, then deleted, backdrop freed; none with reduce motion), toast stacking, dialogs (Enter, Escape; a destructive confirm's Enter dismisses, Tab and Enter destroys); `SHADETUBE_ACRYLIC=off` in a child process (no capture, even surface) | offline; `opaque` (the child's mode) |
+| `popups_test` | the overlay family (3.36) on a hidden window over a red / blue page: menu keys (wrap over disabled items and separators, Home / End, Tab, Enter, Escape), separator tidying, submenus by key (Right / Enter / Left / Escape, parent item lit) and by pointer (200 ms open, 300 ms close, click), type-ahead (accents, cycling), long menus (inside the window, End / Home / Down glide the lit item into view, the wheel scrolls the panel; a filterable one: the field has the focus, queued keys type into it, accents ignored, the pinned item stays, Space types, Enter runs the first match; as a submenu the focus goes back on Escape), one acrylic capture per opening and one per settled change behind (never per frame), the material showing the page while `fg.secondary` keeps ≥ 4.5:1 (dark and light), close animations (painted without input, then deleted, backdrop freed; none with reduce motion), toast stacking, dialogs (Enter, Escape; a destructive confirm's Enter dismisses, Tab and Enter destroys); `FADEMUSIC_ACRYLIC=off` in a child process (no capture, even surface) | offline; `opaque` (the child's mode) |
 | `textedit_test` | text editing (`ui/TextEdit`, `ui/TextBox`): grapheme clusters with Windows' ICU and with the built-in rules (emoji with skin tones / ZWJ, flags, combining marks, Hangul jamo, never inside a surrogate pair), Backspace, word moves, the undo history (typing grouped into words, a run of Backspaces, caret and selection restored, redo dropped by a new edit, the step limit), a `TextBox` on a hidden window (a surrogate pair typed as one character, Ctrl+Z / Ctrl+Y, AltGr+A types instead of selecting all), `caretRect` for the input method | offline |
-| `gpuloss_test` | GPU device loss (3.3) with `SHADETUBE_GPU_LOSS=create:1,resize:1,present:3` on a hidden window: the device is recreated (generation counted) at each point and nothing throws; a widget that throws while painting drops its frames without ending the program (`Window::failedFrames()`) and the window draws again once it stops | offline (needs a D3D11 device) |
+| `gpuloss_test` | GPU device loss (3.3) with `FADEMUSIC_GPU_LOSS=create:1,resize:1,present:3` on a hidden window: the device is recreated (generation counted) at each point and nothing throws; a widget that throws while painting drops its frames without ending the program (`Window::failedFrames()`) and the window draws again once it stops | offline (needs a D3D11 device) |
 | `queueundo_test` | undoing *Sırayı temizle* (`Player::restoreOrder`, 3.47) on a real `Player` with generated silent WAVs at volume 0: the old order back with the same slot playing, songs added since after it; refused for a bad order, a command filter that takes it and a new queue | offline; needs an audio device |
 | `review_test` | year in review (`app/YearReview`) on fixed synthetic histories: periods (a year, the last 12 months, a running year), time / streams / tops and their order, months, weekdays, hours (a play across midnight split), dayparts, 7-day blocks, streak, busiest day, discoveries, first stream, local days on another time zone, genre shares / coverage / minimum, which periods qualify, timing with 300 000 plays | offline |
 | `streamquality_test` | the player bar's quality badge (`app/StreamQuality`): codec names and labels, source names, the shortfall rule (Yüksek / Veri tasarrufu / Maksimum: no sign-in, refused, backup, no Max version), the MAX labels, the tooltip in Turkish and German; the lists' MAX store (`app/MaxTracks`: note / none with its 30 days, read back, the oldest dropped) | offline |
 | `video_test` | video mode: picture stream choice on manifest fixtures (cap, H.264 first, VP9 / AV1 only with a decoder, fps, upscales, portrait, muxed fallback), the still-picture check, the sidx / edit-list index on made-up boxes, the A/V scheduler on a fake clock with a fake decoder (1× / 0.5× / 2× / 3× in sync to a frame, pause, seeks both ways, a decoder that can't keep up, the video ending first), a generated H.264 MP4 decoded in software and with DXVA + the video processor (every frame's colors, seeks, 2×, the idle release); the official video (3.42): the alignment on synthetic songs (an intro, another master, a 0.3 % speed difference, an insert, a cut, repeated choruses, a silent start, another song, two live takes, a reordered edit, too short), the time map, YouTube Music search fixtures and the ranking, the decision cache | offline; `official` (only the official video's checks); `live [<id>…]` (the picture streams and still-picture verdicts of songs as MatchService matches them, one stream played on the GPU against a real-time clock, a seek); `play <id>`; `fetch <id> <file>`; `file <path> [<start s>]`; `mfurl <path>` (MF's own source on a file); `officiallive <artist> <title> <upload id> [codec]` (the whole lookup on YouTube, with the waveform reference); `soundtrack <id> <file> [codec]` (12 kHz mono f32); `alignraw <a.raw> <b.raw>` (`VIDEO_TEST_WINDOWS=1` lists every window) |
 | `remote_test` | phone remote: HTTP parser (partial / pipelined input, limits, malformed requests), SSE framing, tokens / SHA-256 / base64url, User-Agent names, the DPAPI device store (pairing, good / bad / rotated / revoked tokens, persistence, device limit), the throttle, routes (assets, ETags, Host check, auth, 429, validation), theme.css, state / queue JSON, adapter ranking, a live server on 127.0.0.1 (WinHTTP + raw sockets: keep-alive, pipelining, 408 / 413 / 431, event stream, ticks, heartbeats, revocation, ports in use, stop) | offline; `http` / `sse` / `auth` / `router` / `state` / `lan` / `live` runs one part |
-| `audiocache_test` | song cache (`player/AudioCache`, 3.45): profiles / formats / offline fallbacks, what is not cacheable, the index across runs (match, loudness, tracks, SponsorBlock data); `.part` leftovers, orphans, gone / short files, damaged head / tail / sampled block / truncation dropped at lookup; LRU under a small limit, a lower limit, the quarter rule, off, a nearly full disk (free-space probe); `ProgressiveBuffer`'s completion hook against an in-process ranged HTTP server (exact bytes once, after a far seek, never when cancelled); the engine storing a streamed WAV and playing the file; a real `Player` with `SHADETUBE_OFFLINE` (cached songs with their match, a gapless preload from the cache, crossfade, a preview, another quality once resolving fails, a seek made while a song or a podcast episode resolves, a simulated device outage keeping the song and its cache file, a damaged file dropped) | offline (own temp profile); needs an audio device |
+| `audiocache_test` | song cache (`player/AudioCache`, 3.45): profiles / formats / offline fallbacks, what is not cacheable, the index across runs (match, loudness, tracks, SponsorBlock data); `.part` leftovers, orphans, gone / short files, damaged head / tail / sampled block / truncation dropped at lookup; LRU under a small limit, a lower limit, the quarter rule, off, a nearly full disk (free-space probe); `ProgressiveBuffer`'s completion hook against an in-process ranged HTTP server (exact bytes once, after a far seek, never when cancelled); the engine storing a streamed WAV and playing the file; a real `Player` with `FADEMUSIC_OFFLINE` (cached songs with their match, a gapless preload from the cache, crossfade, a preview, another quality once resolving fails, a seek made while a song or a podcast episode resolves, a simulated device outage keeping the song and its cache file, a damaged file dropped) | offline (own temp profile); needs an audio device |
 | `cast_test` | cast to device (3.74; `app/Cast*`, `audio/MediaFeed`): the XML reader (entities, CDATA, BOM, malformed / too deep documents) and escaping; SSDP M-SEARCH bytes and answers (USN uuid, non-answers); the mDNS PTR query's bytes and answers with name compression (PTR / TXT / SRV / A) -> Cast devices (TV / speaker / group, the sender's address without an A record; compression loops, pointers past the end, truncation); device descriptions (a TV, a Sonos ZonePlayer with its embedded MediaRenderer and roomName, URLBase, relative control URLs, a NAS without AVTransport), URL resolution, SOAP envelopes with DIDL-Lite escaped twice, answers and UPnP faults, DIDL-Lite (musicTrack / audioBroadcast, res protocolInfo and duration), UPnP times, sink protocol lists and their MIME aliases, protocolInfo / DLNA flags; CASTV2 CastMessage bytes (a known PING), decoding (long / binary payloads, unknown fields, wire type errors), frames fed byte by byte / two at once / oversized / malformed; the media server on 127.0.0.1 (GET / HEAD / OPTIONS / POST, ranges `a-b`, `a-`, `-n`, past the end, 416, unknown units, keep-alive, the DLNA and CORS headers, wrong tokens, unpublish / retainOnly, stop); MediaFeed on a generated WAV (the original bytes, decoded WAV with its header and L16 big-endian, seeks forward / back / mid-frame, the end, cancel, a file that isn't audio); `UpnpRenderer` against an in-process mock renderer that fetches what it is given (connect: sink list and volume; load + play with metadata, SetNextAVTransportURI and the gapless advance, seek, pause without extrapolation, volume, the end, a stop at the device = paused and resumed where it was, a 714 refusal = a format failure, a device without SetNext, close = Stop and no loss, a mock that goes away = lost, a device that isn't there, an end seen only by a late poll = still an end); the real `Player` with a fake `RemoteOutput` on generated WAVs (this PC's volume 0): AutoMix off while casting (nothing prepared 60 s before the end, the next song 20 s before with `crossfadeMs` 0, the device's gapless move, no AUTOMIX badge), queue switches (a new / paused queue stops the device, a playing one opens there at its own position, deleting the active queue), the device lost (paused here at its position) and back to the device | offline; `xml` / `ssdp` / `mdns` / `upnp` / `castv2frames` / `server` / `feed` / `upnpmock` / `player` runs one part; `discover [ms]` (live, read-only: the interfaces and what answers SSDP / mDNS on this network); `castv2 <ip:port>` drives `CastV2Renderer` against an external CASTV2 mock (TLS): connect, launch, load at a position with metadata, pause / seek / play, volume, the end, a LOAD_FAILED, close = receiver STOP |
 | `lists_test` | list geometry (3.47): the track table's columns at every width 300-1600 DIP in both densities (fixed right end, order, no overlap, the title minimum, columns only ever dropping in the documented order, the queue action last), `Settings::trackColumns` parsing, selection runs, the queue's sections (runs, header rows, positions, hit tests on rows and headers, drop slots, 5 000 slots), the skeleton band | offline |
 | `memory_test` | memory housekeeping (3.2) on the real graphics device: `ImageCache` buckets (a 300 px request decodes at 384, never above the picture's own size), expiry (kept when painted in the last frames, on the current or the previous page scope or within the idle time; dropped otherwise, bytes given back, loaded again when painted), failed loads tried again with a fake clock (30 s doubling to 5 min; 404 and undecodable pictures 10 min doubling to 1 h; the connectivity hint makes the passing ones due at once), accent requests answered for an entry loaded without a vivid color and for one already known, `Icons::drawColored` above 96 px painting from the document with no bitmap per size, `Device::trimPool` (released bitmaps come back only through it; numbers printed), `MemoryStats::detailedReport`, `ListenStats::readFile` leaving no capacity slack | offline (own temp folder and profile) |
@@ -6486,38 +6486,38 @@ The update path end to end: `powershell -ExecutionPolicy Bypass -File tests\upda
 serves the package from `dist\` (and broken variants) through `tests/updater/mock_server.py` and runs
 `updater_test --e2e` on exe copies in `%TEMP%`. `tests/updater/make_fixture.ps1` regenerates `fixtures/sample.zip`.
 
-Listen together end to end (3.24): two sandbox profiles, each with its own `SHADETUBE_INSTANCE_CLASS` /
-`SHADETUBE_INSTANCE_MUTEX` so second launches reach them. The host: `SHADETUBE_JAM_HOST=1`,
-`SHADETUBE_JAM_INVITE_FILE=<file>`, `ShadeTube.exe --play "Artist - Title"`; the guest: `SHADETUBE_JAM_JOIN=<link>`
-(or a running guest gets `ShadeTube.exe --open-link <link>`). Then `--command play-pause` / `next` to the host (or the
-guest with `SHADETUBE_JAM_DEV=control` on the host), `--open-link <YouTube URL>` to the guest (a song it adds) and
-`SHADETUBE_JAM_DEV=rotate@45,kick@80` (`match@40=<video id>`: the host picks that video for the song that plays, as
+Listen together end to end (3.24): two sandbox profiles, each with its own `FADEMUSIC_INSTANCE_CLASS` /
+`FADEMUSIC_INSTANCE_MUTEX` so second launches reach them. The host: `FADEMUSIC_JAM_HOST=1`,
+`FADEMUSIC_JAM_INVITE_FILE=<file>`, `FadeMusic.exe --play "Artist - Title"`; the guest: `FADEMUSIC_JAM_JOIN=<link>`
+(or a running guest gets `FadeMusic.exe --open-link <link>`). Then `--command play-pause` / `next` to the host (or the
+guest with `FADEMUSIC_JAM_DEV=control` on the host), `--open-link <YouTube URL>` to the guest (a song it adds) and
+`FADEMUSIC_JAM_DEV=rotate@45,kick@80` (`match@40=<video id>`: the host picks that video for the song that plays, as
 "Yanlış eşleşme?" does); both logs (`jam` lines) say what each side did: `host: state rev …`,
 `guest: load / jump / seek / play / pause`, `guest: following "…": drift +31 ms`. Episodes and stations (3.51):
-`--play-episode "<feed>#0@120"` (+ `SHADETUBE_VIDEO_DEMO=speed@25000=1.5`) or `SHADETUBE_PLAY_STATION=<name>` on the
-host. Restarts: `SHADETUBE_JAM_DEV=quit@<s>` on the host (or a guest), then start it again without the session
+`--play-episode "<feed>#0@120"` (+ `FADEMUSIC_VIDEO_DEMO=speed@25000=1.5`) or `FADEMUSIC_PLAY_STATION=<name>` on the
+host. Restarts: `FADEMUSIC_JAM_DEV=quit@<s>` on the host (or a guest), then start it again without the session
 variables: `host: resumed room …` / `guest: the host is back` / `guest: joining the session again`. A host launched
 with `--preview` doesn't hold the single-instance mutex, so a later `--command` launch for that profile starts a second
 instance (which then resumes the same room): give the host no `--preview` when it should take `--command`s. Old peers:
-the released 0.10.0 exe (`dist\ShadeTube-0.10.0-win64\ShadeTube.exe`) on a third profile.
+the released 0.10.0 exe (`dist\FadeMusic-0.10.0-win64\FadeMusic.exe`) on a third profile.
 
-Blend end to end (3.50): two profiles with listening history (`SHADETUBE_IMPORT_HISTORY` with a synthetic Spotify
-history, then close the app), `jamName` set in each `settings.json`. A: `SHADETUBE_BLEND=create!`,
-`SHADETUBE_BLEND_INVITE_FILE=<file>`, close it; B: `SHADETUBE_BLEND=<link>!`; A again (its visit 20 s after startup
+Blend end to end (3.50): two profiles with listening history (`FADEMUSIC_IMPORT_HISTORY` with a synthetic Spotify
+history, then close the app), `jamName` set in each `settings.json`. A: `FADEMUSIC_BLEND=create!`,
+`FADEMUSIC_BLEND_INVITE_FILE=<file>`, close it; B: `FADEMUSIC_BLEND=<link>!`; A again (its visit 20 s after startup
 reads B): both `blend` logs name the same mix and order fingerprint. `--route smart:blend:<id>` (the id is in the
 log) opens the page.
 
-### 5.3 Dev flags (ShadeTube.exe)
+### 5.3 Dev flags (FadeMusic.exe)
 
 | Flag | Effect |
 |---|---|
 | `--preview` | open the shell without the welcome screen (even before a catalog is picked); skips the single-instance check |
 | `--play "Artist - Title"` | play a synthetic track through the real match + stream pipeline |
 | `--download "Artist - Title"` | queue a real download |
-| `--open-link <url>` | open a pasted link (YouTube / MusicBrainz / `shadetube://jam/` invite; a Spotify link shows its toast) on the first housekeeping tick, once the start page is up; with an instance running (not `--preview`) the link is handed to it |
+| `--open-link <url>` | open a pasted link (YouTube / MusicBrainz / `fademusic://jam/` invite; a Spotify link shows its toast) on the first housekeeping tick, once the start page is up; with an instance running (not `--preview`) the link is handed to it |
 | `--route <r>` | start page: `search`, `search:<query>`, `library`, `library:albums` / `artists` / `history`, `liked`, `downloads`, `stats`, `local`, `local:<view>` (`songs`, `albums`, `artists`, `folders`, `folder:<path>`), `settings`, `settings:<card>` (that card opened and scrolled into view: `catalog`, `connections`, `playback`, `lyrics`, `audio`, `appearance`, `window`, `keyboard`, `downloads`, `local`, `storage`, `remote`, `jam`, `filters`, `blocklist`, `about`), `nowplaying`, `lyrics` (full-screen lyrics over Now Playing), `connect` (the welcome screen), `playlist:<id>`, `album:<id>`, `artist:<id>`, `radio`, `radio:<id>`, `podcasts`, `podcasts:<route id>`, `audiobooks`, `audiobooks:<id>`, `smart:<list id>` (`smart:mix:1`, `smart:month`, `smart:year:2025`...), `jam` (the "Birlikte dinle" panel), `queue` (the queue panel) |
 | `--play-episode "<feed URL>[#n][@sec]"` | play podcast episode n (0 = newest) of a feed through the real pipeline, seeking to `sec` once it plays |
-| `--mini` | open the mini player at startup (with `--screenshot` the mini player is captured; `SHADETUBE_MINI_MODE` / `SHADETUBE_MINI_DEMO` pick its mode and drive it, 5.4) |
+| `--mini` | open the mini player at startup (with `--screenshot` the mini player is captured; `FADEMUSIC_MINI_MODE` / `FADEMUSIC_MINI_DEMO` pick its mode and drive it, 5.4) |
 | `--theme dark\|light\|system` | theme for this run only (not saved) |
 | `--theme-at <ms> <mode>` | live theme switch after `<ms>` |
 | `--toast-at <ms> <text>` | show a toast after `<ms>`; `!` prefix = error, `~` prefix = hide all windows first and send it 3× (tray routing) |
@@ -6534,115 +6534,115 @@ change), `--installed` / `--updated` (notice after an install or update; the set
 
 | Variable | Effect |
 |---|---|
-| `SHADETUBE_DATA_DIR` | profile folder instead of `%LOCALAPPDATA%\ShadeTube` (app and tests) |
-| `SHADETUBE_EXCLUSIVE` | `1` / `0`: WASAPI exclusive mode on / off whatever the setting (3.53; the Player test programs and sandboxed app runs) |
-| `SHADETUBE_AUDIO_OUTAGE` | `<from ms>-<to ms>`: a simulated audio device outage that long after startup (`audio/WasapiOutput`): opening the device fails as if another app held it exclusively and a playing stream as if it was unplugged (3.4 Failures; the tests call `WasapiOutput::simulateOutage`). E.g. `4000-9000` with `SHADETUBE_PLAY_FILES` |
-| `SHADETUBE_I18N_DIR` | folder with `<code>.json` read instead of the embedded translation |
-| `SHADETUBE_FORCE_ALT=1` | skip YoutubeExplode while a backup source is set (tests the Piped / Invidious path) |
-| `SHADETUBE_OFFLINE=1` | the shared transport (`http::client()`, `getLimited()`: YouTube, SponsorBlock, covers, lyrics, MusicBrainz) goes through a proxy name that never resolves, so every request fails as on a PC without a connection (the song cache's offline plays, 3.45). The engine's stream downloads and the private WinHTTP sessions (backup servers, radio, podcasts, listen together) are not affected |
-| `SHADETUBE_UPDATE_URL` | replaces the GitHub latest-release URL (mock server) |
-| `SHADETUBE_VERSION_OVERRIDE` | pretend the running exe has this version (update tests) |
-| `SHADETUBE_INSTALL_DIR`, `SHADETUBE_SHORTCUT_DIR`, `SHADETUBE_DESKTOP_DIR`, `SHADETUBE_UNINSTALL_KEY` | installer locations (key always under HKCU) |
-| `SHADETUBE_SETUP_SANDBOX` | `<folder>`: the setup (and anything it starts) installs into that folder and `HKCU\Software\ShadeTubeSandbox\<id>` only: sets the installer locations above, `SHADETUBE_RUN_KEY`, `SHADETUBE_DATA_DIR` and the instance class / mutex (3.57) |
-| `SHADETUBE_INSTANCE_CLASS`, `SHADETUBE_INSTANCE_MUTEX` | how the uninstaller recognizes a running ShadeTube |
-| `SHADETUBE_DISCORD_APPID` | Discord application id for `scrobble_test`'s live presence |
-| `SHADETUBE_APP_ID` | Linux: the GtkApplication / D-Bus name instead of `io.github.shadesofdeath.ShadeTube` (a second instance beside a running one, tests; 3.86) |
-| `SHADETUBE_AUTOSTART_DIR` | Linux: the folder of the autostart entry instead of `~/.config/autostart` (3.86); without it a sandbox profile never touches the real entry |
-| `SHADETUBE_YTM_LOGIN_URL`, `SHADETUBE_YTM_LOGIN_COOKIE_URL` | the YouTube Music history's Google sign-in window: its start page and the URL whose cookies are read (a local test page; 3.86, 3.89). The window reads only the variables its `LoginSpec` names (`startUrlEnv` / `cookieUrlEnv`); `login_test` uses `SHADETUBE_LOGIN_TEST_URL` / `SHADETUBE_LOGIN_TEST_COOKIE_URL` |
-| `SHADETUBE_YTM_BASE` | replaces `https://music.youtube.com` as the address the YouTube Music history and its sync ask (a mock server; 3.89, 3.93) |
-| `SHADETUBE_YTMSYNC_DEMO` | `1`: the YouTube Music sync's first pass 2 s after the start, and its preview opened at once instead of the toast (screenshots; 3.93) |
-| `SHADETUBE_RUN_KEY` | HKCU key used instead of `…\CurrentVersion\Run` for *Start with Windows* (its `StartupApproved` stand-in is a subkey); without it a sandbox profile never touches the real value |
-| `SHADETUBE_DRAG_DEMO` | `x,y[,queue][,drop]`: 2.5 s after startup drags the first Liked Songs to window DIPs x,y and holds (for `--screenshot`) or drops them a second later; `queue` opens the queue panel first |
-| `SHADETUBE_DRAG_DEMO_FILES` | `path\|path`: with `SHADETUBE_DRAG_DEMO`, drags these files / folders as if from Explorer (a playlist file opens the import preview) |
-| `SHADETUBE_PLAY_FILES` | `path\|path`: plays these audio files / folders at startup as if dropped on the window (a track playing in a sandbox, e.g. generated WAVs next to a `cover.png`) |
-| `SHADETUBE_PLAYER_DEMO` | `<step>;<step>…`, each `<action>@<ms>[=<arg>]` run `<ms>` after startup: `play`, `pause`, `next`, `prev`, `like` (the current song), `seekfocus` (keyboard focus on the seek wave), `seek=<seconds>`, `hover=<x>,<y>` (a simulated pointer at window DIPs, e.g. over the seek wave or the play button). With `--screenshot`: `seek@2500=70;pause@3000`, or `next@4500` and a capture at 4620 ms for the middle of a track change |
-| `SHADETUBE_IMPORT_HISTORY` | `<file>[;<file>…]`: import these Spotify history files (JSON / ZIP) once the stats are loaded |
-| `SHADETUBE_IMPORT_SCROBBLES` | `lastfm:<user>`, `listenbrainz:<user>`, `lastfm-file:<file>[;<file>…]` or `listenbrainz-file:<file>[;<file>…]`: that import once the stats are loaded (3.55; Last.fm uses the stored API key) |
-| `SHADETUBE_IMPORT_DIALOG` | `lastfm` or `listenbrainz`: that import dialog opens once the stats are loaded (screenshots) |
-| `SHADETUBE_LASTFM_KEY` | a Last.fm API key for `history_test live lastfm` (never printed) |
-| `SHADETUBE_STATS_VIEW` | the Stats page opens on `7d`, `30d`, `all`, `year` or `year:<YYYY>` (screenshots) |
-| `SHADETUBE_DAYLIST_SHIFT` | `<hours>` (±336): Günün listesi's clock runs that many hours ahead (negative: behind), so another part of the day's list and cover can be seen (3.90) |
-| `SHADETUBE_STATS_SCROLL` | the Stats page opens scrolled down this many DIPs (screenshots of the lower sections) |
-| `SHADETUBE_STATS_COUNTRY` | the Stats page's world map opens with this country (ISO code, `TR`) selected: its panel (3.94) |
-| `SHADETUBE_STATS_HOVER` | the world map draws this country (ISO code) hovered, its card at the country's label point (screenshots, 3.94) |
-| `SHADETUBE_LIBRARY_VIEW` | `<grid\|list>[:<recents\|added\|alpha\|creator>[:<filter>]]`: the Library page's view, sort and search (not saved) |
-| `SHADETUBE_LIBRARY_SCROLL` | the first Library page opens scrolled down this many DIPs |
-| `SHADETUBE_LIST_DEMO` | `<step>;<step>…` run 900 ms after the first track table of the run got rows (3.47): `select=1,3-5` (display rows), `sort=<title\|album\|added\|duration\|plays>[:desc]` (as a header click), `columns=<Settings::trackColumns>`, `next=<rows>` / `enqueue=<rows>`, `queue` (opens the queue panel), `scroll=<dips>`, `dragline=<row>` (the selection shown dragged in front of that row), `fakeplays`. E.g. `local:songs` with `SHADETUBE_PLAY_FILES` and `next=3,4;enqueue=10,11;queue` for the queue's sections |
-| `SHADETUBE_BPM_FAST` | `1`: the BPM worker (3.65) starts at once instead of a minute after startup and analyses back to back (0.5 s apart instead of 12 s): measurements, screenshots of the BPM column |
-| `SHADETUBE_TEMPO_DEBUG` | `1`: the tempo estimator prints its candidates to stderr (`tempo_test file <path>`: the comb peaks, the autocorrelation at P, P/2, 2P, 3P/2, 2P/3) |
-| `SHADETUBE_KEY_DEBUG` | `1`: the key estimator prints the best two keys, the chroma's contrast and tuning, the chroma and the bass chroma to stderr (`key_test file <path>`) |
-| `SHADETUBE_MEMLOG=1` | logs where the memory is every 2 s (`mem` lines; see 3.2) |
-| `SHADETUBE_MEM_DEMO` | `<action>@<ms>[=<arg>];…` or the path of a file of such steps (`;` or new lines, `#` comments), each run `<ms>` after startup (app/MemDemo.h): `route=<r>` (the `--route` forms), `back`, `forward`, `wheel=<n>` (n notches down, negative up), `np`, `npclose`, `next`, `viz` (the visualizer opened / closed), `fullscreen`, `windowed`, `tray`, `show`, `minimize`, `restore`, `mini`, `miniclose`, `trim` (App::trimMemory), `gputrim` (`Device::trimPool`), `gpuclear` (Direct2D's `ClearResources`), `d2dcache=<MB>`, `report[=<label>]` (a categorized report appended to `logs\memreport.txt`, 3.2), `frames=<label>` (only the frame times since the last report), `quit`. E.g. `route@4000=local:songs;wheel@5000=40;report@20000=songs;quit@21000` |
-| `SHADETUBE_MEMPROFILE=1` | in a `-DST_MEMPROFILE=ON` build only: tallies the live `operator new` bytes by call stack; `report` steps then list them by allocating function and stack (3.2). Absolute numbers of such a run are inflated (headers, the table, DbgHelp's symbols after the first report) |
-| `SHADETUBE_FRAME_TEST=extend` | Every `DwmExtendFrameIntoClientArea` of the app extends the frame over the whole window and the hook check says yes, as with Windhawk's Translucent Windows (3.3, issue #6): with Mica on, Windows' own caption buttons take the place of ShadeTube's |
-| `SHADETUBE_BACKDROP=force` | Mica (3.3) also with transparency effects off or high contrast on (Windows 11 22H2+, the setting still on): DWM then draws Mica's solid fallback color, which still shows the translucent rendering. With Mica on, `--screenshot` PNGs carry the translucent alpha |
-| `SHADETUBE_CAST_DEVICES` | `dlna:<description URL>;cast:<ip>[:port][=Name];…`: these devices instead of discovery (mock renderers: nothing on the network is searched or touched; 3.74). A DLNA entry is described at the search, a Cast entry is taken as given |
-| `SHADETUBE_CAST_BIND` | the cast media server listens on (and announces) this IPv4 address instead of the one that routes to the device (`127.0.0.1` with local mocks: no Windows Firewall prompt) |
-| `SHADETUBE_CAST_DEMO` | `<step>@<ms>[=<arg>];…` run `<ms>` after startup (3.74): `picker` (opens the device picker), `scan`, `connect=<index or name>` (of the devices found), `local` (back to this PC), `play`, `pause`, `next`, `seek=<ms>`, `volume=<0..100>`, `status` (logs the player's state, position, volume and the link), `quit`. E.g. `scan@1500;connect@3000=0;seek@8000=20000;local@30000;quit@35000` with `SHADETUBE_CAST_DEVICES` and `SHADETUBE_PLAY_FILES` |
-| `SHADETUBE_CAST_SCAN_MS` | how long a device search listens (default 3000) |
-| `SHADETUBE_REMOTE_BIND` | the phone remote listens on this IPv4 address only (e.g. `127.0.0.1`: no Windows Firewall prompt while testing) and the QR code points at it |
-| `SHADETUBE_TAG_EDITOR` | `<n>` or `<first>,<n>`: opens the tag editor for n Yerel dosyalar songs (from index `first`) once the library has loaded (screenshots) |
-| `SHADETUBE_JAM_HOST=1` | starts a listen-together session at startup (3.24) |
-| `SHADETUBE_JAM_INVITE_FILE` | `<path>`: the host writes its invite link there (and again when it changes) |
-| `SHADETUBE_JAM_JOIN` | `<invite link>`: joins that session at startup (a guest in a second sandbox profile) |
-| `SHADETUBE_JAM_DEV` | host: `control` (guests may control playback), `rotate@<s>` (new invite link after `<s>` s), `kick@<s>` (removes the first guest); either role: `quit@<s>` (the app quits `<s>` s into the session: restart tests, 3.51) |
-| `SHADETUBE_PLAY_STATION` | `<name>`: plays the most clicked playable radio-browser.info station of that name at startup (3.51) |
-| `SHADETUBE_BLEND` | `create`, `<blend invite>`, `refresh:<id>` or `leave:<id>`, 6 s after the blends are loaded; a trailing `!` agrees without the consent / confirm dialogs (3.50) |
-| `SHADETUBE_BLEND_INVITE_FILE` | `<path>`: a blend created with `SHADETUBE_BLEND` writes its invite link there |
-| `SHADETUBE_KEYS_DEMO` | `<ms>:<combo>[,<combo>…]`: presses these key combos (text form: `Ctrl+NumAdd`, `Ctrl+Shift+4`) through the main window's shortcut dispatch, the first after `<ms>`, then every 300 ms; `action:<id>` runs that action (e.g. `action:compact-lists`). For `--screenshot` checks of the zoom badge / live relayout |
-| `SHADETUBE_SCROLL_DEMO` | `<steps>[@x,y]`: 2.5 s after startup posts wheel / key input to the window at window DIPs x,y (default: 60 % across, middle) from a timer thread, at real device rhythm, and logs every frame of each moving `ScrollView` once done (`scroll` lines: frame gap, offset, step, velocity, target, feel, frame CPU so far) plus a summary per view (frames, gaps over 1.5× the median, longest gap, direction changes, largest speed change between frames). Steps, comma separated (default `notch,spin,touch,keys`): `notch` (6 notches 140 ms apart), `spin` (24 notches 20 ms apart, then 3 back), `touch` (a precision-touchpad swipe with inertia, then one back), `keys` (PageDown ×2, End, Home, Down ×8 repeated), `end` (80 fast notches into the end, 80 into the top). Use with `--route` and `--screenshot`; hover refresh is off meanwhile |
-| `SHADETUBE_PROTOCOL_KEY` | HKCU key used instead of `Software\Classes\shadetube` for the URL protocol (tests); without it a sandbox profile never registers it |
-| `SHADETUBE_SETTINGS_OPEN` | `all` or a comma list of card ids (`audio,keyboard`): those Settings cards start open (screenshots; 3.26) |
-| `SHADETUBE_SETTINGS_SEARCH` | text typed into the Settings search box when the first Settings page opens (screenshots) |
-| `SHADETUBE_SETTINGS_SCROLL` | the first Settings page scrolls down this many DIPs once laid out (after a deep link's jump) |
-| `SHADETUBE_SIDEBAR_W` | `<DIPs>` (200-420) or `rail`: the sidebar's width / icon rail for this run (screenshots); nothing is saved |
-| `SHADETUBE_VIZ_MODE` | `bars`, `ring`, `wave` or `aurora`: the visualizer's mode for this run (not saved; 3.61) |
-| `SHADETUBE_VIZ_LOG=1` | while the visualizer is open, logs every 5 s its mode, size, frames/s, paint time, analyses/s and backdrop renders/s (`visualizer` lines) |
-| `SHADETUBE_VIZ_SHOTS` | `<folder>;<ms>;<count>;<gap ms>`: once the visualizer has been open `<ms>`, writes `count` frames `gap` ms apart as `viz-N.png` (motion checks) |
-| `SHADETUBE_NP_TAB` | `lyrics`, `queue`, `about` or `chapters`: the tab Now Playing opens on (screenshots; 3.40, 3.67) |
-| `SHADETUBE_PLAY_EPISODE` | `<feed URL>[\|<index>]`: fetches the feed at startup and plays its episode at that index (0 = newest; chapters / transcript screenshots, 3.67) |
-| `SHADETUBE_NP_LOG=1` | while Now Playing is open, logs every 5 s its frames/s and the backdrop field's size, renders/s and cost, and the live text shapes / rows built (3.62) (`nowplaying` lines) |
-| `SHADETUBE_LYRICS_SHAPES=0` | the lyrics views draw their lines as DirectWrite text instead of geometry (3.62): A/B of look and cost |
-| `SHADETUBE_FRAME_STATS=1` | Linux: every window's frames logged per burst or every 5 s (`frames "<title>"`: count, partial ones, the UI thread's CPU per frame mean / p95 / max and our own paint's share, frames later than 1.5 refresh periods after an animating one, the longest such gap, the image size) and the renderer GTK picked (3.84) |
-| `SHADETUBE_FRAME_CYCLES=1` | `SHADETUBE_MEM_DEMO`'s frame numbers are the UI thread's CPU cycles of each main-window frame (millions) instead of its wall time: comparable between runs while other work shares the machine (3.62) |
-| `SHADETUBE_PREVIEW_DEMO` | `<action>@<ms>[=<x>,<y>];…` after startup, at window DIPs: `hold` (left press, kept down), `up`, `move` (with the button down), `click`, `rclick` (the context menu), `key` (the `preview` action), `esc`. E.g. with `--route local:songs`, `SHADETUBE_PLAY_FILES` and `--screenshot`: `hold@3500=900,450;up@7000` (3.30) |
-| `SHADETUBE_NAV_DEMO` | `<step>;<step>…`, each `<action>@<ms>[=<arg>]` run `<ms>` after the shell opened: `click=<x>,<y>` (a real left click posted at window DIPs), `back`, `forward`. With `--screenshot`, e.g. `click@2500=559,378` and a capture at 3300 ms for a cover in flight (3.31) |
-| `SHADETUBE_MOTION_SCALE` | `<factor>` (1-50): page transitions and the cover's flight run that many times slower (screenshots of their middle) |
-| `SHADETUBE_VIDEO_FILE` | `<path>`: video mode plays this local video (MP4 / WebM) as the picture of every song that has a YouTube video (no stream is fetched): e.g. a burned-in timecode to check the sync against the audio |
-| `SHADETUBE_VIDEO_DEMO` | `<action>@<ms>[=<arg>];…` run that long after startup: `on`, `off`, `toggle` (as the buttons), `window`, `close`, `fullscreen`, `ontop`, `nowplaying`, `npclose`, `seek=<s>`, `speed=<x>`, `pause`, `play`, `quality=<rows>`, `minimize` / `restore` (the main window), `devicelost` (the device recreated as after a loss), `idlerelease` (the idle graphics release), `nchit` (logs the video window's hit test at its center and its close button), `captiondblclick` (a caption double click), `log` (the sync line now), `menu=<x>,<y>` (video mode's menu at window DIPs), `picker` ("Yanlış video mu?"), `reject` ("Bu videoyu gösterme"), `official=<0\|1>` (the official video setting), `shot=<png>` (the video window), `mainshot=<png>` (the main window), `quit`. To try the official video with `--play`, pin the song's Art Track in the sandbox's `cache\matches.json` (`"preview:<Artist - Title>": {"v": "<id>", "m": true}`) |
-| `SHADETUBE_HOVER_AT` | `x,y[@ms]`: after `ms` (default 2000) the main window acts as if the pointer rested at window DIPs x,y, until the real pointer moves over it (hover looks for `--screenshot`, e.g. `1412,20` = the close button of a 1440 DIP window) |
-| `SHADETUBE_CLIENT_ANIM` | `0` / `1`: Windows' animation effects off / on for the micro-interactions (3.32), instead of `SPI_GETCLIENTAREAANIMATION` |
-| `SHADETUBE_HOME_DEMO` | `scroll:<DIPs>`, `shelf:<pages>[@<n>]` (comma separated): once Home has its content it scrolls down that far and glides the n-th scrollable shelf (0 = the first) by that many pages, as its arrows do (screenshots); `edit` opens *Ana sayfayı düzenle* (3.69) |
-| `SHADETUBE_NO_BROWSER` | `1`: links the app would open in the browser (the support page, 3.73) are only logged |
-| `SHADETUBE_AUDIOFOCUS_DEMO` | `unplug` (headphones in use, then the default moves to speakers) or `call` (a call starts, ends 6 s later): fake events 4 s after start through the same path as Windows' (3.70) |
-| `SHADETUBE_GPU_LOSS` | `<point>[:<n>][,…]` with `resize`, `create`, `present`: the n-th `ResizeBuffers` / swap-chain creation / `Present` (default the first) acts as if the GPU device were removed (`DXGI_ERROR_DEVICE_REMOVED`), once per entry; the log shows the simulated loss and the new device (3.3). E.g. `present:60,create:3` |
-| `SHADETUBE_FOCUS_LOG` | `1`: every keyboard focus change is logged (`focus` lines: the widget's class, window rect and tooltip); with `SHADETUBE_OVERLAY_DEMO`'s `key=Tab` steps it checks a page's Tab order (3.47 Lists) |
-| `SHADETUBE_THEME_PRESET` | `<theme id>` (`nord`, `pastel`, `user:<file>`...): that theme for this run, whatever the mode; nothing is saved (3.35) |
-| `SHADETUBE_THEME_DEMO` | `<ms>:<step>,<step>…`: live theme changes the way the Ayarlar rows make them, the first after `<ms>`, then every 700 ms: a theme id, `mode:dark\|light\|system`, `corners:sharp\|default\|round`, `font:<family>` (`font:` = bundled), `accent:dynamic\|theme\|#RRGGBB` |
-| `SHADETUBE_THEME_DIALOG` | `accent`, `font`, `editor:<id>` or `new:<id>`: opens that dialog when the Görünüm rows are first built (with `--route settings:appearance`; screenshots) |
-| `SHADETUBE_THEME_IMPORT` | `<file>`: imports that theme file when the Görünüm rows are first built (the toast says why a file is refused) |
-| `SHADETUBE_OVERLAY_DEMO` | `<action>@<ms>[=<arg>];…` run `<ms>` after startup (3.36): `menu=x,y` (the track menu of the playing song, else a sample one with two artists, at window DIPs), `sleep=x,y` (the sleep timer menu), `key=<combo>` (posts a plain key to the window: `Down`, `Right`, `Escape`, `S`…; `Tab*6` that many times; with modifiers, `Alt+Down`, `Shift+Tab`, `Shift+F10`, it is sent with them set in the thread's key state), `focus=queue` (the keyboard focus and its ring on the queue panel's row cursor, for the keys after it), `hover=x,y`, `dialog` (a delete confirmation), `toast=<text>` (`!` = error), `toastaction=<text>`, `palette[=<query>]`, `credits` (the "Krediler" dialog of the playing song, else a sample one), `lyricspicker` ("Yanlış sözler mi?" for it), `lyricsync` (the lyrics synchronizer for it, 3.58; `key=Ctrl+Enter` steps on, `key=Space` stamps), `songinfo[=<Artist - Title>]` ("Şarkı hakkında" for the playing song, else a sample one, or that song, 3.76), `matchpicker` ("Yanlış eşleşme mi?"), `spotifyimport=<path>` (reads that Spotify data export, a ZIP, folder or `.json`, and shows its summary, 3.5), `newplaylist`, `rename`, `details` (only for a playlist that exists), `blendcreate` (the consent dialog; needs listening history), `blendjoin`, `jamjoin`, `ytimport[=deezer\|apple\|tidal]` (that service's link dialog, 3.60), `importmenu=x,y` (the "İçe aktar" menu), `addmenu=x,y` (*Çalma listesine ekle* for a sample song: the filterable menu), `type=<text>` (posts the text as characters: typing into the focused field, e.g. a menu's filter), `clearqueue` (*Sırayı temizle* with its *Geri al* toast), `queuemenu[=x,y]` (the queue panel picker's menu, 3.77; or at window DIPs), `queuenew`, `queuemove`, `queuedelete` (its dialogs), `stationbuilder[=<id>|first]` ("Radyo oluştur", or a saved station to edit, 3.78), `stationstart=<id>` (plays a saved station), `smartreorder` (Akıllı sırala for the queue, else 24 sample songs, 3.82), `download` (downloads the playing song), `usematch=<video id>` (picks that video for the playing song as "Yanlış eşleşme?" does, `applyMatchPick`: #46's re-download), `stats` (logs the acrylic captures so far and the bytes held). E.g. `menu@1500=520,180;key@1900=Down;key@2000=Right` with `--screenshot 3000`; `newplaylist@3000;key@3400=Tab*2` for the focus ring in a dialog |
-| `SHADETUBE_RECOGNIZE_DEMO` | `<action>@<ms>[=<arg>];…` after startup (3.59): `open[=system\|mic]` (the dialog, listening for real), `state=<listening\|identifying\|result[:<cover url>]\|notfound\|silent\|failed:<access\|busy\|device\|network\|rate\|service>>` (a state without listening; `result` resolves a sample song against the catalog), `history=<n>` (sample entries, not saved until a real one is), `act=<play\|like\|radio\|add>` (the result card's buttons), `close`. E.g. with `SHADETUBE_PLAY_FILES` and `open@3500` for ShadeTube's own playback |
-| `SHADETUBE_RECOGNIZE_LOOPBACK` | `endpoint`: *Bilgisayarın sesi* uses the default output's loopback (ShadeTube's own sound included) instead of the process loopback, as on a Windows without it |
-| `SHADETUBE_ACRYLIC` | `force`: the overlays' acrylic material also with transparency effects off or in high contrast; `off`: always the opaque surfaces (3.36) |
-| `SHADETUBE_LYRICS_EXPORT` | `<file>`: the synchronizer's "Dışa aktar…" writes there without the save dialog (3.58; tests in a sandbox) |
-| `SHADETUBE_LRCLIB_URL` | `http://127.0.0.1:<port>`: the synchronizer's "LRCLIB'e gönder" talks to this server instead of lrclib.net (a mock: the whole publish flow without publishing anything, 3.58) |
-| `SHADETUBE_LYRICS_SHARE` | `<from>-<to>[,gradient\|blur\|dark\|light][,square\|story\|wide][,center][,trdemo][,copy][,png=<file>]`: when the first track plays (e.g. `SHADETUBE_PLAY_FILES` with a sidecar `.lrc`), its lyrics are fetched and the "Sözleri paylaş" dialog opens with lines from..to (0-based) and those options; `trdemo` puts a stand-in translation under every line, `copy` runs "Görseli kopyala", `png=` also writes the export (3.37) |
-| `SHADETUBE_REVIEW` | `<year\|12m\|auto>[@<card>][,pause][,wait=<ms>][,png=<folder>]`: once the history is loaded (and an `SHADETUBE_IMPORT_HISTORY` import landed) opens the year-in-review story at that card (0-based), optionally paused; `png=` writes every card as `review-NN.png` there (after 4 s for the artwork lookups) |
-| `SHADETUBE_HEADER_SCROLL` | `<dips>`: pages with a collapsing header (album, playlist, Liked Songs, smart list, podcast show, artist; 3.38) open scrolled that far once their content is built, e.g. `150` (half collapsed) or `400` (docked) with `--route playlist:<id>` and `--screenshot` |
-| `SHADETUBE_MINI_MODE` | `strip`, `square` or `wide`: the mini player opens in that mode (a switch is saved as usual) |
-| `SHADETUBE_MINI_DEMO` | `<action>@<ms>[=<arg>];…`, each run `<ms>` after the mini player opened: `mode=<strip\|square\|wide>`, `hover[=x,y]` (the pointer counts as inside: the hover controls show; with x,y also the hover look of what is there), `leave`, `focus` (Tab), `wheel=<notches>` (volume), `size=<DIP>` (the square's side), `ontop=<0\|1>`, `key=<combo>` (through the mini player's shortcuts, e.g. `Ctrl+1`), `toast=<text>`. With `--mini --screenshot`: `mode@3000=square` and a capture at 3130 ms for a frame in the middle of a switch |
+| `FADEMUSIC_DATA_DIR` | profile folder instead of `%LOCALAPPDATA%\FadeMusic` (app and tests) |
+| `FADEMUSIC_EXCLUSIVE` | `1` / `0`: WASAPI exclusive mode on / off whatever the setting (3.53; the Player test programs and sandboxed app runs) |
+| `FADEMUSIC_AUDIO_OUTAGE` | `<from ms>-<to ms>`: a simulated audio device outage that long after startup (`audio/WasapiOutput`): opening the device fails as if another app held it exclusively and a playing stream as if it was unplugged (3.4 Failures; the tests call `WasapiOutput::simulateOutage`). E.g. `4000-9000` with `FADEMUSIC_PLAY_FILES` |
+| `FADEMUSIC_I18N_DIR` | folder with `<code>.json` read instead of the embedded translation |
+| `FADEMUSIC_FORCE_ALT=1` | skip YoutubeExplode while a backup source is set (tests the Piped / Invidious path) |
+| `FADEMUSIC_OFFLINE=1` | the shared transport (`http::client()`, `getLimited()`: YouTube, SponsorBlock, covers, lyrics, MusicBrainz) goes through a proxy name that never resolves, so every request fails as on a PC without a connection (the song cache's offline plays, 3.45). The engine's stream downloads and the private WinHTTP sessions (backup servers, radio, podcasts, listen together) are not affected |
+| `FADEMUSIC_UPDATE_URL` | replaces the GitHub latest-release URL (mock server) |
+| `FADEMUSIC_VERSION_OVERRIDE` | pretend the running exe has this version (update tests) |
+| `FADEMUSIC_INSTALL_DIR`, `FADEMUSIC_SHORTCUT_DIR`, `FADEMUSIC_DESKTOP_DIR`, `FADEMUSIC_UNINSTALL_KEY` | installer locations (key always under HKCU) |
+| `FADEMUSIC_SETUP_SANDBOX` | `<folder>`: the setup (and anything it starts) installs into that folder and `HKCU\Software\FadeMusicSandbox\<id>` only: sets the installer locations above, `FADEMUSIC_RUN_KEY`, `FADEMUSIC_DATA_DIR` and the instance class / mutex (3.57) |
+| `FADEMUSIC_INSTANCE_CLASS`, `FADEMUSIC_INSTANCE_MUTEX` | how the uninstaller recognizes a running FadeMusic |
+| `FADEMUSIC_DISCORD_APPID` | Discord application id for `scrobble_test`'s live presence |
+| `FADEMUSIC_APP_ID` | Linux: the GtkApplication / D-Bus name instead of `io.github.sugarsv11.FadeMusic` (a second instance beside a running one, tests; 3.86) |
+| `FADEMUSIC_AUTOSTART_DIR` | Linux: the folder of the autostart entry instead of `~/.config/autostart` (3.86); without it a sandbox profile never touches the real entry |
+| `FADEMUSIC_YTM_LOGIN_URL`, `FADEMUSIC_YTM_LOGIN_COOKIE_URL` | the YouTube Music history's Google sign-in window: its start page and the URL whose cookies are read (a local test page; 3.86, 3.89). The window reads only the variables its `LoginSpec` names (`startUrlEnv` / `cookieUrlEnv`); `login_test` uses `FADEMUSIC_LOGIN_TEST_URL` / `FADEMUSIC_LOGIN_TEST_COOKIE_URL` |
+| `FADEMUSIC_YTM_BASE` | replaces `https://music.youtube.com` as the address the YouTube Music history and its sync ask (a mock server; 3.89, 3.93) |
+| `FADEMUSIC_YTMSYNC_DEMO` | `1`: the YouTube Music sync's first pass 2 s after the start, and its preview opened at once instead of the toast (screenshots; 3.93) |
+| `FADEMUSIC_RUN_KEY` | HKCU key used instead of `…\CurrentVersion\Run` for *Start with Windows* (its `StartupApproved` stand-in is a subkey); without it a sandbox profile never touches the real value |
+| `FADEMUSIC_DRAG_DEMO` | `x,y[,queue][,drop]`: 2.5 s after startup drags the first Liked Songs to window DIPs x,y and holds (for `--screenshot`) or drops them a second later; `queue` opens the queue panel first |
+| `FADEMUSIC_DRAG_DEMO_FILES` | `path\|path`: with `FADEMUSIC_DRAG_DEMO`, drags these files / folders as if from Explorer (a playlist file opens the import preview) |
+| `FADEMUSIC_PLAY_FILES` | `path\|path`: plays these audio files / folders at startup as if dropped on the window (a track playing in a sandbox, e.g. generated WAVs next to a `cover.png`) |
+| `FADEMUSIC_PLAYER_DEMO` | `<step>;<step>…`, each `<action>@<ms>[=<arg>]` run `<ms>` after startup: `play`, `pause`, `next`, `prev`, `like` (the current song), `seekfocus` (keyboard focus on the seek wave), `seek=<seconds>`, `hover=<x>,<y>` (a simulated pointer at window DIPs, e.g. over the seek wave or the play button). With `--screenshot`: `seek@2500=70;pause@3000`, or `next@4500` and a capture at 4620 ms for the middle of a track change |
+| `FADEMUSIC_IMPORT_HISTORY` | `<file>[;<file>…]`: import these Spotify history files (JSON / ZIP) once the stats are loaded |
+| `FADEMUSIC_IMPORT_SCROBBLES` | `lastfm:<user>`, `listenbrainz:<user>`, `lastfm-file:<file>[;<file>…]` or `listenbrainz-file:<file>[;<file>…]`: that import once the stats are loaded (3.55; Last.fm uses the stored API key) |
+| `FADEMUSIC_IMPORT_DIALOG` | `lastfm` or `listenbrainz`: that import dialog opens once the stats are loaded (screenshots) |
+| `FADEMUSIC_LASTFM_KEY` | a Last.fm API key for `history_test live lastfm` (never printed) |
+| `FADEMUSIC_STATS_VIEW` | the Stats page opens on `7d`, `30d`, `all`, `year` or `year:<YYYY>` (screenshots) |
+| `FADEMUSIC_DAYLIST_SHIFT` | `<hours>` (±336): Günün listesi's clock runs that many hours ahead (negative: behind), so another part of the day's list and cover can be seen (3.90) |
+| `FADEMUSIC_STATS_SCROLL` | the Stats page opens scrolled down this many DIPs (screenshots of the lower sections) |
+| `FADEMUSIC_STATS_COUNTRY` | the Stats page's world map opens with this country (ISO code, `TR`) selected: its panel (3.94) |
+| `FADEMUSIC_STATS_HOVER` | the world map draws this country (ISO code) hovered, its card at the country's label point (screenshots, 3.94) |
+| `FADEMUSIC_LIBRARY_VIEW` | `<grid\|list>[:<recents\|added\|alpha\|creator>[:<filter>]]`: the Library page's view, sort and search (not saved) |
+| `FADEMUSIC_LIBRARY_SCROLL` | the first Library page opens scrolled down this many DIPs |
+| `FADEMUSIC_LIST_DEMO` | `<step>;<step>…` run 900 ms after the first track table of the run got rows (3.47): `select=1,3-5` (display rows), `sort=<title\|album\|added\|duration\|plays>[:desc]` (as a header click), `columns=<Settings::trackColumns>`, `next=<rows>` / `enqueue=<rows>`, `queue` (opens the queue panel), `scroll=<dips>`, `dragline=<row>` (the selection shown dragged in front of that row), `fakeplays`. E.g. `local:songs` with `FADEMUSIC_PLAY_FILES` and `next=3,4;enqueue=10,11;queue` for the queue's sections |
+| `FADEMUSIC_BPM_FAST` | `1`: the BPM worker (3.65) starts at once instead of a minute after startup and analyses back to back (0.5 s apart instead of 12 s): measurements, screenshots of the BPM column |
+| `FADEMUSIC_TEMPO_DEBUG` | `1`: the tempo estimator prints its candidates to stderr (`tempo_test file <path>`: the comb peaks, the autocorrelation at P, P/2, 2P, 3P/2, 2P/3) |
+| `FADEMUSIC_KEY_DEBUG` | `1`: the key estimator prints the best two keys, the chroma's contrast and tuning, the chroma and the bass chroma to stderr (`key_test file <path>`) |
+| `FADEMUSIC_MEMLOG=1` | logs where the memory is every 2 s (`mem` lines; see 3.2) |
+| `FADEMUSIC_MEM_DEMO` | `<action>@<ms>[=<arg>];…` or the path of a file of such steps (`;` or new lines, `#` comments), each run `<ms>` after startup (app/MemDemo.h): `route=<r>` (the `--route` forms), `back`, `forward`, `wheel=<n>` (n notches down, negative up), `np`, `npclose`, `next`, `viz` (the visualizer opened / closed), `fullscreen`, `windowed`, `tray`, `show`, `minimize`, `restore`, `mini`, `miniclose`, `trim` (App::trimMemory), `gputrim` (`Device::trimPool`), `gpuclear` (Direct2D's `ClearResources`), `d2dcache=<MB>`, `report[=<label>]` (a categorized report appended to `logs\memreport.txt`, 3.2), `frames=<label>` (only the frame times since the last report), `quit`. E.g. `route@4000=local:songs;wheel@5000=40;report@20000=songs;quit@21000` |
+| `FADEMUSIC_MEMPROFILE=1` | in a `-DST_MEMPROFILE=ON` build only: tallies the live `operator new` bytes by call stack; `report` steps then list them by allocating function and stack (3.2). Absolute numbers of such a run are inflated (headers, the table, DbgHelp's symbols after the first report) |
+| `FADEMUSIC_FRAME_TEST=extend` | Every `DwmExtendFrameIntoClientArea` of the app extends the frame over the whole window and the hook check says yes, as with Windhawk's Translucent Windows (3.3, issue #6): with Mica on, Windows' own caption buttons take the place of FadeMusic's |
+| `FADEMUSIC_BACKDROP=force` | Mica (3.3) also with transparency effects off or high contrast on (Windows 11 22H2+, the setting still on): DWM then draws Mica's solid fallback color, which still shows the translucent rendering. With Mica on, `--screenshot` PNGs carry the translucent alpha |
+| `FADEMUSIC_CAST_DEVICES` | `dlna:<description URL>;cast:<ip>[:port][=Name];…`: these devices instead of discovery (mock renderers: nothing on the network is searched or touched; 3.74). A DLNA entry is described at the search, a Cast entry is taken as given |
+| `FADEMUSIC_CAST_BIND` | the cast media server listens on (and announces) this IPv4 address instead of the one that routes to the device (`127.0.0.1` with local mocks: no Windows Firewall prompt) |
+| `FADEMUSIC_CAST_DEMO` | `<step>@<ms>[=<arg>];…` run `<ms>` after startup (3.74): `picker` (opens the device picker), `scan`, `connect=<index or name>` (of the devices found), `local` (back to this PC), `play`, `pause`, `next`, `seek=<ms>`, `volume=<0..100>`, `status` (logs the player's state, position, volume and the link), `quit`. E.g. `scan@1500;connect@3000=0;seek@8000=20000;local@30000;quit@35000` with `FADEMUSIC_CAST_DEVICES` and `FADEMUSIC_PLAY_FILES` |
+| `FADEMUSIC_CAST_SCAN_MS` | how long a device search listens (default 3000) |
+| `FADEMUSIC_REMOTE_BIND` | the phone remote listens on this IPv4 address only (e.g. `127.0.0.1`: no Windows Firewall prompt while testing) and the QR code points at it |
+| `FADEMUSIC_TAG_EDITOR` | `<n>` or `<first>,<n>`: opens the tag editor for n Yerel dosyalar songs (from index `first`) once the library has loaded (screenshots) |
+| `FADEMUSIC_JAM_HOST=1` | starts a listen-together session at startup (3.24) |
+| `FADEMUSIC_JAM_INVITE_FILE` | `<path>`: the host writes its invite link there (and again when it changes) |
+| `FADEMUSIC_JAM_JOIN` | `<invite link>`: joins that session at startup (a guest in a second sandbox profile) |
+| `FADEMUSIC_JAM_DEV` | host: `control` (guests may control playback), `rotate@<s>` (new invite link after `<s>` s), `kick@<s>` (removes the first guest); either role: `quit@<s>` (the app quits `<s>` s into the session: restart tests, 3.51) |
+| `FADEMUSIC_PLAY_STATION` | `<name>`: plays the most clicked playable radio-browser.info station of that name at startup (3.51) |
+| `FADEMUSIC_BLEND` | `create`, `<blend invite>`, `refresh:<id>` or `leave:<id>`, 6 s after the blends are loaded; a trailing `!` agrees without the consent / confirm dialogs (3.50) |
+| `FADEMUSIC_BLEND_INVITE_FILE` | `<path>`: a blend created with `FADEMUSIC_BLEND` writes its invite link there |
+| `FADEMUSIC_KEYS_DEMO` | `<ms>:<combo>[,<combo>…]`: presses these key combos (text form: `Ctrl+NumAdd`, `Ctrl+Shift+4`) through the main window's shortcut dispatch, the first after `<ms>`, then every 300 ms; `action:<id>` runs that action (e.g. `action:compact-lists`). For `--screenshot` checks of the zoom badge / live relayout |
+| `FADEMUSIC_SCROLL_DEMO` | `<steps>[@x,y]`: 2.5 s after startup posts wheel / key input to the window at window DIPs x,y (default: 60 % across, middle) from a timer thread, at real device rhythm, and logs every frame of each moving `ScrollView` once done (`scroll` lines: frame gap, offset, step, velocity, target, feel, frame CPU so far) plus a summary per view (frames, gaps over 1.5× the median, longest gap, direction changes, largest speed change between frames). Steps, comma separated (default `notch,spin,touch,keys`): `notch` (6 notches 140 ms apart), `spin` (24 notches 20 ms apart, then 3 back), `touch` (a precision-touchpad swipe with inertia, then one back), `keys` (PageDown ×2, End, Home, Down ×8 repeated), `end` (80 fast notches into the end, 80 into the top). Use with `--route` and `--screenshot`; hover refresh is off meanwhile |
+| `FADEMUSIC_PROTOCOL_KEY` | HKCU key used instead of `Software\Classes\fademusic` for the URL protocol (tests); without it a sandbox profile never registers it |
+| `FADEMUSIC_SETTINGS_OPEN` | `all` or a comma list of card ids (`audio,keyboard`): those Settings cards start open (screenshots; 3.26) |
+| `FADEMUSIC_SETTINGS_SEARCH` | text typed into the Settings search box when the first Settings page opens (screenshots) |
+| `FADEMUSIC_SETTINGS_SCROLL` | the first Settings page scrolls down this many DIPs once laid out (after a deep link's jump) |
+| `FADEMUSIC_SIDEBAR_W` | `<DIPs>` (200-420) or `rail`: the sidebar's width / icon rail for this run (screenshots); nothing is saved |
+| `FADEMUSIC_VIZ_MODE` | `bars`, `ring`, `wave` or `aurora`: the visualizer's mode for this run (not saved; 3.61) |
+| `FADEMUSIC_VIZ_LOG=1` | while the visualizer is open, logs every 5 s its mode, size, frames/s, paint time, analyses/s and backdrop renders/s (`visualizer` lines) |
+| `FADEMUSIC_VIZ_SHOTS` | `<folder>;<ms>;<count>;<gap ms>`: once the visualizer has been open `<ms>`, writes `count` frames `gap` ms apart as `viz-N.png` (motion checks) |
+| `FADEMUSIC_NP_TAB` | `lyrics`, `queue`, `about` or `chapters`: the tab Now Playing opens on (screenshots; 3.40, 3.67) |
+| `FADEMUSIC_PLAY_EPISODE` | `<feed URL>[\|<index>]`: fetches the feed at startup and plays its episode at that index (0 = newest; chapters / transcript screenshots, 3.67) |
+| `FADEMUSIC_NP_LOG=1` | while Now Playing is open, logs every 5 s its frames/s and the backdrop field's size, renders/s and cost, and the live text shapes / rows built (3.62) (`nowplaying` lines) |
+| `FADEMUSIC_LYRICS_SHAPES=0` | the lyrics views draw their lines as DirectWrite text instead of geometry (3.62): A/B of look and cost |
+| `FADEMUSIC_FRAME_STATS=1` | Linux: every window's frames logged per burst or every 5 s (`frames "<title>"`: count, partial ones, the UI thread's CPU per frame mean / p95 / max and our own paint's share, frames later than 1.5 refresh periods after an animating one, the longest such gap, the image size) and the renderer GTK picked (3.84) |
+| `FADEMUSIC_FRAME_CYCLES=1` | `FADEMUSIC_MEM_DEMO`'s frame numbers are the UI thread's CPU cycles of each main-window frame (millions) instead of its wall time: comparable between runs while other work shares the machine (3.62) |
+| `FADEMUSIC_PREVIEW_DEMO` | `<action>@<ms>[=<x>,<y>];…` after startup, at window DIPs: `hold` (left press, kept down), `up`, `move` (with the button down), `click`, `rclick` (the context menu), `key` (the `preview` action), `esc`. E.g. with `--route local:songs`, `FADEMUSIC_PLAY_FILES` and `--screenshot`: `hold@3500=900,450;up@7000` (3.30) |
+| `FADEMUSIC_NAV_DEMO` | `<step>;<step>…`, each `<action>@<ms>[=<arg>]` run `<ms>` after the shell opened: `click=<x>,<y>` (a real left click posted at window DIPs), `back`, `forward`. With `--screenshot`, e.g. `click@2500=559,378` and a capture at 3300 ms for a cover in flight (3.31) |
+| `FADEMUSIC_MOTION_SCALE` | `<factor>` (1-50): page transitions and the cover's flight run that many times slower (screenshots of their middle) |
+| `FADEMUSIC_VIDEO_FILE` | `<path>`: video mode plays this local video (MP4 / WebM) as the picture of every song that has a YouTube video (no stream is fetched): e.g. a burned-in timecode to check the sync against the audio |
+| `FADEMUSIC_VIDEO_DEMO` | `<action>@<ms>[=<arg>];…` run that long after startup: `on`, `off`, `toggle` (as the buttons), `window`, `close`, `fullscreen`, `ontop`, `nowplaying`, `npclose`, `seek=<s>`, `speed=<x>`, `pause`, `play`, `quality=<rows>`, `minimize` / `restore` (the main window), `devicelost` (the device recreated as after a loss), `idlerelease` (the idle graphics release), `nchit` (logs the video window's hit test at its center and its close button), `captiondblclick` (a caption double click), `log` (the sync line now), `menu=<x>,<y>` (video mode's menu at window DIPs), `picker` ("Yanlış video mu?"), `reject` ("Bu videoyu gösterme"), `official=<0\|1>` (the official video setting), `shot=<png>` (the video window), `mainshot=<png>` (the main window), `quit`. To try the official video with `--play`, pin the song's Art Track in the sandbox's `cache\matches.json` (`"preview:<Artist - Title>": {"v": "<id>", "m": true}`) |
+| `FADEMUSIC_HOVER_AT` | `x,y[@ms]`: after `ms` (default 2000) the main window acts as if the pointer rested at window DIPs x,y, until the real pointer moves over it (hover looks for `--screenshot`, e.g. `1412,20` = the close button of a 1440 DIP window) |
+| `FADEMUSIC_CLIENT_ANIM` | `0` / `1`: Windows' animation effects off / on for the micro-interactions (3.32), instead of `SPI_GETCLIENTAREAANIMATION` |
+| `FADEMUSIC_HOME_DEMO` | `scroll:<DIPs>`, `shelf:<pages>[@<n>]` (comma separated): once Home has its content it scrolls down that far and glides the n-th scrollable shelf (0 = the first) by that many pages, as its arrows do (screenshots); `edit` opens *Ana sayfayı düzenle* (3.69) |
+| `FADEMUSIC_NO_BROWSER` | `1`: links the app would open in the browser (the support page, 3.73) are only logged |
+| `FADEMUSIC_AUDIOFOCUS_DEMO` | `unplug` (headphones in use, then the default moves to speakers) or `call` (a call starts, ends 6 s later): fake events 4 s after start through the same path as Windows' (3.70) |
+| `FADEMUSIC_GPU_LOSS` | `<point>[:<n>][,…]` with `resize`, `create`, `present`: the n-th `ResizeBuffers` / swap-chain creation / `Present` (default the first) acts as if the GPU device were removed (`DXGI_ERROR_DEVICE_REMOVED`), once per entry; the log shows the simulated loss and the new device (3.3). E.g. `present:60,create:3` |
+| `FADEMUSIC_FOCUS_LOG` | `1`: every keyboard focus change is logged (`focus` lines: the widget's class, window rect and tooltip); with `FADEMUSIC_OVERLAY_DEMO`'s `key=Tab` steps it checks a page's Tab order (3.47 Lists) |
+| `FADEMUSIC_THEME_PRESET` | `<theme id>` (`nord`, `pastel`, `user:<file>`...): that theme for this run, whatever the mode; nothing is saved (3.35) |
+| `FADEMUSIC_THEME_DEMO` | `<ms>:<step>,<step>…`: live theme changes the way the Ayarlar rows make them, the first after `<ms>`, then every 700 ms: a theme id, `mode:dark\|light\|system`, `corners:sharp\|default\|round`, `font:<family>` (`font:` = bundled), `accent:dynamic\|theme\|#RRGGBB` |
+| `FADEMUSIC_THEME_DIALOG` | `accent`, `font`, `editor:<id>` or `new:<id>`: opens that dialog when the Görünüm rows are first built (with `--route settings:appearance`; screenshots) |
+| `FADEMUSIC_THEME_IMPORT` | `<file>`: imports that theme file when the Görünüm rows are first built (the toast says why a file is refused) |
+| `FADEMUSIC_OVERLAY_DEMO` | `<action>@<ms>[=<arg>];…` run `<ms>` after startup (3.36): `menu=x,y` (the track menu of the playing song, else a sample one with two artists, at window DIPs), `sleep=x,y` (the sleep timer menu), `key=<combo>` (posts a plain key to the window: `Down`, `Right`, `Escape`, `S`…; `Tab*6` that many times; with modifiers, `Alt+Down`, `Shift+Tab`, `Shift+F10`, it is sent with them set in the thread's key state), `focus=queue` (the keyboard focus and its ring on the queue panel's row cursor, for the keys after it), `hover=x,y`, `dialog` (a delete confirmation), `toast=<text>` (`!` = error), `toastaction=<text>`, `palette[=<query>]`, `credits` (the "Krediler" dialog of the playing song, else a sample one), `lyricspicker` ("Yanlış sözler mi?" for it), `lyricsync` (the lyrics synchronizer for it, 3.58; `key=Ctrl+Enter` steps on, `key=Space` stamps), `songinfo[=<Artist - Title>]` ("Şarkı hakkında" for the playing song, else a sample one, or that song, 3.76), `matchpicker` ("Yanlış eşleşme mi?"), `spotifyimport=<path>` (reads that Spotify data export, a ZIP, folder or `.json`, and shows its summary, 3.5), `newplaylist`, `rename`, `details` (only for a playlist that exists), `blendcreate` (the consent dialog; needs listening history), `blendjoin`, `jamjoin`, `ytimport[=deezer\|apple\|tidal]` (that service's link dialog, 3.60), `importmenu=x,y` (the "İçe aktar" menu), `addmenu=x,y` (*Çalma listesine ekle* for a sample song: the filterable menu), `type=<text>` (posts the text as characters: typing into the focused field, e.g. a menu's filter), `clearqueue` (*Sırayı temizle* with its *Geri al* toast), `queuemenu[=x,y]` (the queue panel picker's menu, 3.77; or at window DIPs), `queuenew`, `queuemove`, `queuedelete` (its dialogs), `stationbuilder[=<id>|first]` ("Radyo oluştur", or a saved station to edit, 3.78), `stationstart=<id>` (plays a saved station), `smartreorder` (Akıllı sırala for the queue, else 24 sample songs, 3.82), `download` (downloads the playing song), `usematch=<video id>` (picks that video for the playing song as "Yanlış eşleşme?" does, `applyMatchPick`: #46's re-download), `stats` (logs the acrylic captures so far and the bytes held). E.g. `menu@1500=520,180;key@1900=Down;key@2000=Right` with `--screenshot 3000`; `newplaylist@3000;key@3400=Tab*2` for the focus ring in a dialog |
+| `FADEMUSIC_RECOGNIZE_DEMO` | `<action>@<ms>[=<arg>];…` after startup (3.59): `open[=system\|mic]` (the dialog, listening for real), `state=<listening\|identifying\|result[:<cover url>]\|notfound\|silent\|failed:<access\|busy\|device\|network\|rate\|service>>` (a state without listening; `result` resolves a sample song against the catalog), `history=<n>` (sample entries, not saved until a real one is), `act=<play\|like\|radio\|add>` (the result card's buttons), `close`. E.g. with `FADEMUSIC_PLAY_FILES` and `open@3500` for FadeMusic's own playback |
+| `FADEMUSIC_RECOGNIZE_LOOPBACK` | `endpoint`: *Bilgisayarın sesi* uses the default output's loopback (FadeMusic's own sound included) instead of the process loopback, as on a Windows without it |
+| `FADEMUSIC_ACRYLIC` | `force`: the overlays' acrylic material also with transparency effects off or in high contrast; `off`: always the opaque surfaces (3.36) |
+| `FADEMUSIC_LYRICS_EXPORT` | `<file>`: the synchronizer's "Dışa aktar…" writes there without the save dialog (3.58; tests in a sandbox) |
+| `FADEMUSIC_LRCLIB_URL` | `http://127.0.0.1:<port>`: the synchronizer's "LRCLIB'e gönder" talks to this server instead of lrclib.net (a mock: the whole publish flow without publishing anything, 3.58) |
+| `FADEMUSIC_LYRICS_SHARE` | `<from>-<to>[,gradient\|blur\|dark\|light][,square\|story\|wide][,center][,trdemo][,copy][,png=<file>]`: when the first track plays (e.g. `FADEMUSIC_PLAY_FILES` with a sidecar `.lrc`), its lyrics are fetched and the "Sözleri paylaş" dialog opens with lines from..to (0-based) and those options; `trdemo` puts a stand-in translation under every line, `copy` runs "Görseli kopyala", `png=` also writes the export (3.37) |
+| `FADEMUSIC_REVIEW` | `<year\|12m\|auto>[@<card>][,pause][,wait=<ms>][,png=<folder>]`: once the history is loaded (and an `FADEMUSIC_IMPORT_HISTORY` import landed) opens the year-in-review story at that card (0-based), optionally paused; `png=` writes every card as `review-NN.png` there (after 4 s for the artwork lookups) |
+| `FADEMUSIC_HEADER_SCROLL` | `<dips>`: pages with a collapsing header (album, playlist, Liked Songs, smart list, podcast show, artist; 3.38) open scrolled that far once their content is built, e.g. `150` (half collapsed) or `400` (docked) with `--route playlist:<id>` and `--screenshot` |
+| `FADEMUSIC_MINI_MODE` | `strip`, `square` or `wide`: the mini player opens in that mode (a switch is saved as usual) |
+| `FADEMUSIC_MINI_DEMO` | `<action>@<ms>[=<arg>];…`, each run `<ms>` after the mini player opened: `mode=<strip\|square\|wide>`, `hover[=x,y]` (the pointer counts as inside: the hover controls show; with x,y also the hover look of what is there), `leave`, `focus` (Tab), `wheel=<notches>` (volume), `size=<DIP>` (the square's side), `ontop=<0\|1>`, `key=<combo>` (through the mini player's shortcuts, e.g. `Ctrl+1`), `toast=<text>`. With `--mini --screenshot`: `mode@3000=square` and a capture at 3130 ms for a frame in the middle of a switch |
 
 ## 6. Release process
 
-1. Bump `project(ShadeTube VERSION x.y.z)` in `CMakeLists.txt`. It drives the VERSIONINFO resource, *Settings ›
+1. Bump `project(FadeMusic VERSION x.y.z)` in `CMakeLists.txt`. It drives the VERSIONINFO resource, *Settings ›
    About*, the package name and the updater's version check. Add the version to `CHANGELOG.md`.
 2. Build and run the offline tests (and `tools/i18n_check.py --all --strict`).
 3. Package: `powershell -ExecutionPolicy Bypass -File tools\package.ps1` (`-SkipBuild` reuses the build in
-   `build\Release`, `-BuildDir` names another Release folder). It builds `ShadeTubeSetup` (which builds and packs the
-   app) and writes `dist\ShadeTube-x.y.z-win64.zip` (the exe, a short `BENIOKU.txt`, `LICENSE.txt`,
-   `THIRD_PARTY_NOTICES.md` and the fonts' `OFL.txt`), `dist\ShadeTube-x.y.z-setup.exe` (3.57; refused when its
-   VERSIONINFO isn't `ShadeTube Setup` x.y.z or it is older than the exe), a `.sha256` next to each, and prints a
+   `build\Release`, `-BuildDir` names another Release folder). It builds `FadeMusicSetup` (which builds and packs the
+   app) and writes `dist\FadeMusic-x.y.z-win64.zip` (the exe, a short `BENIOKU.txt`, `LICENSE.txt`,
+   `THIRD_PARTY_NOTICES.md` and the fonts' `OFL.txt`), `dist\FadeMusic-x.y.z-setup.exe` (3.57; refused when its
+   VERSIONINFO isn't `FadeMusic Setup` x.y.z or it is older than the exe), a `.sha256` next to each, and prints a
    `sha256: <hex>  <file>` line per file. Keep `package.ps1` UTF-8 with BOM.
 4. Optionally run `tests\updater\run_e2e.ps1` against the new package, and `setup_test` (it installs the setup's own
    payload into a sandbox).
@@ -6650,19 +6650,19 @@ change), `--installed` / `--updated` (notice after an install or update; the set
    upload the zip, the setup and both `.sha256`, and paste both `sha256:` lines into the release notes (the updater
    takes the zip and accepts it when its hash is among them).
 6. Package managers: `python tools\update_manifests.py` (after packaging; `--zip <file>` hashes another copy) writes
-   the winget manifest to `packaging/winget/shadesofdeath.ShadeTube/<version>/` (older version folders are removed)
-   and `bucket/shadetube.json` for Scoop, both pointing at the release asset of step 5, and validates them. Commit
+   the winget manifest to `packaging/winget/sugarsv11.FadeMusic/<version>/` (older version folders are removed)
+   and `bucket/fademusic.json` for Scoop, both pointing at the release asset of step 5, and validates them. Commit
    them. **Scoop** users get the update from the repository itself (it is a bucket:
-   `scoop bucket add shadetube https://github.com/shadesofdeath/ShadeTube`). **winget** needs a pull request to
-   `microsoft/winget-pkgs` with the folder's four files under `manifests/s/shadesofdeath/ShadeTube/<version>/`, e.g.
-   `wingetcreate submit packaging\winget\shadesofdeath.ShadeTube\<version>` (the first submission is reviewed by
+   `scoop bucket add fademusic https://github.com/SugarSV11/FadeMusic-Desktop`). **winget** needs a pull request to
+   `microsoft/winget-pkgs` with the folder's four files under `manifests/s/SugarSV11/FadeMusic-Desktop/<version>/`, e.g.
+   `wingetcreate submit packaging\winget\sugarsv11.FadeMusic\<version>` (the first submission is reviewed by
    the winget team; `winget validate --manifest <folder>` checks it locally). Portable installs (winget, Scoop) can
    still use the in-app updater, but the package manager then keeps showing the old version until its own update.
    Both manifests still install the portable zip. Moving winget to the setup would take an installer manifest with
    `InstallerType: exe`, `Scope: user`, `InstallerSwitches` `Silent` / `SilentWithProgress: /S` and
-   `InstallLocation: /D=<INSTALLPATH>`, `ProductCode: ShadeTube` (the uninstall key's name, so winget matches the
+   `InstallLocation: /D=<INSTALLPATH>`, `ProductCode: FadeMusic` (the uninstall key's name, so winget matches the
    *Installed apps* entry for upgrades and `winget uninstall`, which then runs the `QuietUninstallString`),
-   `AppsAndFeaturesEntries` (DisplayName / Publisher `ShadeTube`, DisplayVersion), `ExpectedReturnCodes` for 1618
+   `AppsAndFeaturesEntries` (DisplayName / Publisher `FadeMusic`, DisplayVersion), `ExpectedReturnCodes` for 1618
    (`installInProgress`) and 1602 (`cancelledByUser`), `UpgradeBehavior: install`, and `update_manifests.py` hashing
    the setup instead of the zip; the in-app updater keeps working either way (it updates the installed exe in place,
    and the next start refreshes the entry's version).
@@ -6670,23 +6670,23 @@ change), `--installed` / `--updated` (notice after an install or update; the set
 7. **Linux** (3.87): on Ubuntu 24.04 run `tools/package-linux.sh --deb --appimage --flatpak`, and on Ubuntu 26.04
    (or in an `ubuntu:26.04` container) `tools/package-linux.sh --deb`; or push the tag and take the files from the
    `linux.yml` run's artifacts (`packages-noble`, `packages-resolute`, `flatpak`). Upload
-   `shadetube_x.y.z-1.ubuntu24.04_amd64.deb`, `shadetube_x.y.z-1.ubuntu26.04_amd64.deb`,
-   `ShadeTube-x.y.z-x86_64.AppImage`, `ShadeTube-x.y.z-x86_64.flatpak` and their `.sha256` to the same release and add
+   `fademusic_x.y.z-1.ubuntu24.04_amd64.deb`, `fademusic_x.y.z-1.ubuntu26.04_amd64.deb`,
+   `FadeMusic-x.y.z-x86_64.AppImage`, `FadeMusic-x.y.z-x86_64.flatpak` and their `.sha256` to the same release and add
    their `sha256:` lines to the notes (the Windows updater only takes the zip, so the extra lines don't disturb it).
    The packages take the version from `project()` alone (file names, the .deb / .rpm version, the AppImage and the
    Flatpak); if the metainfo has no `<release>` for it yet, `cmake/LinuxPackaging.cmake` adds one (dated at the
    build, or `SOURCE_DATE_EPOCH`) to the installed copy. Still, before tagging, add the
    `<release version="x.y.z" date="YYYY-MM-DD">` entry at the top of `<releases>` in
-   `packaging/linux/io.github.shadesofdeath.ShadeTube.metainfo.xml` so the repository keeps the list (software centers
-   show it; `appstreamcli validate` wants a date on every entry). Not done yet: a Flathub submission (a `flathub/io.github.shadesofdeath.ShadeTube`
+   `packaging/linux/io.github.sugarsv11.FadeMusic.metainfo.xml` so the repository keeps the list (software centers
+   show it; `appstreamcli validate` wants a date on every entry). Not done yet: a Flathub submission (a `flathub/io.github.sugarsv11.FadeMusic`
    repository with the manifest's source switched to the git tag) and an apt repository / PPA; until then Linux users
    update by installing the new package.
-8. **macOS** (3.88): push the tag and take `ShadeTube-x.y.z-arm64.dmg` and its `.sha256` from the `macos.yml` run's
-   artifact (`shadetube-macos-arm64`), or build them on a Mac with the oldest macOS they should run on (1, macOS:
+8. **macOS** (3.88): push the tag and take `FadeMusic-x.y.z-arm64.dmg` and its `.sha256` from the `macos.yml` run's
+   artifact (`fademusic-macos-arm64`), or build them on a Mac with the oldest macOS they should run on (1, macOS:
    `build-mac.sh Release`, `bundle-app.sh`, `make-dmg.sh`). Upload both to the same release and add the `sha256:`
    line to the notes.
-9. **Android**: push the tag and take `ShadeTube-x.y.z-android.apk` and its `.sha256` from the `android.yml` run's
-   artifact (`shadetube-android`; signed with the project's key when the repository has the `ANDROID_KEYSTORE` /
+9. **Android**: push the tag and take `FadeMusic-x.y.z-android.apk` and its `.sha256` from the `android.yml` run's
+   artifact (`fademusic-android`; signed with the project's key when the repository has the `ANDROID_KEYSTORE` /
    `ANDROID_KEY_PASS` secrets; without them a tag's run fails rather than make a debug-signed APK), or build it
    locally (1, Android).
    Upload both to the same release and add the `sha256:` line to the notes: the app's updater installs that APK and,
@@ -6714,21 +6714,21 @@ differs from GitHub's asset digest or from the `sha256:` line in the notes.
   has no such request), and the video window remembers only its size. Video pictures are copied once per frame into
   a cairo bitmap and scaled on the CPU (no GPU path: a 1080p video in a large window costs CPU time). Text is drawn unhinted with grayscale
   antialiasing (no subpixel ClearType look); the Mica window backdrop is Windows-only (the menus' and dialogs' own
-  acrylic is drawn on both). The pointer steps of `SHADETUBE_PREVIEW_DEMO` only log on Linux. Every frame costs
+  acrylic is drawn on both). The pointer steps of `FADEMUSIC_PREVIEW_DEMO` only log on Linux. Every frame costs
   GTK a whole-window copy and blend (its cairo node; GTK 4.16's `GdkMemoryTextureBuilder` update regions could let it
   redraw only what changed); only the player bar's wave and the edge light (3.96) ask for partial frames so far (the
   playing rows' equalizer and Now Playing still repaint the whole window). Fractional scales were reasoned through, not seen (WSLg has none). No
   global shortcuts: an `org.freedesktop.portal.GlobalShortcuts` client (GNOME 48+, KDE) is not written yet.
 - **Linux port — audio** (3.85): no exclusive mode; video decodes in software only (no VAAPI: a 1080p60 VP9 / AV1
   stream needs a few cores); the system sound that song recognition hears
-  includes ShadeTube's own playback (no per-process exclusion on PulseAudio), and a default device changed during a
+  includes FadeMusic's own playback (no per-process exclusion on PulseAudio), and a default device changed during a
   listening run is followed only when the old one goes away. Only PulseAudio on WSLg was exercised, with null sinks:
   no real headphones, Bluetooth device, call or microphone, no PipeWire and no ALSA-only system (WSL has no ALSA
   card); the "headphones" guess of the device list is the name / Bluetooth, the watcher's the port type / form factor.
   A freshly woken PulseAudio source took up to ~2 s to deliver its first samples there.
 - **Linux port — os** (3.86): the tray needs a StatusNotifierItem watcher (stock GNOME has none: no tray icon, and the
   close / start to tray options are hidden there). No global hotkeys of our own (Wayland gives apps none; the
-  desktop's shortcut settings can run `shadetube --command …`). No in-app update or uninstall. Whether a window is
+  desktop's shortcut settings can run `fademusic --command …`). No in-app update or uninstall. Whether a window is
   covered by another isn't known on Wayland: the song notification only checks the focus. Listen together between
   Windows and Linux relies on OpenSSL's ECDH + SHA-256(Z ‖ label) matching CNG's `BCRYPT_KDF_HASH` (same inputs by the
   spec, not yet tried across the two). The public EMQX broker's retained messages failed in `jam_test live` on both
@@ -6736,9 +6736,9 @@ differs from GitHub's asset digest or from the `sha256:` line in the notes.
 - **Windows nobody can see** (3.3): the cover check looks at whole windows above ours; a window that is opaque but
   has a region (`SetWindowRgn`) or a layered one that paints opaque at full alpha counts as covering by its frame
   bounds, and a translucent one never covers. A covered window is checked every 250 ms, so a covering window that
-  goes away without activating ours shows its frame up to 250 ms late. `SHADETUBE_MEM_DEMO`'s frame statistics count
+  goes away without activating ours shows its frame up to 250 ms late. `FADEMUSIC_MEM_DEMO`'s frame statistics count
   the skipped frames of a covered window as frames (its mean then reads high). Real GPU removal (a driver update or a
-  TDR) was not produced: device loss was checked with `SHADETUBE_GPU_LOSS` only.
+  TDR) was not produced: device loss was checked with `FADEMUSIC_GPU_LOSS` only.
 - **Frame clock on several monitors** (3.3): `DwmGetCompositionTimingInfo` takes no window since Windows 8.1, so the
   refresh grid is DWM's (the primary monitor's) even when the window is on a monitor with another refresh rate. Not
   seen on the single-monitor development machine and left as it is; the effect would be uneven glide steps there, not
@@ -6748,7 +6748,7 @@ differs from GitHub's asset digest or from the `sha256:` line in the notes.
 - **Customize Home** (3.69): checked on the MusicBrainz catalog's Home (and the local library) in a sandbox;
   YouTube Music's titles as ids were not seen live (they follow the UI language, so a language change shows its
   shelves as new ones). Hiding a shelf of the YouTube Music feed saves no request (the feed is one).
-- **Headphones and calls** (3.70): tested through the rules (`homecontrols_test`) and `SHADETUBE_AUDIOFOCUS_DEMO`;
+- **Headphones and calls** (3.70): tested through the rules (`homecontrols_test`) and `FADEMUSIC_AUDIOFOCUS_DEMO`;
   no real headphones were unplugged and no real call was made during development. Windows reports calls only while
   Sound › Communications is not "Do nothing"; an app whose calls don't open a communications stream is not seen.
 - **Cast to device** (3.74): built and tested against mock renderers only (a Python UPnP renderer and a Python CASTV2
@@ -6804,7 +6804,7 @@ differs from GitHub's asset digest or from the `sha256:` line in the notes.
 - **Proxy** (3.68): NTLM / Kerberos proxies (a corporate proxy that wants the Windows sign-in) work only through
   *Sistem*: the HTTP mode sends Basic credentials. UDP is not proxied (WebView2's WebRTC is limited to the proxy's TCP;
   nothing else in the app uses UDP to the internet). Loopback targets are always direct. The bridge serves only
-  ShadeTube and its child processes. An open sign-in window (3.89) picks up a change when it is opened again. HTTPS to
+  FadeMusic and its child processes. An open sign-in window (3.89) picks up a change when it is opened again. HTTPS to
   the proxy itself (an `https://` proxy) is not supported, nor are SOCKS4 or a PAC file of the user's choosing (Sistem
   follows the Windows PAC setting). The live check used local Python proxies, not a real corporate or commercial proxy.
 - **Exit and user files** (3.1, 3.14): a worker task that ignores cancellation (a request without a token, a scan of a
@@ -6880,15 +6880,15 @@ differs from GitHub's asset digest or from the `sha256:` line in the notes.
   are drawn as text (16-level edges, no fill gradient per row beyond a clip). Geometry antialiasing has no gamma
   correction: light text on a dark ground carries ~3 % less ink than DirectWrite's bitmap glyphs (it matches
   DirectWrite's own outline mode).
-- **`SHADETUBE_MEM_DEMO` report steps** (found, not fixed): `mem::detailedReport` walks each heap under `HeapLock` and
+- **`FADEMUSIC_MEM_DEMO` report steps** (found, not fixed): `mem::detailedReport` walks each heap under `HeapLock` and
   appends to vectors meanwhile; in a Debug build that allocation takes the CRT debug heap's lock, which another thread
   may hold while waiting for the same heap: the UI thread then hangs in the report (seen twice in a row with Now
-  Playing playing). `SHADETUBE_MEMLOG` and `frames=` steps are not affected.
+  Playing playing). `FADEMUSIC_MEMLOG` and `frames=` steps are not affected.
 - **Song notification** (3.49): needs the app's AUMID to be known to the shell (the Start menu shortcut the app keeps);
   otherwise it falls back to a tray balloon without cover or buttons. The buttons reach the app through the toast's
-  in-process event (no COM activator is registered): once ShadeTube has quit, its entry is removed from the notification
-  center; an entry left behind by a crash doesn't reach a new ShadeTube. "In view" is a heuristic (the foreground window covering 90 % of ours);
-  a ShadeTube window hidden behind several smaller windows counts as in view. Verified live: the toast with the cover,
+  in-process event (no COM activator is registered): once FadeMusic has quit, its entry is removed from the notification
+  center; an entry left behind by a crash doesn't reach a new FadeMusic. "In view" is a heuristic (the foreground window covering 90 % of ours);
+  a FadeMusic window hidden behind several smaller windows counts as in view. Verified live: the toast with the cover,
   the replacement per song, "Sonraki" from the toast, the mini player suppressing it, the balloon fallback; the "Beğen"
   button was not clicked live.
 - **YouTube Music** is read through its web client's private InnerTube API (anonymous): its renderer layout changes
@@ -6902,7 +6902,7 @@ differs from GitHub's asset digest or from the `sha256:` line in the notes.
   five parallel requests (the palette's one); a page 1-2 requests of 0.3-1.5 s (answers are 0.2-1 MB of JSON; a mood
   category up to 3 MB) unless the disk cache has it.
 - **Song recognition** (3.59) depends on Shazam's private recognition endpoint: Apple's terms don't permit
-  third-party clients, and the endpoint, its headers or the signature format may change or start refusing ShadeTube
+  third-party clients, and the endpoint, its headers or the signature format may change or start refusing FadeMusic
   without notice (then every attempt ends as "Tanıma hizmeti yanıt vermedi"); there is no second backend. It
   rate-limits (429 for about a minute after 4 requests within ~1.5 s, and after a few dozen within half an hour; a
   session sends at most 3, 3-4 s apart). Accuracy, measured live with our signature (YouTube audio decoded by the
@@ -6916,8 +6916,8 @@ differs from GitHub's asset digest or from the `sha256:` line in the notes.
   covers may come back as the studio recording or not at all. The microphone was
   checked for opening and levels only (no song played into a real microphone in the room); device switching during a
   session was not exercised live (the code reopens on the new default). Process loopback needs Windows 10 2004+; older
-  systems fall back to the output's loopback with ShadeTube's own sound in it (tested with
-  `SHADETUBE_RECOGNIZE_LOOPBACK=endpoint`).
+  systems fall back to the output's loopback with FadeMusic's own sound in it (tested with
+  `FADEMUSIC_RECOGNIZE_LOOPBACK=endpoint`).
 - **Deezer / Apple Music / TIDAL imports** (3.60). Deezer's public API is documented and keyless (robust; 50 requests
   per 5 s). Apple Music has no keyless API: the import borrows the web player's developer token from its JS bundle and
   calls the undocumented amp-api; a changed bundle layout or token check falls back to the page data, which holds at
@@ -6937,18 +6937,18 @@ differs from GitHub's asset digest or from the `sha256:` line in the notes.
   many label releases are only 30 s previews there.
 - **Unsigned exe**: SmartScreen warns on first run. The updater relies on SHA-256 and VERSIONINFO checks, not on a
   code signature. The same goes for the setup (it is the file people download first, so it meets SmartScreen first).
-- **Setup** (3.57; measured with the 0.11.0 code, Release, on this development PC): `ShadeTubeSetup.exe` is 8.2 MB
+- **Setup** (3.57; measured with the 0.11.0 code, Release, on this development PC): `FadeMusicSetup.exe` is 8.2 MB
   (the 15.3 MB app as a 6.0 MB LZMS payload, the rest is the setup's own code, fonts and icons; the portable zip is
   6.5 MB); packing takes ~4 s at build time, unpacking 151 ms, a whole install 0.25 s and `/S` from start to exit
-  0.3 s. Every install, update, repair, uninstall and silent run was tested in a `SHADETUBE_SETUP_SANDBOX` only: the
+  0.3 s. Every install, update, repair, uninstall and silent run was tested in a `FADEMUSIC_SETUP_SANDBOX` only: the
   real Start menu, desktop, *Installed apps* entry and Run value were never written by the setup on the development
   PC, so how Explorer, Windows' *Installed apps* page and Windows 10 show them was not seen live (the values are the
   same ones the app's own "Bilgisayara kur" wrote before). Not exercised: the elevated path (Explorer starting the app
   unelevated), a work area so small that the window is zoomed out, the folder picker with a real click, a second
   monitor with another DPI while the setup runs (handled by `ui::Window` like the app). The installed exe is replaced
-  while a ShadeTube that refuses to quit keeps running (renamed away, as the updater does): that path is covered by
+  while a FadeMusic that refuses to quit keeps running (renamed away, as the updater does): that path is covered by
   `updater_test`, not by a setup run. The setup is one language at a time from Windows' display language; a user's
-  ShadeTube language setting is not consulted.
+  FadeMusic language setting is not consulted.
 - **Ogg / WebM**: Opus and Vorbis decode built in (3.52); Ogg FLAC / Speex and other codecs in WebM / Matroska still
   need a Media Foundation handler. Local `.webm` / `.weba` / `.mka` files are not scanned or accepted as drops (the
   engine plays them; their Matroska tags aren't read). Chained Ogg Vorbis links at another rate are resampled; a Matroska file without cues seeks by
@@ -6980,7 +6980,7 @@ differs from GitHub's asset digest or from the `sha256:` line in the notes.
   the blend key, so one could publish under another's member id. The playlist only holds songs from the members'
   histories (no recommendations); imported history songs have no lengths and get covers only through the Stats
   artwork lookups. Matching songs across members needs the same title and first artist.
-  Two instances are best tested on two profiles of one PC (`SHADETUBE_INSTANCE_CLASS` / `_MUTEX` per profile let
+  Two instances are best tested on two profiles of one PC (`FADEMUSIC_INSTANCE_CLASS` / `_MUTEX` per profile let
   `--command` and `--open-link` reach each); sync across two machines depends on their audio output latency.
 - **Playback speed** uses time-domain stretching (WSOLA): transparent for speech and fine for music around 0.75-1.5x,
   with some phasing on dense music at extreme speeds.
@@ -7019,7 +7019,7 @@ differs from GitHub's asset digest or from the `sha256:` line in the notes.
   a changed byte between them (the decoder then fails and the file is dropped, or the sound has a glitch). Offline a
   song plays from the cache only when its video is known for that track id (it played, or was matched, under the same
   id); a song whose last match was a "this play only" stand-in plays its cached video only once resolving failed. A
-  cached song plays on after its video was taken down on YouTube. `SHADETUBE_OFFLINE` simulates the shared transport
+  cached song plays on after its video was taken down on YouTube. `FADEMUSIC_OFFLINE` simulates the shared transport
   only (no firewall test was possible without admin rights).
 - **Last.fm / ListenBrainz import** (3.55): Last.fm gives listening history only with an API key, and the app has none
   of its own: the user's key from Settings › Connections is used (the dialog asks for one, and again after the key was
@@ -7044,7 +7044,7 @@ differs from GitHub's asset digest or from the `sha256:` line in the notes.
   already causes. Frame-time measurements on this machine were noisy (parallel builds; the display ran at 60-240 Hz
   between runs), so the table's cost is compared in thread cycles of its paint, not in frame gaps.
 - **Memory** (0.11.0, Release, Intel UHD at 2560 × 1440 / 175 %, a 1345 × 712 DIP window, measured with the
-  `SHADETUBE_MEM_DEMO` scripts of 3.2; "populated" = 5 000 local songs in 250 folders with covers and 30 000 imported
+  `FADEMUSIC_MEM_DEMO` scripts of 3.2; "populated" = 5 000 local songs in 250 folders with covers and 30 000 imported
   plays; the MusicBrainz catalog). Private commit / GPU memory (DXGI local segment) in MB, 0.10.0 → 0.11.0, the
   two builds run back to back:
 
@@ -7082,7 +7082,7 @@ differs from GitHub's asset digest or from the `sha256:` line in the notes.
   Flatpak or the AppImage only. The .rpm is built on Ubuntu and is not installable on Fedora (Debian sonames in its
   requires). The AppImage needs the system's GTK ≥ 4.14, WebKitGTK 6.0, libcurl, libsecret and librsvg: it does
   not start without WebKitGTK (linked, not loaded on demand) nor on older distributions (Ubuntu 22.04, Debian 12) and carries no update information.
-  Started as a plain file, it has no desktop entry: the panel shows a generic icon for its window and `shadetube:`
+  Started as a plain file, it has no desktop entry: the panel shows a generic icon for its window and `fademusic:`
   links do not reach it until a tool like Gear Lever or AppImageLauncher integrates it.
   The Flatpak is not on Flathub yet (a local bundle; its first install downloads the GNOME runtime, ~450 MB) and it is
   built from the checkout, not a pinned git tag. Not tested: KDE Plasma, X11 sessions, ARM64 (no aarch64 packages),

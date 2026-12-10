@@ -168,7 +168,7 @@ public:
     Client(const Client&) = delete;
     Client& operator=(const Client&) = delete;
 
-    // "ShadeTube/0.5.0 (+https://github.com/shadesofdeath/ShadeTube)"; set once at startup.
+    // "FadeMusic/0.5.0 (+https://github.com/SugarSV11/FadeMusic-Desktop)"; set once at startup.
     void setUserAgent(std::string userAgent);
     std::string userAgent() const;   // also what episode streams send (Player::DirectStream::userAgent)
     // Where parsed feeds are kept ("" = nowhere). Created on demand.

@@ -30,7 +30,7 @@ namespace {
 using Clock = std::chrono::steady_clock;
 
 // Where requests go when the bridge could not start: a name that never resolves (RFC 6761), so they fail.
-constexpr wchar_t kUnavailable[] = L"shadetube-proxy-unavailable.invalid:9";
+constexpr wchar_t kUnavailable[] = L"fademusic-proxy-unavailable.invalid:9";
 
 using detail::g_generation;
 using detail::g_mode;

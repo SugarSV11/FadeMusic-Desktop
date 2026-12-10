@@ -1,6 +1,6 @@
 #pragma once
-// The app inside the setup: ShadeTube.exe and its license files, compressed with the Windows Compression API
-// (cabinet.dll; LZMS for releases, XPRESS_HUFF for quick Debug builds) and embedded in ShadeTubeSetup.exe as the
+// The app inside the setup: FadeMusic.exe and its license files, compressed with the Windows Compression API
+// (cabinet.dll; LZMS for releases, XPRESS_HUFF for quick Debug builds) and embedded in FadeMusicSetup.exe as the
 // RCDATA resource "payload" (written at build time by setup_pack, src/setup/Pack.cpp).
 //
 // Layout (little endian):
@@ -27,7 +27,7 @@ inline constexpr uint32_t kMszip = 2, kXpress = 3, kXpressHuff = 4, kLzms = 5;  
 inline constexpr uint32_t kDefaultBlock = 4u << 20;
 
 struct File {
-    std::string name;   // "ShadeTube.exe"
+    std::string name;   // "FadeMusic.exe"
     uint64_t size = 0;
     std::array<uint8_t, 32> sha256{};
 };

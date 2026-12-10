@@ -433,7 +433,7 @@ int main() {
     wchar_t tmp[MAX_PATH];
     GetTempPathW(MAX_PATH, tmp);
     // Per process: parallel runs (several checkouts) must not delete each other's files.
-    const fs::path dir = fs::path(tmp) / (L"shadetube_sync_test_" + std::to_wstring(GetCurrentProcessId()));
+    const fs::path dir = fs::path(tmp) / (L"fademusic_sync_test_" + std::to_wstring(GetCurrentProcessId()));
     std::error_code ec;
     fs::remove_all(dir, ec);
     fs::create_directories(dir, ec);

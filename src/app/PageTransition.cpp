@@ -53,11 +53,11 @@ const Origin* findOrigin(const Route& page, const Route& from) {
     return nullptr;
 }
 
-// Dev: SHADETUBE_MOTION_SCALE=<factor> stretches page transitions (slow motion for screenshots of their middle).
+// Dev: FADEMUSIC_MOTION_SCALE=<factor> stretches page transitions (slow motion for screenshots of their middle).
 double motionScale() {
     static const double scale = [] {
         wchar_t v[16] = {};
-        if (GetEnvironmentVariableW(L"SHADETUBE_MOTION_SCALE", v, 16) == 0) return 1.0;
+        if (GetEnvironmentVariableW(L"FADEMUSIC_MOTION_SCALE", v, 16) == 0) return 1.0;
         return std::clamp(_wtof(v), 1.0, 50.0);
     }();
     return scale;
@@ -65,13 +65,13 @@ double motionScale() {
 
 float dipScale() { return ctx().window ? ctx().window->scale() : 1.f; }
 
-// Dev (docs/DEVELOPMENT.md 5.4): SHADETUBE_NAV_DEMO="<step>;<step>…", each <action>@<ms>[=<arg>] run <ms> after the
+// Dev (docs/DEVELOPMENT.md 5.4): FADEMUSIC_NAV_DEMO="<step>;<step>…", each <action>@<ms>[=<arg>] run <ms> after the
 // shell opened: click=<x>,<y> (a real left click posted at window DIPs: move, down, up), back, forward. With
-// SHADETUBE_MOTION_SCALE and --screenshot it captures the middle of a transition.
+// FADEMUSIC_MOTION_SCALE and --screenshot it captures the middle of a transition.
 void scheduleNavDemo() {
     static bool once = false;
     wchar_t spec[1024] = {};
-    if (once || !GetEnvironmentVariableW(L"SHADETUBE_NAV_DEMO", spec, 1024)) return;
+    if (once || !GetEnvironmentVariableW(L"FADEMUSIC_NAV_DEMO", spec, 1024)) return;
     once = true;
     struct Step {
         std::wstring action, arg;

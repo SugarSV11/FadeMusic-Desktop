@@ -1,4 +1,4 @@
-# SMTC module test. The ShadeTube exe cannot be linked, so app/Smtc.cpp is compiled in directly.
+# SMTC module test. The FadeMusic exe cannot be linked, so app/Smtc.cpp is compiled in directly.
 # Linux: smtc_test_linux.cpp checks app/Smtc_linux.cpp (the MPRIS player) on the session bus.
 if(WIN32)
     add_executable(smtc_test smtc_test.cpp ${CMAKE_SOURCE_DIR}/src/app/Smtc.cpp)

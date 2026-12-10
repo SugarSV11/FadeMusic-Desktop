@@ -143,32 +143,32 @@ int main() {
         std::printf("could not start the local server\n");
         return 1;
     }
-    const auto root = testenv::tempDir() / std::format("shadetube_login_test_{}", testenv::pid());
+    const auto root = testenv::tempDir() / std::format("fademusic_login_test_{}", testenv::pid());
     std::error_code ec;
     std::filesystem::remove_all(root, ec);
     std::filesystem::create_directories(root);
-    testenv::setEnv("SHADETUBE_DATA_DIR", root / "profile");
+    testenv::setEnv("FADEMUSIC_DATA_DIR", root / "profile");
 
     // 1. A value-only spec whose start page comes from the variable it names: the value of `session` only.
     {
         std::printf("value only (session):\n");
-        testenv::setEnv("SHADETUBE_LOGIN_TEST_URL", pages.base() + "/one");
-        testenv::setEnv("SHADETUBE_LOGIN_TEST_COOKIE_URL", pages.base());
+        testenv::setEnv("FADEMUSIC_LOGIN_TEST_URL", pages.base() + "/one");
+        testenv::setEnv("FADEMUSIC_LOGIN_TEST_COOKIE_URL", pages.base());
         LoginSpec s;
         s.title = L"login_test";
-        s.startUrl = pages.base() + "/none";   // replaced by SHADETUBE_LOGIN_TEST_URL
+        s.startUrl = pages.base() + "/none";   // replaced by FADEMUSIC_LOGIN_TEST_URL
         s.cookieUrl = pages.base();
         s.required = {"session"};
         s.logTag = "login_test";
-        s.startUrlEnv = "SHADETUBE_LOGIN_TEST_URL";
-        s.cookieUrlEnv = "SHADETUBE_LOGIN_TEST_COOKIE_URL";
+        s.startUrlEnv = "FADEMUSIC_LOGIN_TEST_URL";
+        s.cookieUrlEnv = "FADEMUSIC_LOGIN_TEST_COOKIE_URL";
         bool done = false;
         std::string got;
         LoginWindow::open(nullptr, (root / "one").wstring(), s,
                           [&](std::string v) { done = true, got = std::move(v); });
         check(pumpUntil([&] { return done; }, 60'000), "onDone called");
         check(got == "FAKE-session-for-tests", "the cookie's value only, the start page from the variable");
-        check(!FindWindowW(L"ShadeTube.LoginWindow", nullptr), "the window is gone");
+        check(!FindWindowW(L"FadeMusic.LoginWindow", nullptr), "the window is gone");
     }
 
     // 2. A whole jar (the YouTube Music history's spec, pointed at the local pages).
@@ -188,7 +188,7 @@ int main() {
         check(pages.yt2Hits.load() >= 1, "not finished on the first page (SAPISID came with the second)");
         check(parts(got) == std::set<std::string>{"PREF=f6=40000000", "SID=fake-sid", "SAPISID=fake-sapisid/A"},
               "every cookie of the site, HttpOnly ones too");
-        check(!FindWindowW(L"ShadeTube.LoginWindow", nullptr), "the window is gone");
+        check(!FindWindowW(L"FadeMusic.LoginWindow", nullptr), "the window is gone");
     }
 
     // 3. The required cookies never come: closing the window ends it with "".
@@ -205,7 +205,7 @@ int main() {
         std::string got = "x";
         LoginWindow::open(nullptr, (root / "none").wstring(), s, [&](std::string v) { done = true, got = std::move(v); });
         HWND w = nullptr;
-        check(pumpUntil([&] { return (w = FindWindowW(L"ShadeTube.LoginWindow", nullptr)) != nullptr; }, 10'000), "the window opened");
+        check(pumpUntil([&] { return (w = FindWindowW(L"FadeMusic.LoginWindow", nullptr)) != nullptr; }, 10'000), "the window opened");
         pumpUntil([] { return false; }, 2'000);   // the page loads; nothing to capture
         check(!done, "no cookie, still open");
         if (w) PostMessageW(w, WM_CLOSE, 0, 0);

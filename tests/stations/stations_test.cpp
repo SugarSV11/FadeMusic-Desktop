@@ -524,7 +524,7 @@ static void testLive() {
     auto tags = lb::tagRadio({"trip hop", "downtempo"}, lb::Mode::Easy, false, 40, true, ct);
     std::printf("   tag radio: %zu recordings\n", tags.size());
     CHECK(tags.size() >= 10);
-    CHECK(lb::tagRadio({"no-such-tag-shadetube-test"}, lb::Mode::Easy, false, 10, true, ct).empty());
+    CHECK(lb::tagRadio({"no-such-tag-fademusic-test"}, lb::Mode::Easy, false, 10, true, ct).empty());
     std::vector<lb::Recording> named(artist.begin(), artist.begin() + std::min<size_t>(artist.size(), 15));
     named.insert(named.end(), tags.begin(), tags.begin() + std::min<size_t>(tags.size(), 15));
     lb::recordingMetadata(named, true, ct);
@@ -562,7 +562,7 @@ int main(int argc, char** argv) {
     std::error_code ec;
     fs::remove_all(dir, ec);
     fs::create_directories(dir, ec);
-    SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", dir.c_str());
+    SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", dir.c_str());
 
     testPrompt();
     testParsing();

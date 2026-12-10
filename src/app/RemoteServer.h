@@ -43,7 +43,7 @@ void rankAddresses(std::vector<LanAddress>& list);
 class Server {
 public:
     struct Options {
-        std::string bindAddress = "0.0.0.0";   // tests / SHADETUBE_REMOTE_BIND: "127.0.0.1"
+        std::string bindAddress = "0.0.0.0";   // tests / FADEMUSIC_REMOTE_BIND: "127.0.0.1"
         uint16_t port = 48484;
         int portAttempts = 10;                 // port, port + 1, ... port + attempts - 1
         size_t maxConnections = 32;

@@ -179,7 +179,7 @@ static void testWire() {
         const std::string e = head::errorResponse(502, "Bad Gateway", "SOCKS5 proxy 1.2.3.4:1080: refused\r\nX-Evil: 1");
         CHECK(e.starts_with("HTTP/1.1 502 Bad Gateway\r\n") && e.find("\r\nX-Evil") == std::string::npos);
         const auto h = head::parseResponse(e);
-        CHECK(h && h->status == 502 && h->header("content-length") && h->header("x-shadetube-proxy"));
+        CHECK(h && h->status == 502 && h->header("content-length") && h->header("x-fademusic-proxy"));
     }
 }
 

@@ -58,7 +58,7 @@ void deliver(Pending p) {
 } // namespace
 
 std::string appId() {
-    const char* v = std::getenv("SHADETUBE_APP_ID");
+    const char* v = std::getenv("FADEMUSIC_APP_ID");
     if (v && *v && g_application_id_is_valid(v)) return v;
     return kDefaultAppId;
 }

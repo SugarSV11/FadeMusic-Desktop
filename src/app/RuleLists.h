@@ -129,7 +129,7 @@ enum Dep : uint32_t { DepSongs = 1, DepPlays = 2, DepLiked = 4, DepDownloads = 8
 inline constexpr size_t kDeps = 7;   // Dep bits
 uint32_t depsOf(const Definition& d);
 
-// JSON (rule-lists.json entries and the exported file): {"shadetube.rulelist": 1, "name", "match": "all"|"any",
+// JSON (rule-lists.json entries and the exported file): {"fademusic.rulelist": 1, "name", "match": "all"|"any",
 // "groups": [{"match", "rules": [{"field", "op", "text"?, "a"?, "b"?}]}], "sort": {"by", "desc"},
 // "limit": {"kind": "none"|"songs"|"minutes", "value"}, "sources": ["liked", ...]}. Names, not numbers, so a file
 // stays readable and survives new fields. fromJson() drops rules with unknown fields / operators (counted in

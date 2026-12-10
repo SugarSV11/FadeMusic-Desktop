@@ -1,5 +1,5 @@
 // Developer test for losing the graphics device anywhere (docs/DEVELOPMENT.md 3.3), offline, on a hidden window. The
-// device is "removed" by the dev hook SHADETUBE_GPU_LOSS (gfx::Device::simulatedLossAt), set here before the first frame.
+// device is "removed" by the dev hook FADEMUSIC_GPU_LOSS (gfx::Device::simulatedLossAt), set here before the first frame.
 //   create    the swap chain of the first frame can't be made (device removed): the device is recreated and the frame
 //             drawn, nothing thrown
 //   resize    ResizeBuffers finds the device removed (WM_SIZE, inside the window procedure): nothing thrown there, the
@@ -63,7 +63,7 @@ bool drawn(Window& w, Probe& p) {
 int wmain() {
     SetConsoleOutputCP(CP_UTF8);
     // The first swap chain, the first ResizeBuffers and the third Present find the device removed.
-    SetEnvironmentVariableW(L"SHADETUBE_GPU_LOSS", L"create:1,resize:1,present:3");
+    SetEnvironmentVariableW(L"FADEMUSIC_GPU_LOSS", L"create:1,resize:1,present:3");
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     auto& dev = gfx::Device::get();

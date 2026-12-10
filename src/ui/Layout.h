@@ -129,7 +129,7 @@ private:
     bool wasMoving_ = false;
 };
 
-// Dev (docs/DEVELOPMENT.md 5.4): SHADETUBE_SCROLL_DEMO=<steps>[@x,y] injects wheel / key input into `w` 2.5 s later
+// Dev (docs/DEVELOPMENT.md 5.4): FADEMUSIC_SCROLL_DEMO=<steps>[@x,y] injects wheel / key input into `w` 2.5 s later
 // and logs every frame of each moving ScrollView meanwhile ("scroll" log lines, a summary per view at the end).
 void startScrollDemo(Window& w);
 bool scrollTraceOn();

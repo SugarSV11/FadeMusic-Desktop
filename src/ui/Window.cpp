@@ -208,14 +208,14 @@ void Window::setFocus(Widget* w) {
     if (old) old->onFocusChanged(false);
     if (w) w->onFocusChanged(true);
     if (w && focusVisible_) restartRing();
-    // Dev (SHADETUBE_FOCUS_LOG=1): every focus change with the widget's class, its window rect and tooltip, to check a
-    // page's Tab order without a screen (e.g. SHADETUBE_OVERLAY_DEMO's key=Tab steps).
+    // Dev (FADEMUSIC_FOCUS_LOG=1): every focus change with the widget's class, its window rect and tooltip, to check a
+    // page's Tab order without a screen (e.g. FADEMUSIC_OVERLAY_DEMO's key=Tab steps).
     static const bool logFocus = [] {
 #ifdef _WIN32
         wchar_t b[8]{};
-        return GetEnvironmentVariableW(L"SHADETUBE_FOCUS_LOG", b, 8) > 0 && b[0] == L'1';
+        return GetEnvironmentVariableW(L"FADEMUSIC_FOCUS_LOG", b, 8) > 0 && b[0] == L'1';
 #else
-        const char* v = std::getenv("SHADETUBE_FOCUS_LOG");
+        const char* v = std::getenv("FADEMUSIC_FOCUS_LOG");
         return v && v[0] == '1';
 #endif
     }();

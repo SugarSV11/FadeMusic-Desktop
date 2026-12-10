@@ -1,4 +1,4 @@
-// SHADETUBE_MEM_DEMO (dev): see MemDemo.h.
+// FADEMUSIC_MEM_DEMO (dev): see MemDemo.h.
 #include "app/MemDemo.h"
 
 #include "app/AppContext.h"
@@ -283,7 +283,7 @@ void noteFrame(double cpuMs) {
 
 void schedule(Hooks hooks) {
     std::wstring spec(32768, L'\0');
-    const DWORD n = GetEnvironmentVariableW(L"SHADETUBE_MEM_DEMO", spec.data(), static_cast<DWORD>(spec.size()));
+    const DWORD n = GetEnvironmentVariableW(L"FADEMUSIC_MEM_DEMO", spec.data(), static_cast<DWORD>(spec.size()));
     if (n == 0 || n >= spec.size()) return;
     spec.resize(n);
     g_hooks = std::move(hooks);

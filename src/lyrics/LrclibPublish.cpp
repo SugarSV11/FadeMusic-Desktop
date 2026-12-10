@@ -238,7 +238,7 @@ std::string publishToken(const Challenge& c, uint64_t nonce) { return c.prefix +
 
 std::string baseUrl() {
     static const std::string url = [] {
-        std::string s = envVar("SHADETUBE_LRCLIB_URL");
+        std::string s = envVar("FADEMUSIC_LRCLIB_URL");
         if (s.empty()) s = kBaseUrl;
         while (!s.empty() && s.back() == '/') s.pop_back();
         return s;

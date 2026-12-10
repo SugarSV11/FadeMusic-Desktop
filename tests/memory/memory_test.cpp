@@ -452,7 +452,7 @@ int main() {
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     g_dir = std::filesystem::temp_directory_path() / ("memory_test_" + std::to_string(GetCurrentProcessId()));
     std::filesystem::create_directories(g_dir);
-    SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", (g_dir / L"profile").c_str());   // never the user's profile
+    SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", (g_dir / L"profile").c_str());   // never the user's profile
     ThreadPool pool(4);
     ThreadPool::setShared(&pool);
     Dispatcher::init();

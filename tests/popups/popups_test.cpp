@@ -13,7 +13,7 @@
 //               backdrop; Hareketi azalt (no animation) removes it at once
 //   acrylic     one capture when it opens, none for further frames, one more after something behind changed and
 //               settled; the material shows what is behind (a red / blue backdrop) while staying near the surface
-//               color (fg.secondary keeps >= 4.5:1); `opaque` (child process, SHADETUBE_ACRYLIC=off): no capture,
+//               color (fg.secondary keeps >= 4.5:1); `opaque` (child process, FADEMUSIC_ACRYLIC=off): no capture,
 //               no bitmap, an even surface
 //   toasts      a fourth toast sends the oldest out, the stack settles at three
 //   long menu   a menu longer than the window stays inside it and scrolls (End / Home / Down keep the lit item in
@@ -544,7 +544,7 @@ void testDialog(Window& w) {
 int runOpaqueChild() {
     wchar_t exe[MAX_PATH]{};
     GetModuleFileNameW(nullptr, exe, MAX_PATH);
-    SetEnvironmentVariableW(L"SHADETUBE_ACRYLIC", L"off");
+    SetEnvironmentVariableW(L"FADEMUSIC_ACRYLIC", L"off");
     std::wstring cmd = L"\"" + std::wstring(exe) + L"\" opaque";
     STARTUPINFOW si{sizeof si};
     PROCESS_INFORMATION pi{};
@@ -554,7 +554,7 @@ int runOpaqueChild() {
     GetExitCodeProcess(pi.hProcess, &code);
     CloseHandle(pi.hThread);
     CloseHandle(pi.hProcess);
-    SetEnvironmentVariableW(L"SHADETUBE_ACRYLIC", nullptr);
+    SetEnvironmentVariableW(L"FADEMUSIC_ACRYLIC", nullptr);
     return static_cast<int>(code);
 }
 
@@ -563,7 +563,7 @@ int runOpaqueChild() {
 int wmain(int argc, wchar_t** argv) {
     SetConsoleOutputCP(CP_UTF8);
     const bool opaque = argc > 1 && std::wstring(argv[1]) == L"opaque";
-    if (!opaque) SetEnvironmentVariableW(L"SHADETUBE_ACRYLIC", L"force");   // independent of this PC's setting
+    if (!opaque) SetEnvironmentVariableW(L"FADEMUSIC_ACRYLIC", L"force");   // independent of this PC's setting
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     g_dir = std::filesystem::temp_directory_path() / ("popups_test_" + std::to_string(GetCurrentProcessId()));
@@ -599,7 +599,7 @@ int wmain(int argc, wchar_t** argv) {
         }
     }
     if (!opaque) {
-        std::printf("opaque (child process, SHADETUBE_ACRYLIC=off)\n");
+        std::printf("opaque (child process, FADEMUSIC_ACRYLIC=off)\n");
         childResult = runOpaqueChild();
         CHECK(childResult == 0);
     }

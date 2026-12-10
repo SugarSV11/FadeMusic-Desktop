@@ -114,7 +114,7 @@ std::string routeId(const jam::Bytes& blendId) { return jam::toHex(jam::sha256(b
 
 std::string myName() {
     std::string n = together::displayName();
-    return n.empty() ? std::string("ShadeTube") : n;
+    return n.empty() ? std::string("FadeMusic") : n;
 }
 
 Entry* entryFor(const std::string& id) {
@@ -141,7 +141,7 @@ void notify() {
     });
 }
 
-// Dev (SHADETUBE_BLEND=...!, SHADETUBE_BLEND_INVITE_FILE): agree without the dialog, write a new blend's invite.
+// Dev (FADEMUSIC_BLEND=...!, FADEMUSIC_BLEND_INVITE_FILE): agree without the dialog, write a new blend's invite.
 bool g_devAgree = false;
 std::wstring g_devInviteFile;
 
@@ -197,7 +197,7 @@ void save() {
         std::lock_guard lk(writeLock);
         if (gen < written) return;   // a newer save already went
         written = gen;
-        const auto sealed = jam::protect(jam::asBytes(*text), L"ShadeTube blends");
+        const auto sealed = jam::protect(jam::asBytes(*text), L"FadeMusic blends");
         SecureZeroMemory(text->data(), text->size());
         if (!sealed) {
             ST_LOG_WARN(kTag, "could not seal blends.dat");
@@ -543,7 +543,7 @@ void showInvite(const std::string& id) {
     auto* e = entryFor(id);
     if (!e) return;
     auto* d = ui::Dialog::open(ctx().window, tr(L"Blend davet bağlantısı"),
-                               tr(L"Bu bağlantıyı arkadaşına gönder. Bağlantıyı ShadeTube'da açınca kendi zevkini paylaşır ve ikiniz "
+                               tr(L"Bu bağlantıyı arkadaşına gönder. Bağlantıyı FadeMusic'da açınca kendi zevkini paylaşır ve ikiniz "
                                   L"de aynı ortak listeyi görürsünüz. Aynı anda çevrimiçi olmanız gerekmez."),
                                560);
     if (!d) return;
@@ -636,7 +636,7 @@ void promptJoin() {
         auto* d = ui::Dialog::open(ctx().window, tr(L"Blend'e katıl"),
                                    tr(L"Arkadaşının gönderdiği Blend davet bağlantısını yapıştır."), 520);
         if (!d) return;
-        auto* box = d->body()->add<ui::TextBox>(ui::TextBox::Look::Field, L"shadetube://blend/…");
+        auto* box = d->body()->add<ui::TextBox>(ui::TextBox::Look::Field, L"fademusic://blend/…");
         auto submit = [d, box] {
             const std::string text = toUtf8(box->text());
             if (!jam::parseBlendInvite(text)) {
@@ -863,26 +863,26 @@ void initBlends() {
                 startTimer();
                 notify();
             }
-            // Dev: SHADETUBE_BLEND=create (consent dialog of a new blend) / <invite> (opens it, as a pasted link) /
-            // refresh:<id> / leave:<id>; a "!" at the end agrees without the dialog. SHADETUBE_BLEND_INVITE_FILE receives a new blend's link. Once the
-            // history is loaded (an SHADETUBE_IMPORT_HISTORY import may still be landing: a few seconds later).
-            if (wchar_t env[1024]; GetEnvironmentVariableW(L"SHADETUBE_BLEND", env, 1024) > 0) {
+            // Dev: FADEMUSIC_BLEND=create (consent dialog of a new blend) / <invite> (opens it, as a pasted link) /
+            // refresh:<id> / leave:<id>; a "!" at the end agrees without the dialog. FADEMUSIC_BLEND_INVITE_FILE receives a new blend's link. Once the
+            // history is loaded (an FADEMUSIC_IMPORT_HISTORY import may still be landing: a few seconds later).
+            if (wchar_t env[1024]; GetEnvironmentVariableW(L"FADEMUSIC_BLEND", env, 1024) > 0) {
                 std::string v = toUtf8(env);
                 if (!v.empty() && v.back() == '!') {
                     v.pop_back();
                     g_devAgree = true;
                 }
-                if (wchar_t file[1024]; GetEnvironmentVariableW(L"SHADETUBE_BLEND_INVITE_FILE", file, 1024) > 0) g_devInviteFile = file;
+                if (wchar_t file[1024]; GetEnvironmentVariableW(L"FADEMUSIC_BLEND_INVITE_FILE", file, 1024) > 0) g_devInviteFile = file;
                 SetTimer(nullptr, 0, 6000, [](HWND, UINT, UINT_PTR timerId, DWORD) {
                     KillTimer(nullptr, timerId);
                     wchar_t again[1024];
-                    if (GetEnvironmentVariableW(L"SHADETUBE_BLEND", again, 1024) == 0) return;
+                    if (GetEnvironmentVariableW(L"FADEMUSIC_BLEND", again, 1024) == 0) return;
                     std::string what = toUtf8(again);
                     if (!what.empty() && what.back() == '!') what.pop_back();
                     if (what == "create") create();
                     else if (what.rfind("refresh:", 0) == 0) refresh(what.substr(8));
                     else if (what.rfind("leave:", 0) == 0) leave(what.substr(6));
-                    else if (!openInvite(what)) ST_LOG_WARN(kTag, "SHADETUBE_BLEND is not create / refresh:<id> / leave:<id> / a link");
+                    else if (!openInvite(what)) ST_LOG_WARN(kTag, "FADEMUSIC_BLEND is not create / refresh:<id> / leave:<id> / a link");
                 });
             }
         });

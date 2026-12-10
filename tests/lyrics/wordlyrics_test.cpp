@@ -19,7 +19,7 @@
 //             asked again, a switched-off source's cached lyrics dropped, the views asking at once (one walk), a picked
 //             source (Choice::Source, persisted), the picker's hits (KuGou's swapped names put right)
 //
-// Offline; everything runs in a temp folder (SHADETUBE_DATA_DIR points there): the user's profile is never touched.
+// Offline; everything runs in a temp folder (FADEMUSIC_DATA_DIR points there): the user's profile is never touched.
 //
 //   wordlyrics_test live [n [country]] : asks every online source (read-only) for popular songs in several languages
 //                                        (Turkish among them; the first n, 0 = all) as a user whose app language maps to
@@ -599,7 +599,7 @@ static void lookUpLength(lyrics::Query& q, const std::string& country) {
         try {
             std::string url = "https://itunes.apple.com/search?term=" + http::urlEncode(q.title + " " + q.artist) + "&entity=song&limit=10";
             if (!c.empty()) url += "&country=" + c;
-            const auto jr = nlohmann::json::parse(lyrics::sourceGet(url, {{"User-Agent", "ShadeTube/0.13"}}, {}).body, nullptr, false);
+            const auto jr = nlohmann::json::parse(lyrics::sourceGet(url, {{"User-Agent", "FadeMusic/0.13"}}, {}).body, nullptr, false);
             if (jr.is_object() && jr.contains("results"))
                 for (const auto& r : jr["results"]) {
                     lyrics::Candidate cand{r.value("trackName", ""), r.value("artistName", ""), "", r.value("trackTimeMillis", 0)};
@@ -615,7 +615,7 @@ static void lookUpLength(lyrics::Query& q, const std::string& country) {
     try {
         const auto jr = nlohmann::json::parse(lyrics::sourceGet("https://lrclib.net/api/search?track_name=" + http::urlEncode(q.title) +
                                                                     "&artist_name=" + http::urlEncode(q.artist),
-                                                                {{"User-Agent", "ShadeTube/0.13"}}, {})
+                                                                {{"User-Agent", "FadeMusic/0.13"}}, {})
                                                   .body,
                                               nullptr, false);
         if (jr.is_array() && !jr.empty() && jr[0].is_object()) q.durationSec = static_cast<int>(jr[0].value("duration", 0.0) + 0.5);
@@ -706,11 +706,11 @@ static void decryptFile(const char* path) {
 
 int main(int argc, char** argv) {
     testenv::utf8Console();
-    g_dir = testenv::tempDir() / (L"shadetube_wordlyrics_test_" + std::to_wstring(testenv::pid()));
+    g_dir = testenv::tempDir() / (L"fademusic_wordlyrics_test_" + std::to_wstring(testenv::pid()));
     std::error_code ec;
     fs::remove_all(g_dir, ec);
     fs::create_directories(g_dir, ec);
-    testenv::setEnv("SHADETUBE_DATA_DIR", g_dir);   // before anything asks paths::appData()
+    testenv::setEnv("FADEMUSIC_DATA_DIR", g_dir);   // before anything asks paths::appData()
 
     if (argc > 2 && std::string(argv[1]) == "krc") {
         decryptFile(argv[2]);

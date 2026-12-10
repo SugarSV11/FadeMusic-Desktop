@@ -186,7 +186,7 @@ void CALLBACK demoTick(HWND, UINT, UINT_PTR id, DWORD) {
 
 void scheduleKeysDemo() {
     wchar_t spec[512] = {};
-    if (!GetEnvironmentVariableW(L"SHADETUBE_KEYS_DEMO", spec, 512)) return;
+    if (!GetEnvironmentVariableW(L"FADEMUSIC_KEYS_DEMO", spec, 512)) return;
     const std::string s = toUtf8(spec);
     const size_t colon = s.find(':');
     const int delay = colon == std::string::npos ? 1500 : std::max(0, std::atoi(s.substr(0, colon).c_str()));

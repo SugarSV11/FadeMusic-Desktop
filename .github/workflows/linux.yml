@@ -58,8 +58,8 @@ jobs:
         run: xvfb-run -a -s "-screen 0 1600x1000x24" dbus-run-session -- tools/run-linux-tests.sh build/ci
       - name: Desktop file and AppStream metadata
         run: |
-          desktop-file-validate packaging/linux/io.github.shadesofdeath.ShadeTube.desktop
-          appstreamcli validate --no-net packaging/linux/io.github.shadesofdeath.ShadeTube.metainfo.xml
+          desktop-file-validate packaging/linux/io.github.sugarsv11.FadeMusic.desktop
+          appstreamcli validate --no-net packaging/linux/io.github.sugarsv11.FadeMusic.metainfo.xml
       - name: Install rules
         run: |
           DESTDIR="$RUNNER_TEMP/stage" cmake --install build/ci --prefix /usr
@@ -106,7 +106,7 @@ jobs:
         run: tools/package-linux.sh --deb --appimage --jobs "$(nproc)" --out dist
       - uses: actions/upload-artifact@v4
         with:
-          name: shadetube-linux-ubuntu24.04
+          name: fademusic-linux-ubuntu24.04
           path: dist/*
           if-no-files-found: error
 
@@ -127,7 +127,7 @@ jobs:
         run: tools/package-linux.sh --deb --jobs "$(nproc)" --out dist
       - uses: actions/upload-artifact@v4
         with:
-          name: shadetube-linux-ubuntu26.04
+          name: fademusic-linux-ubuntu26.04
           path: dist/*
           if-no-files-found: error
 
@@ -149,6 +149,6 @@ jobs:
         run: tools/package-linux.sh --flatpak --jobs "$(nproc)" --out dist
       - uses: actions/upload-artifact@v4
         with:
-          name: shadetube-linux-flatpak
+          name: fademusic-linux-flatpak
           path: dist/*
           if-no-files-found: error

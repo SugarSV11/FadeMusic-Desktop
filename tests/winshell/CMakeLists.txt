@@ -1,4 +1,4 @@
-# Windows shell integration test. The ShadeTube exe cannot be linked, so app/WinShell.cpp (+ app/Installer.cpp and the
+# Windows shell integration test. The FadeMusic exe cannot be linked, so app/WinShell.cpp (+ app/Installer.cpp and the
 # app/Updater.cpp it uses) are compiled in directly. The resources WinShell reads are embedded like in the app: app.ico
 # as icon 1, the SVG glyphs of the taskbar buttons and jump-list tasks and the logo mark (the accent-tinted app icon) as
 # RCDATA named by their asset path.

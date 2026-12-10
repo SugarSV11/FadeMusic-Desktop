@@ -65,7 +65,7 @@ public:
     void draw(Canvas& c, Point origin, ID2D1Brush* brush, float scale = 1.f, Point anchor = {}) const;
     void drawRow(Canvas& c, size_t row, Point origin, ID2D1Brush* brush, float scale = 1.f, Point anchor = {}) const;
 
-    // Process totals for SHADETUBE_NP_LOG / tests: shapes alive with realizations, rows built since start.
+    // Process totals for FADEMUSIC_NP_LOG / tests: shapes alive with realizations, rows built since start.
     static size_t liveShapes();
     static uint64_t rowsBuilt();
 

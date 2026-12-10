@@ -5,7 +5,7 @@
 //   refused     a new queue (other items / another song playing), a bad order or a command filter that takes the
 //               command (a listen-together guest) leave the queue alone
 //   queueundo_test
-// Runs in a temporary profile (SHADETUBE_DATA_DIR).
+// Runs in a temporary profile (FADEMUSIC_DATA_DIR).
 #include "core/Dispatcher.h"
 #include "player/Player.h"
 #include "youtube/MatchService.h"
@@ -82,11 +82,11 @@ using S = std::vector<std::string>;
 } // namespace
 
 int main() {
-    const fs::path tmp = st::testenv::tempDir() / ("shadetube_queueundo_test_" + std::to_string(st::testenv::pid()));
+    const fs::path tmp = st::testenv::tempDir() / ("fademusic_queueundo_test_" + std::to_string(st::testenv::pid()));
     std::error_code ec;
     fs::remove_all(tmp, ec);
     fs::create_directories(tmp);
-    st::testenv::setEnv("SHADETUBE_DATA_DIR", tmp / L"profile");   // never the user's profile
+    st::testenv::setEnv("FADEMUSIC_DATA_DIR", tmp / L"profile");   // never the user's profile
     st::Dispatcher::init();
     std::map<std::string, fs::path> files;
     for (const char* id : {"a", "b", "c", "d", "e", "f", "x", "y"}) {

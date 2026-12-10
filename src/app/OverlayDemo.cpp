@@ -1,4 +1,4 @@
-// SHADETUBE_OVERLAY_DEMO (dev): see OverlayDemo.h.
+// FADEMUSIC_OVERLAY_DEMO (dev): see OverlayDemo.h.
 #include "app/OverlayDemo.h"
 
 #include "app/AppContext.h"
@@ -232,7 +232,7 @@ void run(const Step& s) {
                 catalog::Track x;
                 x.id = "overlay-demo-" + std::to_string(i);
                 x.name = "Demo " + std::to_string(i);
-                x.artists = {{"", "ShadeTube"}};
+                x.artists = {{"", "FadeMusic"}};
                 x.durationMs = 200000;
                 t.tracks.push_back(std::move(x));
             }
@@ -272,7 +272,7 @@ void CALLBACK tick(HWND, UINT, UINT_PTR id, DWORD) {
 
 void schedule() {
     wchar_t spec[1024] = {};
-    if (!GetEnvironmentVariableW(L"SHADETUBE_OVERLAY_DEMO", spec, 1024)) return;
+    if (!GetEnvironmentVariableW(L"FADEMUSIC_OVERLAY_DEMO", spec, 1024)) return;
     const std::string all = toUtf8(spec);
     for (size_t start = 0; start < all.size();) {
         const size_t end = std::min(all.find(';', start), all.size());

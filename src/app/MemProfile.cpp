@@ -44,7 +44,7 @@ int mode() {
     int m = g_mode.load(std::memory_order_acquire);
     if (m) return m;
     wchar_t v[4] = {};
-    bool on = GetEnvironmentVariableW(L"SHADETUBE_MEMPROFILE", v, 4) > 0 && v[0] != L'0';
+    bool on = GetEnvironmentVariableW(L"FADEMUSIC_MEMPROFILE", v, 4) > 0 && v[0] != L'0';
     if (on) {
         g_slots = static_cast<Slot*>(VirtualAlloc(nullptr, sizeof(Slot) * kSlots, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE));
         on = g_slots != nullptr;

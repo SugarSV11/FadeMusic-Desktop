@@ -14,7 +14,7 @@
 //      by itself; keepMainRunning keeps the current track running muted (listen together); the queue, the current item
 //      and onTrackChanged are untouched throughout.
 //   preview_test
-// Runs in a temporary profile (SHADETUBE_DATA_DIR) and needs an audio output device for part 4.
+// Runs in a temporary profile (FADEMUSIC_DATA_DIR) and needs an audio output device for part 4.
 // Linux: the same (the null audio backend will do); part 1 only once gfx builds there (ST_PREVIEW_GESTURE, CMake).
 #include "app/PreviewSession.h"
 #include "core/Dispatcher.h"
@@ -587,11 +587,11 @@ int wmain() {
 int main() {
 #endif
     // Per process: parallel runs (several checkouts) must not delete each other's files.
-    const fs::path tmp = fs::temp_directory_path() / (L"shadetube_preview_test_" + std::to_wstring(GetCurrentProcessId()));
+    const fs::path tmp = fs::temp_directory_path() / (L"fademusic_preview_test_" + std::to_wstring(GetCurrentProcessId()));
     std::error_code ec;
     fs::remove_all(tmp, ec);
     fs::create_directories(tmp);
-    SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", (tmp / L"profile").c_str());   // never the user's profile
+    SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", (tmp / L"profile").c_str());   // never the user's profile
     testGesture();
     testStartPoint();
     testSession();

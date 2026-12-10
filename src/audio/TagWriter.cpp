@@ -2461,8 +2461,8 @@ WriteResult write(const fs::path& path, const Edit& edit, const WriteOptions& op
 #else
         const std::wstring hidden = L".~";   // a dot file
 #endif
-        temp = file.parent_path() / pathOf(hidden + name + L"." + tag + L".shadetube.tmp");
-        backup = file.parent_path() / pathOf(hidden + name + L"." + tag + L".shadetube.bak");
+        temp = file.parent_path() / pathOf(hidden + name + L"." + tag + L".fademusic.tmp");
+        backup = file.parent_path() / pathOf(hidden + name + L"." + tag + L".fademusic.bak");
         const std::string hash = writePlan(*src, plan, payload, temp);
         if (options.tamper) options.tamper(temp);
         if (options.verify) verifyTemp(*src, model, format, temp, e, expected, keep, hash);

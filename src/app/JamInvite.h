@@ -1,16 +1,16 @@
 #pragma once
-// Listen together ("Birlikte dinle", app/Together): the invite link, the room's topics and the `shadetube:` URL
+// Listen together ("Birlikte dinle", app/Together): the invite link, the room's topics and the `fademusic:` URL
 // protocol.
 //
-// Invite link: shadetube://jam/<base64url payload>, payload = version 1 | flags | room id (16) | key (32) | broker.
+// Invite link: fademusic://jam/<base64url payload>, payload = version 1 | flags | room id (16) | key (32) | broker.
 // The broker is "host[:port][/path]" in UTF-8 (wss:// is implied; flag bit 0 = plain ws://, for a broker on the local
-// network). The room id names the topics (shadetube/jam/v1/<hex SHA-256(room id)>/...: the broker never sees the
+// network). The room id names the topics (fademusic/jam/v1/<hex SHA-256(room id)>/...: the broker never sees the
 // room id itself) and the key seals every message (AES-256-GCM, app/JamCrypto). Whoever has the link is in the room;
 // it is never logged.
 //
-// URL protocol: HKCU\Software\Classes\shadetube (URL:ShadeTube Protocol), shell\open\command =
-// "<exe>" --open-link "%1": a clicked link starts ShadeTube, or main.cpp hands it to the running instance.
-// Linux: the desktop file says MimeType=x-scheme-handler/shadetube (the package installs it) and the link reaches the
+// URL protocol: HKCU\Software\Classes\fademusic (URL:FadeMusic Protocol), shell\open\command =
+// "<exe>" --open-link "%1": a clicked link starts FadeMusic, or main.cpp hands it to the running instance.
+// Linux: the desktop file says MimeType=x-scheme-handler/fademusic (the package installs it) and the link reaches the
 // running instance through the GtkApplication (app/Instance.h); the forwarding / protocol functions below are Windows'.
 //
 // Standalone (tests/jam compiles it): app/JamCrypto, app/JamMqtt (broker URLs) and the Windows SDK.
@@ -24,7 +24,7 @@
 
 namespace st::app::jam {
 
-inline constexpr std::string_view kInvitePrefix = "shadetube://jam/";
+inline constexpr std::string_view kInvitePrefix = "fademusic://jam/";
 inline constexpr size_t kRoomIdBytes = 16;
 
 struct Invite {
@@ -49,15 +49,15 @@ std::optional<Invite> parseInvite(std::string_view text);
 // Cheap check for the paste paths (app/Links): starts like an invite link. parseInvite() decides.
 bool looksLikeInvite(std::string_view text);
 
-// "shadetube/jam/v1/<64 hex>" of a room; its topics are "<base>/state" (retained, host), "<base>/h" (host) and
+// "fademusic/jam/v1/<64 hex>" of a room; its topics are "<base>/state" (retained, host), "<base>/h" (host) and
 // "<base>/g" (guests).
 std::string topicBase(const Bytes& roomId);
 
 // ---- Blend invites (app/Blends) -------------------------------------------------------------------------------------
-// shadetube://blend/<base64url payload>: the same payload as a session invite (version 1 | flags | blend id (16) |
+// fademusic://blend/<base64url payload>: the same payload as a session invite (version 1 | flags | blend id (16) |
 // key (32) | broker), under its own prefix so neither kind of link opens as the other (a 0.10.0 app answers a blend
-// link with "can't open this ShadeTube link"). The blend's topics: "shadetube/blend/v1/<hex SHA-256(blend id)>/...".
-inline constexpr std::string_view kBlendPrefix = "shadetube://blend/";
+// link with "can't open this FadeMusic link"). The blend's topics: "fademusic/blend/v1/<hex SHA-256(blend id)>/...".
+inline constexpr std::string_view kBlendPrefix = "fademusic://blend/";
 std::string formatBlendInvite(const Invite& invite);
 std::optional<Invite> parseBlendInvite(std::string_view text);
 bool looksLikeBlendInvite(std::string_view text);
@@ -67,17 +67,17 @@ std::string roomTag(const Bytes& roomId);
 
 #ifdef _WIN32
 // ---- A link for the running instance --------------------------------------------------------------------------------
-// A second launch (`ShadeTube.exe --open-link <link>`, e.g. a clicked shadetube: link) hands the link to the running
-// ShadeTube as WM_COPYDATA (dwData = kOpenLinkCopyData, UTF-16 text without the terminator) and exits.
+// A second launch (`FadeMusic.exe --open-link <link>`, e.g. a clicked fademusic: link) hands the link to the running
+// FadeMusic as WM_COPYDATA (dwData = kOpenLinkCopyData, UTF-16 text without the terminator) and exits.
 inline constexpr unsigned long kOpenLinkCopyData = 0x4A414D31;   // 'JAM1'
-// Sends `link` to the main window ("ShadeTube") of `windowClass`, else any window of it. False: none answered.
+// Sends `link` to the main window ("FadeMusic") of `windowClass`, else any window of it. False: none answered.
 bool forwardOpenLink(const wchar_t* windowClass, std::wstring_view link);
 // The text of such a WM_COPYDATA (lParam), "" for anything else (or an oversized one).
 std::wstring openLinkFromCopyData(const void* copyDataStruct);
 
 // ---- URL protocol ---------------------------------------------------------------------------------------------------
-// The HKCU sub key (under HKEY_CURRENT_USER) the protocol lives in: "Software\Classes\shadetube", or
-// SHADETUBE_PROTOCOL_KEY (tests; any HKCU path, a "HKCU\" prefix is stripped).
+// The HKCU sub key (under HKEY_CURRENT_USER) the protocol lives in: "Software\Classes\fademusic", or
+// FADEMUSIC_PROTOCOL_KEY (tests; any HKCU path, a "HKCU\" prefix is stripped).
 std::wstring protocolKeyPath();
 bool protocolKeyOverridden();
 std::wstring protocolCommand(const std::filesystem::path& exe);   // "<exe>" --open-link "%1"

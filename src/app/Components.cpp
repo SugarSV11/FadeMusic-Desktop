@@ -612,7 +612,7 @@ void TrackTable::setTracks(std::vector<catalog::Track> tracks) {
     if (!tracks_.empty()) scheduleDemo();
 }
 
-// ---- Dev: SHADETUBE_LIST_DEMO -------------------------------------------------------------------------------------------
+// ---- Dev: FADEMUSIC_LIST_DEMO -------------------------------------------------------------------------------------------
 // "<step>;<step>…" run 900 ms after the first table of the run got its rows (screenshots of states a pointer can't hold):
 // select=1,3-5 (display rows, 0-based; the cursor goes to the first), sort=<title|album|added|duration|plays>[:desc]
 // (as a column header click: the page's sort label follows), columns=<Settings::trackColumns> (this run only),
@@ -631,7 +631,7 @@ void TrackTable::scheduleDemo() {
     if (done) return;
     done = true;
     char buf[1024] = {};
-    if (!GetEnvironmentVariableA("SHADETUBE_LIST_DEMO", buf, sizeof buf)) return;
+    if (!GetEnvironmentVariableA("FADEMUSIC_LIST_DEMO", buf, sizeof buf)) return;
     std::string spec = buf;
     for (size_t p = 0; p <= spec.size();) {
         const size_t q = std::min(spec.find(';', p), spec.size());

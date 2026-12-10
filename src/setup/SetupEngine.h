@@ -1,5 +1,5 @@
 #pragma once
-// What ShadeTubeSetup.exe does, without its window (the silent mode and setup_test use it directly): look at this PC,
+// What FadeMusicSetup.exe does, without its window (the silent mode and setup_test use it directly): look at this PC,
 // then install / update / repair / downgrade from the payload or uninstall, reporting progress. Everything installs
 // through app/Installer (st_install), the same code the app's own uninstall and registration refresh use.
 // run() blocks (seconds at most): the window calls it on a worker thread.
@@ -18,12 +18,12 @@ namespace st::setup {
 // This PC as the setup finds it.
 struct Existing {
     bool installed = false;          // the uninstall key names a folder
-    bool exeMissing = false;         // ... but its ShadeTube.exe is gone (a repair puts it back)
+    bool exeMissing = false;         // ... but its FadeMusic.exe is gone (a repair puts it back)
     std::filesystem::path dir;       // the installed folder, else the default one
-    std::filesystem::path exe;       // dir\ShadeTube.exe
+    std::filesystem::path exe;       // dir\FadeMusic.exe
     std::string version;             // the installed exe's ProductVersion ("" when unknown)
     bool startMenu = false, desktop = false, autostart = false;   // as they are now
-    std::vector<app::installer::Instance> running;   // ShadeTubes running now (any folder)
+    std::vector<app::installer::Instance> running;   // FadeMusics running now (any folder)
 };
 Existing detect();
 
@@ -48,16 +48,16 @@ struct Result {
     bool ok = false;
     std::wstring error;                // UI language
     std::filesystem::path exe;         // the installed exe
-    bool stillRunning = false;         // a ShadeTube did not quit (install: its exe was renamed away and is replaced
+    bool stillRunning = false;         // a FadeMusic did not quit (install: its exe was renamed away and is replaced
                                        // at its next start; uninstall: never, that is an error)
-    bool dataKept = false;             // Uninstall + removeData: another ShadeTube kept running, the data stayed
+    bool dataKept = false;             // Uninstall + removeData: another FadeMusic kept running, the data stayed
     std::vector<std::wstring> steps;   // what was done, for the log / the done page
 };
 Result run(const Plan& plan, std::string_view payload, const ProgressFn& progress = {});
 
 // The default install folder (app/Installer's, or the sandbox's).
 std::filesystem::path defaultFolder();
-// A folder the user picked: "\ShadeTube" is appended unless that is its name already (never straight into
+// A folder the user picked: "\FadeMusic" is appended unless that is its name already (never straight into
 // "D:\Programs" or a drive root).
 std::filesystem::path folderFor(const std::filesystem::path& picked);
 // The folder can be written without admin rights: a temp file is created and deleted in it (or in its nearest

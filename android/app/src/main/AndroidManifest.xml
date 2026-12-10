@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ShadeTube for Android (tools/build-android.sh): one activity around libshadetube.so. Configuration changes
+<!-- FadeMusic for Android (tools/build-android.sh): one activity around libfademusic.so. Configuration changes
      (rotation, the keyboard, dark mode) never recreate it: the native app relays out to the new surface size. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="io.github.shadesofdeath.shadetube">
+    package="io.github.sugarsv11.fademusic">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -19,7 +19,7 @@
     <!-- no backups, no device-to-device copies (res/xml/data_extraction_rules.xml): the secrets and the sign-in
          sessions stay on this device. usesCleartextTraffic: many internet radio stations stream over plain HTTP. -->
     <application
-        android:label="ShadeTube"
+        android:label="FadeMusic"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
@@ -37,12 +37,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- shadetube: links (invites, the remote) -->
+            <!-- fademusic: links (invites, the remote) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="shadetube" />
+                <data android:scheme="fademusic" />
             </intent-filter>
             <!-- links shared to the app (YouTube, Deezer, Apple Music, TIDAL...) -->
             <intent-filter>

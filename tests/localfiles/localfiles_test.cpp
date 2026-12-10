@@ -1,6 +1,6 @@
 // Developer test for app/LocalLibrary ("Yerel dosyalar"), offline:
 //   1. builds a music folder of COPIES in a work folder (never touches the originals): up to two MP3s from the user's
-//      Music\ShadeTube downloads (real ID3 tags + APIC cover), generated WAV sines named "Artist - Title" /
+//      Music\FadeMusic downloads (real ID3 tags + APIC cover), generated WAV sines named "Artist - Title" /
 //      "03 - Title" (file-name fallback), and - when ffmpeg is on PATH - tagged FLAC / M4A (AAC, ALAC) / ADTS AAC /
 //      WMA / MP3 / Ogg / Opus files with an embedded cover;
 //   2. scan: tags (property system), embedded covers extracted once, "local:<hash>" ids, sorting; folder art (which
@@ -15,7 +15,7 @@
 //      Reader) with the per-extension mime Player::localMimeType passes and with the old "audio/mp4" fallback (MF
 //      sniffs the content); then ~1 s of real playback
 //      of a local MP3 (+ FLAC / M4A / WAV / WMA) through the AudioEngine at volume 0.
-//   localfiles_test [parent-folder] [--keep]   works in <parent>\ShadeTube-localfiles-test (default: %TEMP%), which it
+//   localfiles_test [parent-folder] [--keep]   works in <parent>\FadeMusic-localfiles-test (default: %TEMP%), which it
 //                                              deletes and recreates; any other folder is never touched
 #include "app/DroppedFiles.h"
 #include "app/LocalLibrary.h"
@@ -279,7 +279,7 @@ void testFolderArtPick() {
 
 int wmain(int argc, wchar_t** argv) {
     SetConsoleOutputCP(CP_UTF8);
-    // The test only ever works in (and wipes) its OWN folder "ShadeTube-localfiles-test" inside the given parent,
+    // The test only ever works in (and wipes) its OWN folder "FadeMusic-localfiles-test" inside the given parent,
     // and only when that folder carries the marker it wrote itself.
     fs::path parent = fs::temp_directory_path();
     bool keep = false;
@@ -287,8 +287,8 @@ int wmain(int argc, wchar_t** argv) {
         if (std::wstring(argv[i]) == L"--keep") keep = true;
         else parent = argv[i];
     }
-    const fs::path work = parent / L"ShadeTube-localfiles-test";
-    const fs::path marker = work / L".shadetube-localfiles-test";
+    const fs::path work = parent / L"FadeMusic-localfiles-test";
+    const fs::path marker = work / L".fademusic-localfiles-test";
     std::error_code ec;
     if (fs::exists(work, ec)) {
         if (!fs::exists(marker, ec)) {
@@ -301,7 +301,7 @@ int wmain(int argc, wchar_t** argv) {
     std::ofstream(marker) << "localfiles_test work folder (deleted by the test)";
     const fs::path music = work / L"Müzik klasörü", sub = music / L"Alt klasör", covers = work / L"covers";
     fs::create_directories(sub);
-    SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", (work / L"profile").c_str());   // logs etc. never reach the real profile
+    SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", (work / L"profile").c_str());   // logs etc. never reach the real profile
     CoInitializeEx(nullptr, COINIT_MULTITHREADED);
     MFStartup(MF_VERSION);
     std::printf("work folder: %s\n", toUtf8(work.wstring()).c_str());
@@ -318,7 +318,7 @@ int wmain(int argc, wchar_t** argv) {
     {
         wchar_t* musicDir = nullptr;
         if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Music, 0, nullptr, &musicDir))) {
-            const fs::path downloads = fs::path(musicDir) / L"ShadeTube";
+            const fs::path downloads = fs::path(musicDir) / L"FadeMusic";
             for (const auto& de : fs::recursive_directory_iterator(downloads, fs::directory_options::skip_permission_denied, ec)) {
                 if (realMp3 >= 2) break;
                 if (!de.is_regular_file(ec) || de.path().extension() != L".mp3") continue;
@@ -369,7 +369,7 @@ int wmain(int argc, wchar_t** argv) {
             if (run(base + g.args + meta + q + out.wstring() + q)) generated.push_back(g.name);
             else std::printf("  ffmpeg could not make %s\n", toUtf8(g.name).c_str());
         }
-        // The ShadeTube downloader's tag shape: ID3v2.3 whose APIC uses UTF-8 (encoding 3, a v2.4 value), which
+        // The FadeMusic downloader's tag shape: ID3v2.3 whose APIC uses UTF-8 (encoding 3, a v2.4 value), which
         // Windows' property handler ignores -> the scanner's own ID3 reader must find the picture.
         if (generatedHas(L"t_mp3.mp3")) {
             std::ifstream in(sub / L"t_mp3.mp3", std::ios::binary);

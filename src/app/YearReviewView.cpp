@@ -911,7 +911,7 @@ private:
     void exportCurrent(share::Action action) {
         const auto d = data_;
         const Card card = d->cards[static_cast<size_t>(cur_)];
-        const std::wstring name = i18n::format(tr(L"ShadeTube {} - {}"), {periodTitle(d->year), cardName(card)});
+        const std::wstring name = i18n::format(tr(L"FadeMusic {} - {}"), {periodTitle(d->year), cardName(card)});
         share::exportCard([d, card](Canvas& c, const Rect& r, CardContext& cx) { paintCard(c, r, cx, *d, card, Motion{0, true}); }, 360, 640,
                           action, name);
     }
@@ -1015,7 +1015,7 @@ void exportAll(std::shared_ptr<Data> d, std::wstring dir, size_t index, int atte
 
 void startReviewDemo() {
     wchar_t buf[1024];
-    const DWORD n = GetEnvironmentVariableW(L"SHADETUBE_REVIEW", buf, 1024);
+    const DWORD n = GetEnvironmentVariableW(L"FADEMUSIC_REVIEW", buf, 1024);
     if (!n || n >= 1024) return;
     struct Demo {
         int year = -1, card = 0, delayMs = 0;
@@ -1041,7 +1041,7 @@ void startReviewDemo() {
             demo.year = part == L"12m" ? kRolling : part == L"auto" ? -1 : _wtoi(part.c_str());
         }
     }
-    demo.waitImport = GetEnvironmentVariableW(L"SHADETUBE_IMPORT_HISTORY", buf, 8) > 0;
+    demo.waitImport = GetEnvironmentVariableW(L"FADEMUSIC_IMPORT_HISTORY", buf, 8) > 0;
     ctx().housekeepingHooks.push_back([] {
         auto& s = listenStats();
         if (demo.done || !s.loaded() || s.importing() || (demo.waitImport && s.importedCount() == 0)) return;

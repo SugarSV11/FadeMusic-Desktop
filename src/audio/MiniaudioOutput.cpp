@@ -19,7 +19,7 @@ constexpr uint32_t kRingMs = 40;     // the ring the engine fills (WASAPI shared
 constexpr uint32_t kPeriodMs = 10;   // the device's period; it keeps a few of them
 constexpr uint64_t kPreferredCheckMs = 3000;
 
-// ---- the simulated outage (simulateOutage / SHADETUBE_AUDIO_OUTAGE), as in WasapiOutput ---------------------------
+// ---- the simulated outage (simulateOutage / FADEMUSIC_AUDIO_OUTAGE), as in WasapiOutput ---------------------------
 
 std::atomic<bool> g_outage{false};
 
@@ -31,7 +31,7 @@ const OutageWindow& outageWindow() {
     static const OutageWindow w = [] {
         OutageWindow r;
         unsigned long long from = 0, to = 0;
-        if (const char* v = std::getenv("SHADETUBE_AUDIO_OUTAGE"); v && std::sscanf(v, "%llu-%llu", &from, &to) == 2 && to > from) {
+        if (const char* v = std::getenv("FADEMUSIC_AUDIO_OUTAGE"); v && std::sscanf(v, "%llu-%llu", &from, &to) == 2 && to > from) {
             r = {plat::tickMs(), from, to};
             ST_LOG_INFO("audio", "simulated device outage {}-{} ms after startup", from, to);
         }
@@ -60,7 +60,7 @@ Context& context() {
     static Context* c = [] {
         auto* r = new Context;   // never destroyed: devices may outlive static destruction order
         std::vector<ma_backend> backends;
-        const char* env = std::getenv("SHADETUBE_AUDIO_BACKEND");
+        const char* env = std::getenv("FADEMUSIC_AUDIO_BACKEND");
         const std::string want = env ? env : "";
         if (want == "null") backends = {ma_backend_null};
         else if (want == "pulse" || want == "pulseaudio") backends = {ma_backend_pulseaudio};
@@ -73,7 +73,7 @@ Context& context() {
         else backends = {ma_backend_pulseaudio, ma_backend_alsa};
 #endif
         ma_context_config cfg = ma_context_config_init();
-        cfg.pulse.pApplicationName = "ShadeTube";
+        cfg.pulse.pApplicationName = "FadeMusic";
         cfg.alsa.useVerboseDeviceEnumeration = MA_FALSE;
         r->ok = ma_context_init(backends.data(), static_cast<ma_uint32>(backends.size()), &cfg, &r->ctx) == MA_SUCCESS;
         if (r->ok) ST_LOG_INFO("audio", "audio backend: {}", ma_get_backend_name(r->ctx.backend));
@@ -275,7 +275,7 @@ HRESULT MiniaudioOutput::open(uint32_t sampleRate, uint32_t channels) {
     cfg.dataCallback = &Impl::onData;
     cfg.notificationCallback = &Impl::onNotification;
     cfg.pUserData = impl.get();
-    cfg.pulse.pStreamNamePlayback = "ShadeTube";
+    cfg.pulse.pStreamNamePlayback = "FadeMusic";
     ma_result r;
     {
         std::lock_guard lock(c.mutex);

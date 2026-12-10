@@ -4,14 +4,14 @@
 //             check, Set-Cookie refreshes, SHA-1 / SAPISIDHASH known answers (computed independently with Python's
 //             hashlib), the cpn, the player answer's history URL, logged-out answers, the account menu, LoginSpec's
 //             whole-jar capture.
-//   service : against a local fake music.youtube.com (SHADETUBE_YTM_BASE's stand-in, YtmHistory::base): a session that
+//   service : against a local fake music.youtube.com (FADEMUSIC_YTM_BASE's stand-in, YtmHistory::base): a session that
 //             is not signed in, one Google refuses, one it accepts (the account's name, refreshed cookies, kept
 //             encrypted), plays sent with the session's headers (player as WEB_REMIX, then the ping with ver=2,
 //             c=WEB_REMIX and a cpn), repeats, an unplayable video skipped, an outage retried with the next play, a
 //             play that keeps failing dropped, a refused session holding plays until the next sign-in, the stored
 //             session read back, and disconnecting.
 //
-// The profile is a temp folder (SHADETUBE_DATA_DIR); Linux seals with the derived key, never the user's keyring. No
+// The profile is a temp folder (FADEMUSIC_DATA_DIR); Linux seals with the derived key, never the user's keyring. No
 // real Google account or server is involved, and no session value is printed.
 #include "app/LoginWindow.h"
 #include "app/YtmHistory.h"
@@ -167,7 +167,7 @@ static void testLoginSpec() {
     CHECK(s.startUrl.rfind("https://accounts.google.com/", 0) == 0);
     CHECK(s.cookieUrl == "https://music.youtube.com");
     CHECK(s.wholeJar && s.logTag == "ytmhistory");
-    CHECK(s.startUrlEnv == "SHADETUBE_YTM_LOGIN_URL" && s.cookieUrlEnv == "SHADETUBE_YTM_LOGIN_COOKIE_URL");
+    CHECK(s.startUrlEnv == "FADEMUSIC_YTM_LOGIN_URL" && s.cookieUrlEnv == "FADEMUSIC_YTM_LOGIN_COOKIE_URL");
     CHECK(loginCookies(s, {{"PREF", "p"}, {"SID", "s"}}).empty());   // not all required yet
     CHECK(loginCookies(s, {{"PREF", "p"}, {"SAPISID", ""}, {"SID", "s"}}).empty());
     CHECK(loginCookies(s, {{"PREF", "p"}, {"SAPISID", "a"}, {"SID", "s"}}) == "PREF=p; SAPISID=a; SID=s");
@@ -584,11 +584,11 @@ int main() {
     secret::useDerivedKeyOnly(true);   // never the user's keyring
 #endif
     // A profile of its own: YtmHistory::loginDir() and the default store live there.
-    const auto dir = testenv::tempDir() / std::format("shadetube_ytmhistory_test_{}", testenv::pid());
+    const auto dir = testenv::tempDir() / std::format("fademusic_ytmhistory_test_{}", testenv::pid());
     std::error_code ec;
     std::filesystem::remove_all(dir, ec);
     std::filesystem::create_directories(dir);
-    testenv::setEnv("SHADETUBE_DATA_DIR", dir);
+    testenv::setEnv("FADEMUSIC_DATA_DIR", dir);
 
     ThreadPool pool(4);
     ThreadPool::setShared(&pool);

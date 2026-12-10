@@ -9,7 +9,7 @@
 //   zoom       : the zoom keys' defaults and their fallbacks (numeric keypad; the key typing "+" on US / Turkish Q /
 //                German layouts), the zoom steps of app/Display
 //   autostart  : Run command composition / parsing; write / read / sync / remove and the StartupApproved switch in a
-//                test key (SHADETUBE_RUN_KEY, removed afterwards); a sandbox profile never touches the real value
+//                test key (FADEMUSIC_RUN_KEY, removed afterwards); a sandbox profile never touches the real value
 #include "app/Autostart.h"
 #include "app/Display.h"
 #include "app/Shortcuts.h"
@@ -279,35 +279,35 @@ static std::wstring env(const wchar_t* name) {
 
 static void testAutostart() {
     std::printf("autostart\n");
-    const std::filesystem::path exe = L"C:\\Program Files\\My Apps\\ShadeTube.exe";
+    const std::filesystem::path exe = L"C:\\Program Files\\My Apps\\FadeMusic.exe";
     const std::wstring cmd = autostart::commandFor(exe);
-    CHECK(cmd == L"\"C:\\Program Files\\My Apps\\ShadeTube.exe\" --autostart");
+    CHECK(cmd == L"\"C:\\Program Files\\My Apps\\FadeMusic.exe\" --autostart");
     auto p = autostart::parseCommand(cmd);
     CHECK(p && p->exe == exe && p->autostartFlag);
-    p = autostart::parseCommand(L"C:\\Tools\\ShadeTube.exe --AUTOSTART --other");
-    CHECK(p && p->exe == L"C:\\Tools\\ShadeTube.exe" && p->autostartFlag);
-    p = autostart::parseCommand(L"  \"C:\\x\\ShadeTube.exe\"");
-    CHECK(p && p->exe == L"C:\\x\\ShadeTube.exe" && !p->autostartFlag);
-    p = autostart::parseCommand(L"\"C:\\x\\ShadeTube.exe\" --autostarted");
+    p = autostart::parseCommand(L"C:\\Tools\\FadeMusic.exe --AUTOSTART --other");
+    CHECK(p && p->exe == L"C:\\Tools\\FadeMusic.exe" && p->autostartFlag);
+    p = autostart::parseCommand(L"  \"C:\\x\\FadeMusic.exe\"");
+    CHECK(p && p->exe == L"C:\\x\\FadeMusic.exe" && !p->autostartFlag);
+    p = autostart::parseCommand(L"\"C:\\x\\FadeMusic.exe\" --autostarted");
     CHECK(p && !p->autostartFlag);
     CHECK(!autostart::parseCommand(L"   ").has_value());
 
     // A sandbox profile without a test key: nothing may be touched (the real Run value is never read or written).
-    const std::wstring savedData = env(L"SHADETUBE_DATA_DIR"), savedKey = env(L"SHADETUBE_RUN_KEY");
-    SetEnvironmentVariableW(L"SHADETUBE_RUN_KEY", nullptr);
-    SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", L"C:\\nowhere\\profile");
+    const std::wstring savedData = env(L"FADEMUSIC_DATA_DIR"), savedKey = env(L"FADEMUSIC_RUN_KEY");
+    SetEnvironmentVariableW(L"FADEMUSIC_RUN_KEY", nullptr);
+    SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", L"C:\\nowhere\\profile");
     CHECK(!autostart::allowed());
     CHECK(!autostart::read().has_value());
     CHECK(!autostart::write(exe));
     CHECK(!autostart::sync(true, exe));
-    SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", nullptr);
-    SetEnvironmentVariableW(L"SHADETUBE_INSTALL_DIR", L"C:\\nowhere\\install");   // installer tests: same rule
+    SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", nullptr);
+    SetEnvironmentVariableW(L"FADEMUSIC_INSTALL_DIR", L"C:\\nowhere\\install");   // installer tests: same rule
     CHECK(!autostart::allowed());
-    SetEnvironmentVariableW(L"SHADETUBE_INSTALL_DIR", nullptr);
+    SetEnvironmentVariableW(L"FADEMUSIC_INSTALL_DIR", nullptr);
 
     // A test key under HKCU.
-    const std::wstring testRoot = L"Software\\ShadeTubeTest\\Autostart" + std::to_wstring(GetCurrentProcessId());
-    SetEnvironmentVariableW(L"SHADETUBE_RUN_KEY", (testRoot + L"\\Run").c_str());
+    const std::wstring testRoot = L"Software\\FadeMusicTest\\Autostart" + std::to_wstring(GetCurrentProcessId());
+    SetEnvironmentVariableW(L"FADEMUSIC_RUN_KEY", (testRoot + L"\\Run").c_str());
     CHECK(autostart::allowed());
     CHECK(autostart::runKey() == testRoot + L"\\Run");
     CHECK(autostart::approvedKey() == testRoot + L"\\Run\\StartupApproved");
@@ -315,34 +315,34 @@ static void testAutostart() {
     CHECK(autostart::sync(true, exe));
     CHECK(autostart::read() == cmd);
     // Moved exe: sync rewrites; same exe: no change.
-    const std::filesystem::path moved = L"D:\\Portable\\ShadeTube.exe";
+    const std::filesystem::path moved = L"D:\\Portable\\FadeMusic.exe";
     CHECK(autostart::sync(true, moved));
     CHECK(autostart::read() == autostart::commandFor(moved));
     CHECK(autostart::sync(true, moved));
     // Windows' startup-apps switch: 03 = disabled by the user, cleared when turned on here.
     CHECK(!autostart::disabledByWindows());
     const BYTE disabled[12] = {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-    CHECK(RegSetKeyValueW(HKEY_CURRENT_USER, autostart::approvedKey().c_str(), L"ShadeTube", REG_BINARY, disabled,
+    CHECK(RegSetKeyValueW(HKEY_CURRENT_USER, autostart::approvedKey().c_str(), L"FadeMusic", REG_BINARY, disabled,
                           sizeof disabled) == ERROR_SUCCESS);
     CHECK(autostart::disabledByWindows());
     autostart::clearWindowsDisabled();
     CHECK(!autostart::disabledByWindows());
     const BYTE enabled[12] = {2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-    RegSetKeyValueW(HKEY_CURRENT_USER, autostart::approvedKey().c_str(), L"ShadeTube", REG_BINARY, enabled, sizeof enabled);
+    RegSetKeyValueW(HKEY_CURRENT_USER, autostart::approvedKey().c_str(), L"FadeMusic", REG_BINARY, enabled, sizeof enabled);
     CHECK(!autostart::disabledByWindows());
     // Off: the value goes.
     CHECK(!autostart::sync(false, moved));
     CHECK(!autostart::read().has_value());
     CHECK(autostart::remove());   // nothing left: still fine
     // A malformed override never becomes the hive root or the real key.
-    SetEnvironmentVariableW(L"SHADETUBE_RUN_KEY", L"NoSeparator");
-    CHECK(autostart::runKey() == L"Software\\ShadeTube\\InvalidRunKeyOverride");
+    SetEnvironmentVariableW(L"FADEMUSIC_RUN_KEY", L"NoSeparator");
+    CHECK(autostart::runKey() == L"Software\\FadeMusic\\InvalidRunKeyOverride");
     RegDeleteTreeW(HKEY_CURRENT_USER, testRoot.c_str());
-    RegDeleteTreeW(HKEY_CURRENT_USER, L"Software\\ShadeTube\\InvalidRunKeyOverride");
-    RegDeleteKeyW(HKEY_CURRENT_USER, L"Software\\ShadeTubeTest");   // only when empty
+    RegDeleteTreeW(HKEY_CURRENT_USER, L"Software\\FadeMusic\\InvalidRunKeyOverride");
+    RegDeleteKeyW(HKEY_CURRENT_USER, L"Software\\FadeMusicTest");   // only when empty
 
-    SetEnvironmentVariableW(L"SHADETUBE_RUN_KEY", savedKey.empty() ? nullptr : savedKey.c_str());
-    SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", savedData.empty() ? nullptr : savedData.c_str());
+    SetEnvironmentVariableW(L"FADEMUSIC_RUN_KEY", savedKey.empty() ? nullptr : savedKey.c_str());
+    SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", savedData.empty() ? nullptr : savedData.c_str());
 }
 
 int main() {

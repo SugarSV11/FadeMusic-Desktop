@@ -1,4 +1,4 @@
-// Listen together: invite links, topics and the shadetube: URL protocol (see JamInvite.h).
+// Listen together: invite links, topics and the fademusic: URL protocol (see JamInvite.h).
 #include "app/JamInvite.h"
 
 #include "app/JamMqtt.h"
@@ -156,8 +156,8 @@ std::optional<Invite> parseWith(std::string_view text, std::string_view prefix) 
 
 } // namespace
 
-std::string topicBase(const Bytes& roomId) { return "shadetube/jam/v1/" + toHex(sha256(roomId)); }
-std::string blendTopicBase(const Bytes& blendId) { return "shadetube/blend/v1/" + toHex(sha256(blendId)); }
+std::string topicBase(const Bytes& roomId) { return "fademusic/jam/v1/" + toHex(sha256(roomId)); }
+std::string blendTopicBase(const Bytes& blendId) { return "fademusic/blend/v1/" + toHex(sha256(blendId)); }
 
 std::string roomTag(const Bytes& roomId) { return toHex(sha256(roomId)).substr(0, 8); }
 
@@ -166,7 +166,7 @@ std::string roomTag(const Bytes& roomId) { return toHex(sha256(roomId)).substr(0
 
 bool forwardOpenLink(const wchar_t* windowClass, std::wstring_view link) {
     if (link.empty() || link.size() > 4096) return false;
-    HWND target = FindWindowW(windowClass, L"ShadeTube");
+    HWND target = FindWindowW(windowClass, L"FadeMusic");
     if (!target) target = FindWindowW(windowClass, nullptr);
     if (!target) return false;
     DWORD pid = 0;
@@ -191,15 +191,15 @@ std::wstring openLinkFromCopyData(const void* copyDataStruct) {
 
 // ---- URL protocol ---------------------------------------------------------------------------------------------------
 
-bool protocolKeyOverridden() { return !wenv(L"SHADETUBE_PROTOCOL_KEY").empty(); }
+bool protocolKeyOverridden() { return !wenv(L"FADEMUSIC_PROTOCOL_KEY").empty(); }
 
 std::wstring protocolKeyPath() {
-    std::wstring k = wenv(L"SHADETUBE_PROTOCOL_KEY");
-    if (k.empty()) return L"Software\\Classes\\shadetube";
+    std::wstring k = wenv(L"FADEMUSIC_PROTOCOL_KEY");
+    if (k.empty()) return L"Software\\Classes\\fademusic";
     // Always HKCU: a hive prefix is stripped; a malformed override never falls back to the real key.
     if (const auto slash = k.find(L'\\'); slash != std::wstring::npos && k.rfind(L"HK", 0) == 0) k.erase(0, slash + 1);
     while (!k.empty() && k.back() == L'\\') k.pop_back();
-    return k.empty() ? L"Software\\ShadeTubeTest\\InvalidProtocolKey" : k;
+    return k.empty() ? L"Software\\FadeMusicTest\\InvalidProtocolKey" : k;
 }
 
 std::wstring protocolCommand(const std::filesystem::path& exe) { return L"\"" + exe.wstring() + L"\" --open-link \"%1\""; }
@@ -212,7 +212,7 @@ bool registerUrlProtocol(const std::filesystem::path& exe, const std::wstring& k
     const std::wstring command = protocolCommand(exe);
     const std::wstring icon = L"\"" + exe.wstring() + L"\",0";
     if (registeredCommand(keyPath) == command && regString(HKEY_CURRENT_USER, keyPath, L"URL Protocol").empty() &&
-        regString(HKEY_CURRENT_USER, keyPath, nullptr) == L"URL:ShadeTube Protocol" &&
+        regString(HKEY_CURRENT_USER, keyPath, nullptr) == L"URL:FadeMusic Protocol" &&
         regString(HKEY_CURRENT_USER, keyPath + L"\\DefaultIcon", nullptr) == icon) {
         // "URL Protocol" must exist (empty value): RegGetValue of an empty REG_SZ gives "", like a missing one.
         HKEY k = nullptr;
@@ -223,7 +223,7 @@ bool registerUrlProtocol(const std::filesystem::path& exe, const std::wstring& k
         }
         if (has) return false;
     }
-    bool ok = regSet(keyPath, nullptr, L"URL:ShadeTube Protocol");
+    bool ok = regSet(keyPath, nullptr, L"URL:FadeMusic Protocol");
     ok = regSet(keyPath, L"URL Protocol", L"") && ok;
     ok = regSet(keyPath + L"\\DefaultIcon", nullptr, icon) && ok;
     ok = regSet(keyPath + L"\\shell\\open\\command", nullptr, command) && ok;

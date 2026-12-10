@@ -1,5 +1,5 @@
 #pragma once
-// User settings persisted as JSON in %LOCALAPPDATA%\ShadeTube\settings.json.
+// User settings persisted as JSON in %LOCALAPPDATA%\FadeMusic\settings.json.
 // Access from the UI thread only. Call markDirty() after changes; App flushes with a debounce.
 #include <cstdint>
 #include <map>
@@ -168,7 +168,7 @@ struct Settings {
     bool miniOnTop = true;
     std::map<std::string, std::vector<int>> miniPlaces;
     bool taskbarProgress = true;         // the playing song's position on the taskbar button
-    // A Windows notification (cover, title, artist, Sonraki / Beğen) when a song starts while no ShadeTube window is in
+    // A Windows notification (cover, title, artist, Sonraki / Beğen) when a song starts while no FadeMusic window is in
     // view (app/SongNotification). Off by default.
     bool songNotifications = false;
     // Song preview (app/Preview): "hold" (press and hold a row / cover, the menu item, the key), "menu" (menu + key

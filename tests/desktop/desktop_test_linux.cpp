@@ -16,7 +16,7 @@
 // activatable) the GIO-path "open" and "show in folder" checks are skipped (the portal part covers them).
 // The mocks own org.kde.StatusNotifierWatcher, org.freedesktop.Notifications and org.freedesktop.FileManager1 for the
 // run; where a real one already holds a name, that part is skipped (reported). Every file it writes is in a temp dir
-// (XDG_CONFIG_HOME / XDG_DATA_HOME / SHADETUBE_DATA_DIR point there). Needs a session bus and a display.
+// (XDG_CONFIG_HOME / XDG_DATA_HOME / FADEMUSIC_DATA_DIR point there). Needs a session bus and a display.
 // Exit codes: 0 ok, 1 setup failed, 3 a check failed.
 #include "app/Autostart.h"
 #include "app/SystemOpen.h"
@@ -285,7 +285,7 @@ struct Mock {
             const gchar* caps[] = {"body", "actions", nullptr};
             g_dbus_method_invocation_return_value(inv, g_variant_new("(^as)", caps));
         } else if (n == "GetServerInformation") {
-            g_dbus_method_invocation_return_value(inv, g_variant_new("(ssss)", "mock", "shadetube-test", "1", "1.2"));
+            g_dbus_method_invocation_return_value(inv, g_variant_new("(ssss)", "mock", "fademusic-test", "1", "1.2"));
         } else if (i == "org.freedesktop.FileManager1") {
             GVariant* uris = nullptr;
             const gchar* startup = nullptr;
@@ -405,8 +405,8 @@ void trayAndNotifications(std::unique_ptr<Tray>& tray, UiSide& ui, GApplication*
             if (v) g_variant_unref(v);
             return s;
         };
-        check(str("Id") == "shadetube", "Id");
-        check(str("Title") == "ShadeTube", "Title");
+        check(str("Id") == "fademusic", "Id");
+        check(str("Title") == "FadeMusic", "Title");
         check(str("Category") == "ApplicationStatus", "Category");
         check(str("Status") == "Active", "Status");
         const std::string menuPath = str("Menu");
@@ -430,12 +430,12 @@ void trayAndNotifications(std::unique_ptr<Tray>& tray, UiSide& ui, GApplication*
             check(shapes && sizes == "22 32 48 64 ", "IconPixmap sizes " + sizes + "(ARGB32, w*h*4 bytes)");
             check(painted, "the icon is drawn (librsvg, embedded app-icon.svg)");
         }
-        onUi([&] { tray->setTooltip(L"ShadeTube\nŞarkı — Sanatçı"); });
+        onUi([&] { tray->setTooltip(L"FadeMusic\nŞarkı — Sanatçı"); });
         {
             GVariant* v = m.prop(pidName, kItemPath, kItemIface, "ToolTip");
             const gchar *title = nullptr, *text = nullptr;
             if (v) g_variant_get(v, "(&s@a(iiay)&s&s)", nullptr, nullptr, &title, &text);
-            check(v && std::string(title) == "ShadeTube" && std::string(text) == "Şarkı — Sanatçı", "ToolTip title / text");
+            check(v && std::string(title) == "FadeMusic" && std::string(text) == "Şarkı — Sanatçı", "ToolTip title / text");
             if (v) g_variant_unref(v);
         }
 
@@ -512,11 +512,11 @@ void trayAndNotifications(std::unique_ptr<Tray>& tray, UiSide& ui, GApplication*
         std::printf("  skip another notification server is running\n");
         ++g_skipped;
     } else {
-        onUi([&] { tray->balloon(L"ShadeTube", L"Şimdi çalıyor: Şarkı — Sanatçı"); });
+        onUi([&] { tray->balloon(L"FadeMusic", L"Şimdi çalıyor: Şarkı — Sanatçı"); });
         check(m.waitFor([&] { return m.notices.size() == 1; }), "Notify called");
         if (!m.notices.empty()) {
             const Notice& n = m.notices[0];
-            check(n.summary == "ShadeTube", "summary");
+            check(n.summary == "FadeMusic", "summary");
             check(n.body == "Şimdi çalıyor: Şarkı — Sanatçı", "body (UTF-8)");
             bool hasDefault = false;
             for (size_t k = 0; k + 1 < n.actions.size(); k += 2) hasDefault = hasDefault || n.actions[k] == "default";
@@ -532,7 +532,7 @@ void trayAndNotifications(std::unique_ptr<Tray>& tray, UiSide& ui, GApplication*
                                       g_variant_new("(us)", id, "default"), nullptr);
         check(m.waitFor([&] { return ui.showWindow == 1; }), "a click -> app.show-window");
         // A clicked notification is done (GLib forgets it); one more for the withdraw on exit below.
-        onUi([&] { tray->balloon(L"ShadeTube", L"Üçüncü"); });
+        onUi([&] { tray->balloon(L"FadeMusic", L"Üçüncü"); });
         check(m.waitFor([&] { return m.notices.size() == 3; }), "a new one after the click");
     }
 
@@ -544,7 +544,7 @@ void trayAndNotifications(std::unique_ptr<Tray>& tray, UiSide& ui, GApplication*
         std::printf("  skip a file manager owns the name\n");
         ++g_skipped;
     } else {
-        const fs::path file = fs::path(std::getenv("SHADETUBE_DATA_DIR")) / "reveal me.txt";
+        const fs::path file = fs::path(std::getenv("FADEMUSIC_DATA_DIR")) / "reveal me.txt";
         std::ofstream(file) << "x";
         onUi([&] { st::app::sysopen::reveal(file.wstring()); });
         check(m.waitFor([&] { return !m.shownItems.empty(); }, 5s), "ShowItems called");
@@ -583,10 +583,10 @@ void systemOpen(const fs::path& dir) {
         st::Dispatcher::pump(limit, [&] { return lines().size() >= n; });
         return lines().size() >= n;
     };
-    st::app::sysopen::url(std::string("x-shadetube-test://hello?a=1&b=%C3%A7"));
+    st::app::sysopen::url(std::string("x-fademusic-test://hello?a=1&b=%C3%A7"));
     check(waitLines(1, 10s), "the scheme's handler ran");
     auto got = lines();
-    check(!got.empty() && got[0] == "x-shadetube-test://hello?a=1&b=%C3%A7", "with the URI: " + (got.empty() ? "-" : got[0]));
+    check(!got.empty() && got[0] == "x-fademusic-test://hello?a=1&b=%C3%A7", "with the URI: " + (got.empty() ? "-" : got[0]));
 
     st::app::sysopen::url(std::wstring(L"ms-settings:sound"));
     const fs::path text = dir / "ş file.txt";
@@ -598,24 +598,24 @@ void systemOpen(const fs::path& dir) {
     check(got.size() == 2 && (got[1] == uri || got[1] == text.string()), "with the file: " + (got.size() > 1 ? got[1] : "-"));
     check(got.size() == 2, "ms-settings: dropped (no handler call)");
     g_free(uri);
-    st::app::sysopen::path(std::wstring(L"x-shadetube-test://via-path"));   // openPath(url), as on Windows
-    check(waitLines(3, 10s) && lines()[2] == "x-shadetube-test://via-path", "a URL given to path() opens as a URL");
+    st::app::sysopen::path(std::wstring(L"x-fademusic-test://via-path"));   // openPath(url), as on Windows
+    check(waitLines(3, 10s) && lines()[2] == "x-fademusic-test://via-path", "a URL given to path() opens as a URL");
 }
 
 void autostartPart(const fs::path& dir) {
     namespace as = st::app::autostart;
     std::printf("autostart (XDG):\n");
-    const fs::path exe = "/opt/Shade Tube/shadetube";
-    unsetenv("SHADETUBE_AUTOSTART_DIR");
-    check(!as::allowed(), "off in a sandbox profile (SHADETUBE_DATA_DIR)");
+    const fs::path exe = "/opt/Shade Tube/fademusic";
+    unsetenv("FADEMUSIC_AUTOSTART_DIR");
+    check(!as::allowed(), "off in a sandbox profile (FADEMUSIC_DATA_DIR)");
     check(!as::sync(true, exe), "sync does nothing there");
     const fs::path asDir = dir / "autostart";
-    setenv("SHADETUBE_AUTOSTART_DIR", asDir.c_str(), 1);
-    check(as::allowed(), "on with SHADETUBE_AUTOSTART_DIR");
+    setenv("FADEMUSIC_AUTOSTART_DIR", asDir.c_str(), 1);
+    check(as::allowed(), "on with FADEMUSIC_AUTOSTART_DIR");
     check(as::sync(true, exe), "sync(true) writes the entry");
-    const fs::path entry = asDir / "io.github.shadesofdeath.ShadeTube.desktop";
+    const fs::path entry = asDir / "io.github.sugarsv11.FadeMusic.desktop";
     const std::string text = readFile(entry);
-    check(text.find("Exec=\"/opt/Shade Tube/shadetube\" --autostart\n") != std::string::npos, "Exec quoted, --autostart");
+    check(text.find("Exec=\"/opt/Shade Tube/fademusic\" --autostart\n") != std::string::npos, "Exec quoted, --autostart");
     check(text.find("X-GNOME-Autostart-enabled=true") != std::string::npos, "enabled");
     {
         GKeyFile* kf = g_key_file_new();
@@ -648,12 +648,12 @@ void writeHandler(const fs::path& dir) {
     const fs::path script = dir / "handler.sh";
     std::ofstream(script) << "#!/bin/sh\nprintf '%s\\n' \"$1\" >> '" << (dir / "opened.txt").string() << "'\n";
     chmod(script.c_str(), 0755);
-    std::ofstream(apps / "shadetube-test-handler.desktop")
-        << "[Desktop Entry]\nType=Application\nName=ShadeTube test handler\nExec=" << script.string() << " %u\n"
-        << "MimeType=x-scheme-handler/x-shadetube-test;text/plain;\nNoDisplay=true\n";
+    std::ofstream(apps / "fademusic-test-handler.desktop")
+        << "[Desktop Entry]\nType=Application\nName=FadeMusic test handler\nExec=" << script.string() << " %u\n"
+        << "MimeType=x-scheme-handler/x-fademusic-test;text/plain;\nNoDisplay=true\n";
     std::ofstream(dir / "config" / "mimeapps.list")
-        << "[Default Applications]\nx-scheme-handler/x-shadetube-test=shadetube-test-handler.desktop\n"
-        << "text/plain=shadetube-test-handler.desktop\n";
+        << "[Default Applications]\nx-scheme-handler/x-fademusic-test=fademusic-test-handler.desktop\n"
+        << "text/plain=fademusic-test-handler.desktop\n";
 }
 
 
@@ -823,13 +823,13 @@ int portalChild() {
     st::Dispatcher::pump(5s, [&] { return portal.owned != 0; });
     check(portal.owned == 1, "the mock portal owns org.freedesktop.portal.Desktop on the private bus");
     if (portal.owned == 1) {
-        const fs::path dir = std::getenv("SHADETUBE_DATA_DIR");
+        const fs::path dir = std::getenv("FADEMUSIC_DATA_DIR");
         const std::string handledBefore = fs::exists(dir / "opened.txt") ? readFile(dir / "opened.txt") : std::string();
         auto waitCalls = [&](size_t n) {
             st::Dispatcher::pump(10s, [&] { return portal.snapshot().size() >= n; });
             return portal.snapshot();
         };
-        const std::string link = "x-shadetube-test://portal?q=%C3%A7";
+        const std::string link = "x-fademusic-test://portal?q=%C3%A7";
         st::app::sysopen::url(link);
         auto calls = waitCalls(1);
         check(!calls.empty() && calls[0].method == "OpenURI" && calls[0].arg == link,
@@ -846,9 +846,9 @@ int portalChild() {
         calls = waitCalls(3);
         check(calls.size() >= 3 && calls[2].method == "OpenDirectory" && calls[2].arg == file.string(),
               "show in folder -> OpenDirectory(" + (calls.size() < 3 ? std::string("-") : calls[2].method + " " + calls[2].arg) + ")");
-        st::app::sysopen::path(std::wstring(L"x-shadetube-test://via-path"));
+        st::app::sysopen::path(std::wstring(L"x-fademusic-test://via-path"));
         calls = waitCalls(4);
-        check(calls.size() >= 4 && calls[3].method == "OpenURI" && calls[3].arg == "x-shadetube-test://via-path",
+        check(calls.size() >= 4 && calls[3].method == "OpenURI" && calls[3].arg == "x-fademusic-test://via-path",
               "a URL given to path() -> OpenURI");
         st::Dispatcher::pump(300ms, [] { return false; });
         check((fs::exists(dir / "opened.txt") ? readFile(dir / "opened.txt") : std::string()) == handledBefore,
@@ -920,14 +920,14 @@ int main(int argc, char** argv) {
         setenv("GDK_DEBUG", dbg && *dbg ? (std::string(dbg) + ",no-portals").c_str() : "no-portals", 1);
     }
     // The mock desktop services and the tray / notifications under test meet on a bus of their own: on the session
-    // bus, a ShadeTube running meanwhile registers its tray icon with the mock watcher (and a real desktop's watcher
+    // bus, a FadeMusic running meanwhile registers its tray icon with the mock watcher (and a real desktop's watcher
     // or notification server would take the names). Without dbus-daemon: the session bus, as before.
     GTestDBus* privateBus = startPrivateBus();
     std::printf("bus: %s\n", privateBus ? "a private one (GTestDBus)" : "the session bus (no dbus-daemon)");
     // Everything this run writes stays in a temp dir: set before GLib reads the XDG variables.
-    const fs::path dir = fs::temp_directory_path() / ("shadetube-desktop-test-" + std::to_string(getpid()));
+    const fs::path dir = fs::temp_directory_path() / ("fademusic-desktop-test-" + std::to_string(getpid()));
     fs::create_directories(dir);
-    setenv("SHADETUBE_DATA_DIR", dir.c_str(), 1);
+    setenv("FADEMUSIC_DATA_DIR", dir.c_str(), 1);
     setenv("XDG_CONFIG_HOME", (dir / "config").c_str(), 1);
     setenv("XDG_DATA_HOME", (dir / "share").c_str(), 1);
     writeHandler(dir);
@@ -941,8 +941,8 @@ int main(int argc, char** argv) {
     st::ThreadPool::setShared(&pool);
     st::Dispatcher::init();
 
-    // A registered application (GNotification needs one); its own id, so a running ShadeTube is not disturbed.
-    GtkApplication* app = gtk_application_new("io.github.shadesofdeath.ShadeTube.DesktopTest", G_APPLICATION_NON_UNIQUE);
+    // A registered application (GNotification needs one); its own id, so a running FadeMusic is not disturbed.
+    GtkApplication* app = gtk_application_new("io.github.sugarsv11.FadeMusic.DesktopTest", G_APPLICATION_NON_UNIQUE);
     UiSide ui;
     GSimpleAction* show = g_simple_action_new("show-window", nullptr);
     g_signal_connect(show, "activate", G_CALLBACK(+[](GSimpleAction*, GVariant*, gpointer p) { ++static_cast<UiSide*>(p)->showWindow; }), &ui);

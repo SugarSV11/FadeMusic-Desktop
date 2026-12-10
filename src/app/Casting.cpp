@@ -631,9 +631,9 @@ void merge(const Device& d) {
     });
 }
 
-// SHADETUBE_CAST_DEVICES: "dlna:<url>;cast:<ip>[:port][=Name]" (dev / tests: these devices and nothing else).
+// FADEMUSIC_CAST_DEVICES: "dlna:<url>;cast:<ip>[:port][=Name]" (dev / tests: these devices and nothing else).
 std::optional<std::vector<std::string>> fixedDevices() {
-    const std::string spec = envString(L"SHADETUBE_CAST_DEVICES");
+    const std::string spec = envString(L"FADEMUSIC_CAST_DEVICES");
     if (spec.empty()) return std::nullopt;
     std::vector<std::string> out;
     for (size_t start = 0; start <= spec.size();) {
@@ -679,7 +679,7 @@ std::vector<Device> findDevices(const std::function<void(const Device&)>& onDevi
         return out;
     }
     ScanOptions o;
-    o.durationMs = static_cast<int>(envInt(L"SHADETUBE_CAST_SCAN_MS", 3000));
+    o.durationMs = static_cast<int>(envInt(L"FADEMUSIC_CAST_SCAN_MS", 3000));
     return discover(o, onDevice);
 }
 
@@ -706,10 +706,10 @@ void lost(const std::shared_ptr<CastOutput>& out, const std::string& why) {
     leaveDevice(false, unreachable);
     if (unreachable)
 #ifdef _WIN32
-        toast(i18n::format(tr(L"{} şarkıyı bu bilgisayardan alamadı: Windows Güvenlik Duvarı'nda ShadeTube'a izin ver"), {name}),
+        toast(i18n::format(tr(L"{} şarkıyı bu bilgisayardan alamadı: Windows Güvenlik Duvarı'nda FadeMusic'a izin ver"), {name}),
               true, true);
 #else
-        toast(i18n::format(tr(L"{} şarkıyı bu bilgisayardan alamadı: bir güvenlik duvarı açıksa ShadeTube'a izin ver"), {name}),
+        toast(i18n::format(tr(L"{} şarkıyı bu bilgisayardan alamadı: bir güvenlik duvarı açıksa FadeMusic'a izin ver"), {name}),
               true, true);
 #endif
     else
@@ -750,7 +750,7 @@ void connectTo(Device d) {
     }
     // The web player's media goes through the phone remote's /media/... route: this server only keeps the items
     // (on loopback, nothing reaches it from the network).
-    std::string bind = d.kind == Kind::Browser ? std::string("127.0.0.1") : envString(L"SHADETUBE_CAST_BIND");
+    std::string bind = d.kind == Kind::Browser ? std::string("127.0.0.1") : envString(L"FADEMUSIC_CAST_BIND");
     if (bind.empty()) bind = localAddressFor(d.ip);
     if (bind.empty()) {
         toast(i18n::format(tr(L"Bu cihaza ağdan ulaşılamıyor: {}"), {toWide(d.name)}), true);
@@ -843,7 +843,7 @@ void refreshPicker() {
     if (g.picker) g.picker->replaceItems(pickerItems());
 }
 
-// SHADETUBE_CAST_DEMO steps (dev).
+// FADEMUSIC_CAST_DEMO steps (dev).
 struct DemoStep {
     std::string name, arg;
 };
@@ -899,7 +899,7 @@ void CALLBACK demoTick(HWND, UINT, UINT_PTR id, DWORD) {
 #endif
 
 void scheduleDemo() {
-    const std::string all = envString(L"SHADETUBE_CAST_DEMO");
+    const std::string all = envString(L"FADEMUSIC_CAST_DEMO");
     for (size_t start = 0; start < all.size();) {
         const size_t end = std::min(all.find(';', start), all.size());
         const std::string step = all.substr(start, end - start);

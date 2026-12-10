@@ -540,7 +540,7 @@ static void testStore() {
 static void testLive() {
     std::printf("live\n");
     auto& c = podcast::Client::shared();
-    c.setUserAgent("ShadeTube-test/1.0 (+https://github.com/shadesofdeath/ShadeTube)");
+    c.setUserAgent("FadeMusic-test/1.0 (+https://github.com/SugarSV11/FadeMusic-Desktop)");
     c.setCacheDir(g_dir / "cache");
     try {
         const auto results = c.search("history", "TR", 10);
@@ -948,7 +948,7 @@ int main(int argc, char** argv) {
     std::error_code ec;
     fs::remove_all(g_dir, ec);
     fs::create_directories(g_dir);
-    st::testenv::setEnv("SHADETUBE_DATA_DIR", g_dir);
+    st::testenv::setEnv("FADEMUSIC_DATA_DIR", g_dir);
     const bool live = argc > 1 && std::string(argv[1]) == "live";
 
     testXml();

@@ -18,7 +18,7 @@ namespace st::app::themes {
 
 // main.cpp, after Fonts::init() and before the windows: the presets and the user's themes, the UI font, the corners,
 // the mode's theme and the accent. A saved theme or font that cannot be used falls back to the default (a toast says
-// so once the app is up). Dev: SHADETUBE_THEME_PRESET=<id> uses that theme for this run (not saved).
+// so once the app is up). Dev: FADEMUSIC_THEME_PRESET=<id> uses that theme for this run (not saved).
 void startup(bool light);
 
 ThemeStore& store();
@@ -53,14 +53,14 @@ int cornerRadius();
 void setCornerRadius(int value);
 // "" = the bundled font. A family that cannot be used keeps the bundled one (false).
 bool setUiFont(const std::wstring& family);
-std::wstring uiFontLabel();   // "Bricolage Grotesque (ShadeTube)" / the family
+std::wstring uiFontLabel();   // "Bricolage Grotesque (FadeMusic)" / the family
 
 // Custom themes. save(): returns the id ("" = failed, toast shown); it becomes its mode's theme.
 std::string saveCustom(gfx::ThemeSpec spec);
 void confirmDelete(const std::string& id);
 void importTheme();                       // open dialog -> validate -> save -> select (posted; toasts)
 void exportTheme(const std::string& id);  // save dialog (posted; toasts)
-// Imports a file without a dialog (dev hook SHADETUBE_THEME_IMPORT, and the open dialog).
+// Imports a file without a dialog (dev hook FADEMUSIC_THEME_IMPORT, and the open dialog).
 void importFile(const std::wstring& path);
 
 // The Ayarlar page rebuilds its rows when the themes change (import / save / delete); set by the Görünüm rows.

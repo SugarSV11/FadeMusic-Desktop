@@ -99,7 +99,7 @@ Color accentFor(const ThemeSpec& t) {
     return gfx::Theme::adaptAccent(base, t.palette.bgBase, t.light);
 }
 
-// A tiny ShadeTube in a theme's colors: sidebar with a selected item, a title, a card with two text lines and the
+// A tiny FadeMusic in a theme's colors: sidebar with a selected item, a title, a card with two text lines and the
 // accent play button, the player bar with its progress line.
 void paintMiniMock(Canvas& c, const Rect& m, const ThemeSpec& t) {
     const auto& p = t.palette;
@@ -759,7 +759,7 @@ class FontRows : public ui::Widget {
 public:
     FontRows() {
         focusable = true;
-        all_.push_back({L"", tr(L"ShadeTube'un yazı tipi")});
+        all_.push_back({L"", tr(L"FadeMusic'un yazı tipi")});
 #ifdef _WIN32
         all_.push_back({gfx::Fonts::segoeFamily(), tr(L"Windows'un yazı tipi")});
 #else
@@ -1125,19 +1125,19 @@ void openEditor(const std::string& id, bool duplicate) {
 
 namespace {
 
-// Dev (screenshots): SHADETUBE_THEME_DIALOG = accent | font | editor:<id> | new:<id> opens that dialog when the rows are
-// first built; SHADETUBE_THEME_IMPORT = <file> imports it then.
+// Dev (screenshots): FADEMUSIC_THEME_DIALOG = accent | font | editor:<id> | new:<id> opens that dialog when the rows are
+// first built; FADEMUSIC_THEME_IMPORT = <file> imports it then.
 void runDevHooks() {
     static bool done = false;
     if (done) return;
     done = true;
     wchar_t buf[512];
-    DWORD n = GetEnvironmentVariableW(L"SHADETUBE_THEME_IMPORT", buf, 512);
+    DWORD n = GetEnvironmentVariableW(L"FADEMUSIC_THEME_IMPORT", buf, 512);
     if (n > 0 && n < 512) {
         const std::wstring file(buf, n);
         Dispatcher::post([file] { themes::importFile(file); });
     }
-    n = GetEnvironmentVariableW(L"SHADETUBE_THEME_DIALOG", buf, 512);
+    n = GetEnvironmentVariableW(L"FADEMUSIC_THEME_DIALOG", buf, 512);
     if (n == 0 || n >= 512) return;
     const std::string v = toUtf8(std::wstring_view(buf, n));
     Dispatcher::post([v] {
@@ -1212,7 +1212,7 @@ void buildThemeStudioRows(ui::Column* c, const std::function<void()>& rebuild) {
     cornerRow->control<CornerRadiusControl>(240.f);
 
     auto* fontRow = c->add<SettingRow>(
-        tr(L"Yazı tipi"), tr(L"Arayüzün yazı tipi: ShadeTube'un kendi yazı tipi, Segoe UI Variable ya da bilgisayarında "
+        tr(L"Yazı tipi"), tr(L"Arayüzün yazı tipi: FadeMusic'un kendi yazı tipi, Segoe UI Variable ya da bilgisayarında "
                              L"kurulu başka bir yazı tipi."));
     auto* font = fontRow->control<Button>(220.f, ButtonKind::Secondary, themes::uiFontLabel(), "chevron-down");
     font->setDropdown(true);

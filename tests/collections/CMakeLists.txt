@@ -1,4 +1,4 @@
-# Playlist files (app/PlaylistIO, standalone): writers and readers of M3U8 / CSV / XSPF / ShadeTube JSON, the CSV
+# Playlist files (app/PlaylistIO, standalone): writers and readers of M3U8 / CSV / XSPF / FadeMusic JSON, the CSV
 # dialects of common Spotify exporters, encodings, relative paths and a large-file timing.
 add_executable(collections_test collections_test.cpp ${CMAKE_SOURCE_DIR}/src/app/PlaylistIO.cpp
                                 ${CMAKE_SOURCE_DIR}/src/app/Links.cpp)

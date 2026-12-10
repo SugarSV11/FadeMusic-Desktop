@@ -248,7 +248,7 @@ struct Controller {
     UINT_PTR timer = 0;
     Phase shown = Phase::Idle;   // the phase sync() last saw (logged transitions)
     double begunAt = 0;
-    bool demo = false;           // SHADETUBE_PREVIEW_DEMO: synthetic presses (no physical button to watch)
+    bool demo = false;           // FADEMUSIC_PREVIEW_DEMO: synthetic presses (no physical button to watch)
     int buttonUpTicks = 0;
 
     bool begin(const PreviewHit& hit, Trigger trigger, gfx::Point anchor);
@@ -378,7 +378,7 @@ void applyTouchHold(ui::Window* w) {
     // Linux: GTK gives a held finger to the app as a held pointer; no press-and-hold to turn off.
 }
 
-// ---- SHADETUBE_PREVIEW_DEMO (dev): "<action>@<ms>[=<x>,<y>];…": hold (left press at window DIPs, kept down), up,
+// ---- FADEMUSIC_PREVIEW_DEMO (dev): "<action>@<ms>[=<x>,<y>];…": hold (left press at window DIPs, kept down), up,
 // click (press + release), rclick (the context menu), move (with the button down), key (the "Önizle" action), esc.
 // For checks without a physical mouse (log + --screenshot).
 struct DemoStep {
@@ -429,7 +429,7 @@ void runDemoStep(const DemoStep& s) {
 
 void scheduleDemo() {
     wchar_t buf[1024] = {};
-    if (GetEnvironmentVariableW(L"SHADETUBE_PREVIEW_DEMO", buf, 1024) == 0) return;
+    if (GetEnvironmentVariableW(L"FADEMUSIC_PREVIEW_DEMO", buf, 1024) == 0) return;
     const std::string spec = toUtf8(buf);
     size_t i = 0;
     while (i < spec.size()) {

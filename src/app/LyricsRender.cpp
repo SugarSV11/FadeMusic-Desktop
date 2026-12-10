@@ -73,10 +73,10 @@ const gfx::TextShape* readyShape(Canvas& c, gfx::Text& text, gfx::TextShape& sha
     layout = text.layout(width);
     if (!layout) return nullptr;
 #ifdef _WIN32
-    // Dev: SHADETUBE_LYRICS_SHAPES=0 draws the lines as text (A/B of quality and cost).
+    // Dev: FADEMUSIC_LYRICS_SHAPES=0 draws the lines as text (A/B of quality and cost).
     static const bool shapes = [] {
         wchar_t v[8] = {};
-        return GetEnvironmentVariableW(L"SHADETUBE_LYRICS_SHAPES", v, 8) == 0 || v[0] != L'0';
+        return GetEnvironmentVariableW(L"FADEMUSIC_LYRICS_SHAPES", v, 8) == 0 || v[0] != L'0';
     }();
     if (!shapes) return nullptr;
     const float px = c.scale();

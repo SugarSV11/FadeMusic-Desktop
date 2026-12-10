@@ -3,7 +3,7 @@
 //               zero-filling it, leaving only the .tmp of a save; a damaged file is set aside as .corrupt (never saved
 //               over) and reported once; a locked file is left alone; tickets keep an older save from landing last
 //               (threads racing); keepOld=false
-//   settings  : core/Settings through it (SHADETUBE_DATA_DIR = the temp folder)
+//   settings  : core/Settings through it (FADEMUSIC_DATA_DIR = the temp folder)
 //   names     : core/FileName - cut before the trim, never inside an emoji, reserved names, a trailing space at 80
 //   records   : app/DownloadRecords - downloads.json keeps the user's queued songs (not the sync's), shared files,
 //               a 0.12 record whose name ends in half an emoji (U+FFFD) is found again
@@ -498,12 +498,12 @@ static void testTiming(const fs::path& dir) {
 int main() {
     st::testenv::utf8Console();
     // Per process: parallel runs (several checkouts) must not delete each other's files.
-    const fs::path dir = st::testenv::tempDir() / (L"shadetube_userdata_test_" + std::to_wstring(st::testenv::pid()));
+    const fs::path dir = st::testenv::tempDir() / (L"fademusic_userdata_test_" + std::to_wstring(st::testenv::pid()));
     std::error_code ec;
     fs::remove_all(dir, ec);
     fs::create_directories(dir / L"profile", ec);
     // The settings file of this run (core/Paths reads it once, before anything else asks).
-    st::testenv::setEnv("SHADETUBE_DATA_DIR", dir / L"profile");
+    st::testenv::setEnv("FADEMUSIC_DATA_DIR", dir / L"profile");
 
     testSafeFile(dir);
     testSettings(dir / L"profile");

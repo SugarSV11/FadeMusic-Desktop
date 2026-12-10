@@ -730,11 +730,11 @@ std::wstring safeFileName(std::wstring w) {
     return w;
 }
 
-// The .lrc save dialog owned by the main window. Dev / tests: SHADETUBE_LYRICS_EXPORT=<file> answers it. Modal: call
+// The .lrc save dialog owned by the main window. Dev / tests: FADEMUSIC_LYRICS_EXPORT=<file> answers it. Modal: call
 // it posted, outside a widget event. Empty = cancelled.
 fs::path askLrcFile(const std::wstring& name) {
     wchar_t dev[MAX_PATH] = {};
-    if (GetEnvironmentVariableW(L"SHADETUBE_LYRICS_EXPORT", dev, MAX_PATH) > 0) return dev;
+    if (GetEnvironmentVariableW(L"FADEMUSIC_LYRICS_EXPORT", dev, MAX_PATH) > 0) return dev;
 #ifndef _WIN32
     ui::filedialog::Options o;
     o.title = tr(L"Sözleri .lrc olarak dışa aktar");

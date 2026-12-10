@@ -23,7 +23,7 @@ using detail::kTag;
 using Clock = std::chrono::steady_clock;
 
 // Where requests go for a named mode without a usable address: a name that never resolves (RFC 6761), so they fail.
-constexpr char kUnavailable[] = "http://shadetube-proxy-unavailable.invalid:9";
+constexpr char kUnavailable[] = "http://fademusic-proxy-unavailable.invalid:9";
 
 // "Yerel adresleri atla" for libcurl's own matching (redirects): the private suffixes and address ranges of
 // isLocalName(). Dotless names are judged per request from the URL (CURLOPT_NOPROXY has no pattern for them).

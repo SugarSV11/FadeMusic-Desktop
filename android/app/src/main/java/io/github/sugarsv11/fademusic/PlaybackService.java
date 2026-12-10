@@ -1,4 +1,4 @@
-package io.github.shadesofdeath.shadetube;
+package io.github.sugarsv11.fademusic;
 
 // Keeps the app's process in the foreground while music plays (Media.java), with the media notification: Android
 // stops background apps otherwise. Paused, it leaves the foreground and keeps the notification.

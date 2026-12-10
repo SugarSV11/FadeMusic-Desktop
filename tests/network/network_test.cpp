@@ -253,7 +253,7 @@ void testGetLimited(Server& server) {
 void testPodcasts(Server& server, const fs::path& dir) {
     std::printf("[podcasts: feeds, enclosures and downloads without allowLocal]\n");
     podcast::Client client;
-    client.setUserAgent("ShadeTube-test");
+    client.setUserAgent("FadeMusic-test");
     client.setPublicUrlCheck(testPublic);
     const int hits = server.secretHits();
 

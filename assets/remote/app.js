@@ -1,4 +1,4 @@
-// ShadeTube phone remote. Served by the app itself (app/RemoteControl); nothing to install.
+// FadeMusic phone remote. Served by the app itself (app/RemoteControl); nothing to install.
 //
 // Pairing: the QR code opens /#p=<code> (or the code is typed / pasted); the page trades the secret once for its own device token (POST /api/pair)
 // and keeps that in localStorage. Every API call carries it. State comes as Server-Sent Events over fetch (so the
@@ -11,7 +11,7 @@
 // its <audio> element does (webStatus), and the answer brings an item it missed.
 'use strict';
 (() => {
-  const TOKEN_KEY = 'shadetube.remote.token';
+  const TOKEN_KEY = 'fademusic.remote.token';
   const root = document.getElementById('root');
 
   // ---- small helpers ----------------------------------------------------------------------------------------------
@@ -257,7 +257,7 @@
   // ---- web player ---------------------------------------------------------------------------------------------------
   function sessionGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
   function sessionSet(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } }
-  const WEB_TAB_KEY = 'shadetube.web.tab', WEB_ON_KEY = 'shadetube.web.on';
+  const WEB_TAB_KEY = 'fademusic.web.tab', WEB_ON_KEY = 'fademusic.web.on';
   // The tab's id survives a reload (sessionStorage), so the PC hands the same tab what plays again.
   const webTab = sessionGet(WEB_TAB_KEY) || (() => {
     const b = new Uint8Array(12);
@@ -1246,7 +1246,7 @@
       const j = await r.json();
       S = j.s || {};
       if (j.lang) document.documentElement.lang = j.lang;
-      document.title = 'ShadeTube · ' + t('title');
+      document.title = 'FadeMusic · ' + t('title');
     } catch (e) { /* the page still works with empty texts */ }
     const m = /[#&]p=([A-Za-z0-9_-]{8,64})/.exec(location.hash);
     if (m) {

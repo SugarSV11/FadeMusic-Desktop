@@ -52,7 +52,7 @@ public:
     // S_OK, or why the device is gone (GetDeviceRemovedReason; the dev hook's simulated removal too).
     HRESULT removedReason() const;
     static bool isLossCode(HRESULT hr);
-    // Dev (SHADETUBE_GPU_LOSS=<point>[:<n>][,...], docs/DEVELOPMENT.md 5.4): the n-th time (default the first) a point is
+    // Dev (FADEMUSIC_GPU_LOSS=<point>[:<n>][,...], docs/DEVELOPMENT.md 5.4): the n-th time (default the first) a point is
     // reached, the device acts as removed from then on until it is recreated: that call and every later one on the
     // device fail with DXGI_ERROR_DEVICE_REMOVED, removedReason() says so. Points: resize (ResizeBuffers), create (a
     // swap chain is created: the first frame, a window shown from the tray or from behind the mini player), present.

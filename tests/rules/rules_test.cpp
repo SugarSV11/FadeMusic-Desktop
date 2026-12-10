@@ -160,7 +160,7 @@ void testJson() {
     d.limitValue = 90;
     d.sources = Liked | LocalFiles | History;
     const auto j = toJson(d);
-    CHECK(j.value("shadetube.rulelist", 0) == 1);
+    CHECK(j.value("fademusic.rulelist", 0) == 1);
     const auto back = fromJson(nlohmann::json::parse(j.dump()));
     CHECK(back.has_value() && *back == d);
     // Every field and operator name maps back.
@@ -171,10 +171,10 @@ void testJson() {
     std::string err;
     CHECK(!fromJson(nlohmann::json::array(), &err) && !err.empty());
     CHECK(!fromJson(nlohmann::json{{"name", "x"}}, &err));                     // not ours
-    CHECK(!fromJson(nlohmann::json{{"shadetube.rulelist", 2}}, &err));         // newer
-    CHECK(!fromJson(nlohmann::json{{"shadetube.playlist", 1}}, &err));         // a playlist file
+    CHECK(!fromJson(nlohmann::json{{"fademusic.rulelist", 2}}, &err));         // newer
+    CHECK(!fromJson(nlohmann::json{{"fademusic.playlist", 1}}, &err));         // a playlist file
     int dropped = 0;
-    const auto odd = fromJson(nlohmann::json::parse(R"({"shadetube.rulelist":1,"name":"  x  ","match":"maybe",
+    const auto odd = fromJson(nlohmann::json::parse(R"({"fademusic.rulelist":1,"name":"  x  ","match":"maybe",
         "groups":[{"rules":[{"field":"mood","op":"is","text":"happy"},{"field":"bpm","op":"contains","text":"1"},
                             {"field":"plays","op":"lt","a":"many"},{"field":"title","op":"contains","text":42},
                             {"field":"year","op":"gt","a":1e300}]},"nope",{"rules":"x"}],

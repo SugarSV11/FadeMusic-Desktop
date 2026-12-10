@@ -7,7 +7,7 @@
 //                                    SoundCloud on its own for a few well-known tracks
 //   ytstreams_test soak <id> <s>   resolve (and check) one video every 2 s for <s> seconds: how often YouTube refuses
 // Prints the source of every stream (YouTube: the innertube client from googlevideo's `c=`). Runs in its own profile:
-// SHADETUBE_DATA_DIR = <exe dir>\ytstreams-profile-<pid> (removed at the end).
+// FADEMUSIC_DATA_DIR = <exe dir>\ytstreams-profile-<pid> (removed at the end).
 #include "audio/Decoder.h"
 #include "audio/ProgressiveBuffer.h"
 #include "core/Http.h"
@@ -289,10 +289,10 @@ int main(int argc, char** argv) {
     wchar_t exe[MAX_PATH];
     GetModuleFileNameW(nullptr, exe, MAX_PATH);
     fs::path profile;
-    if (!GetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", nullptr, 0)) {
+    if (!GetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", nullptr, 0)) {
         profile = fs::path(exe).parent_path() / (L"ytstreams-profile-" + std::to_wstring(GetCurrentProcessId()));
         fs::create_directories(profile);
-        SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", profile.c_str());
+        SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", profile.c_str());
     }
     st::log::init();
     CoInitializeEx(nullptr, COINIT_MULTITHREADED);

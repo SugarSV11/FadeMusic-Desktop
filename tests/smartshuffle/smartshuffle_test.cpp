@@ -8,7 +8,7 @@
 //      keep their flag, dropRecommendations() takes only the upcoming ones out for good (a reshuffle doesn't bring them
 //      back, the playing one stays), clearRecommended() turns one into an ordinary item, and the session keeps the flag.
 //   smartshuffle_test
-// Runs in a temporary profile (SHADETUBE_DATA_DIR) and needs an audio output device for part 2 (Linux: the null
+// Runs in a temporary profile (FADEMUSIC_DATA_DIR) and needs an audio output device for part 2 (Linux: the null
 // backend of tools/run-linux-tests.sh does).
 #include "app/SmartMix.h"
 #include "core/Dispatcher.h"
@@ -333,11 +333,11 @@ void testPlayer(const fs::path& tmp) {
 
 int main() {
     st::testenv::utf8Console();
-    const fs::path tmp = st::testenv::tempDir() / ("shadetube_smartshuffle_test_" + std::to_string(st::testenv::pid()));
+    const fs::path tmp = st::testenv::tempDir() / ("fademusic_smartshuffle_test_" + std::to_string(st::testenv::pid()));
     std::error_code ec;
     fs::remove_all(tmp, ec);
     fs::create_directories(tmp / L"profile");
-    st::testenv::setEnv("SHADETUBE_DATA_DIR", tmp / L"profile");   // never the user's profile
+    st::testenv::setEnv("FADEMUSIC_DATA_DIR", tmp / L"profile");   // never the user's profile
     testKeys();
     testCandidates();
     testInsertionPoints();

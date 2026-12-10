@@ -3,18 +3,18 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key><string>en</string>
-    <key>CFBundleExecutable</key><string>shadetube</string>
-    <key>CFBundleIdentifier</key><string>io.github.shadesofdeath.ShadeTube</string>
-    <key>CFBundleName</key><string>ShadeTube</string>
-    <key>CFBundleDisplayName</key><string>ShadeTube</string>
+    <key>CFBundleExecutable</key><string>fademusic</string>
+    <key>CFBundleIdentifier</key><string>io.github.sugarsv11.FadeMusic</string>
+    <key>CFBundleName</key><string>FadeMusic</string>
+    <key>CFBundleDisplayName</key><string>FadeMusic</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>@VERSION@</string>
     <key>CFBundleVersion</key><string>@VERSION@</string>
-    <key>CFBundleIconFile</key><string>ShadeTube</string>
+    <key>CFBundleIconFile</key><string>FadeMusic</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.music</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSMicrophoneUsageDescription</key><string>Song recognition listens to the room through the microphone.</string>
-    <key>NSAudioCaptureUsageDescription</key><string>Song recognition listens to what this Mac plays (not ShadeTube itself).</string>
+    <key>NSAudioCaptureUsageDescription</key><string>Song recognition listens to what this Mac plays (not FadeMusic itself).</string>
 </dict>
 </plist>

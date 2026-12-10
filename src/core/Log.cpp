@@ -91,10 +91,10 @@ void init() {
     std::lock_guard lock(g_mutex);
     if (isOpen()) return;
     const auto dir = paths::logDir();
-    const auto path = dir / L"shadetube.log";
+    const auto path = dir / L"fademusic.log";
     std::error_code ec;
     if (std::filesystem::exists(path, ec) && std::filesystem::file_size(path, ec) > 2 * 1024 * 1024)
-        std::filesystem::rename(path, dir / L"shadetube.old.log", ec);
+        std::filesystem::rename(path, dir / L"fademusic.old.log", ec);
     // Shared: an instance started while the previous one is still finishing its workers (the single-instance mutex is
     // released as soon as the windows close) must still get a log. Appending: each write goes to the end.
 #ifdef _WIN32
@@ -148,10 +148,10 @@ void write(Level level, std::string_view tag, std::string_view message) {
     static const bool toStderr = isatty(STDERR_FILENO) != 0;
     if (toStderr) std::fwrite(line.data(), 1, line.size(), stderr);
 #ifdef __ANDROID__
-    // logcat (adb logcat -s ShadeTube), as the terminal on a desktop.
+    // logcat (adb logcat -s FadeMusic), as the terminal on a desktop.
     static constexpr int kPriority[] = {ANDROID_LOG_DEBUG, ANDROID_LOG_INFO, ANDROID_LOG_WARN, ANDROID_LOG_ERROR};
     const int lv = static_cast<int>(level);
-    __android_log_print(lv >= 0 && lv < 4 ? kPriority[lv] : ANDROID_LOG_INFO, "ShadeTube", "%-8.*s %.*s",
+    __android_log_print(lv >= 0 && lv < 4 ? kPriority[lv] : ANDROID_LOG_INFO, "FadeMusic", "%-8.*s %.*s",
                         static_cast<int>(tag.size()), tag.data(), static_cast<int>(message.size()), message.data());
 #endif
 #endif

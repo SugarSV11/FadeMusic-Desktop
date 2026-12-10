@@ -28,9 +28,9 @@ namespace {
 constexpr char kMagic[8] = {'S', 'T', 'S', 'E', 'T', 'U', 'P', '1'};
 constexpr uint32_t kFormat = 1;
 constexpr uint32_t kMaxFiles = 64, kMaxName = 128, kMaxVersion = 64;
-constexpr uint64_t kMaxTotal = 1ull << 30;   // 1 GB: far beyond any ShadeTube, small enough to refuse garbage
+constexpr uint64_t kMaxTotal = 1ull << 30;   // 1 GB: far beyond any FadeMusic, small enough to refuse garbage
 
-[[noreturn]] void damaged() { throw std::runtime_error(toUtf8(tr(L"Kurulum paketi bozuk. ShadeTube'u yeniden indir."))); }
+[[noreturn]] void damaged() { throw std::runtime_error(toUtf8(tr(L"Kurulum paketi bozuk. FadeMusic'u yeniden indir."))); }
 [[noreturn]] void fail(std::wstring_view message) { throw std::runtime_error(toUtf8(message)); }
 
 void put32(std::string& s, uint32_t v) {

@@ -14,7 +14,7 @@
 //            pipelined, slow (408) and oversized requests, the event stream (initial state, broadcasts, ticks,
 //            heartbeats, closing), revocation, ports in use, stop
 //
-// Offline. Everything runs in a per-process temp folder (SHADETUBE_DATA_DIR points there too).
+// Offline. Everything runs in a per-process temp folder (FADEMUSIC_DATA_DIR points there too).
 #include "app/RemoteApi.h"
 #include "app/RemoteAuth.h"
 #include "app/RemoteHttp.h"
@@ -603,7 +603,7 @@ static void testState() {
     CHECK(mapped.empty());   // https covers pass straight through
 
     // A local file's cover goes through the mapper; anything else that isn't http(s) too.
-    t.album.images = {{"file:///C:/Users/x/AppData/Local/ShadeTube/cache/local-covers/a.jpg", 0, 0}};
+    t.album.images = {{"file:///C:/Users/x/AppData/Local/FadeMusic/cache/local-covers/a.jpg", 0, 0}};
     s.live = false;
     const json k = json::parse(stateJson(s, covers), nullptr, false);
     CHECK(k["track"]["cover"] == "/api/cover/0123456789abcdef" && mapped.size() == 2);
@@ -1092,17 +1092,17 @@ int main(int argc, char** argv) {
     SetConsoleOutputCP(CP_UTF8);
     wchar_t tmp[MAX_PATH];
     GetTempPathW(MAX_PATH, tmp);
-    g_dir = fs::path(tmp) / (L"shadetube_remote_test_" + std::to_wstring(GetCurrentProcessId()));   // runs may overlap
+    g_dir = fs::path(tmp) / (L"fademusic_remote_test_" + std::to_wstring(GetCurrentProcessId()));   // runs may overlap
 #else
-    g_dir = fs::temp_directory_path() / ("shadetube_remote_test_" + std::to_string(GetCurrentProcessId()));
+    g_dir = fs::temp_directory_path() / ("fademusic_remote_test_" + std::to_string(GetCurrentProcessId()));
 #endif
     std::error_code ec;
     fs::remove_all(g_dir, ec);
     fs::create_directories(g_dir, ec);
 #ifdef _WIN32
-    SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", g_dir.c_str());   // logs never reach the real profile
+    SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", g_dir.c_str());   // logs never reach the real profile
 #else
-    setenv("SHADETUBE_DATA_DIR", g_dir.c_str(), 1);   // logs and the data key never reach the real profile / keyring
+    setenv("FADEMUSIC_DATA_DIR", g_dir.c_str(), 1);   // logs and the data key never reach the real profile / keyring
 #endif
 
     const std::string only = argc > 1 ? argv[1] : "";

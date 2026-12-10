@@ -233,9 +233,9 @@ MatchService::MatchService(yte::YoutubeClient client) : client_(std::move(client
     alt_.setHealthFile(paths::cacheDir() / L"altsource-health.json");
     setAltSource(s.altSource, s.altSourceInstance);
     soundCloudOn_ = s.altSoundCloud;
-    if (const char* force = std::getenv("SHADETUBE_FORCE_ALT"); force && force[0] == '1') {
+    if (const char* force = std::getenv("FADEMUSIC_FORCE_ALT"); force && force[0] == '1') {
         forceAlt_ = true;
-        ST_LOG_WARN("youtube", "SHADETUBE_FORCE_ALT: YoutubeExplode is bypassed while a backup source is set");
+        ST_LOG_WARN("youtube", "FADEMUSIC_FORCE_ALT: YoutubeExplode is bypassed while a backup source is set");
     }
 }
 

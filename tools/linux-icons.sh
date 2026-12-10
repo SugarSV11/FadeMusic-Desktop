@@ -5,7 +5,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SVG="$ROOT/assets/logo/app-icon.svg"
-ID=io.github.shadesofdeath.ShadeTube
+ID=io.github.sugarsv11.FadeMusic
 OUT="$ROOT/packaging/linux/icons/hicolor"
 rm -rf "$OUT"
 mkdir -p "$OUT/scalable/apps"

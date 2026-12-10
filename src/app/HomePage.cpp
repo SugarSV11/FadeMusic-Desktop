@@ -570,7 +570,7 @@ void addRecentShelf(ui::Column* c) {
     }
 }
 
-// Dev (SHADETUBE_HOME_DEMO=<steps>, docs 5.4): "scroll:<dips>" scrolls the page, "shelf:<n>[@<k>]" glides shelf k
+// Dev (FADEMUSIC_HOME_DEMO=<steps>, docs 5.4): "scroll:<dips>" scrolls the page, "shelf:<n>[@<k>]" glides shelf k
 // (0 = the first that scrolls) by n pages, once the page is built. For screenshots of the lower sections and a
 // scrolled shelf.
 struct HomeDemo {
@@ -583,7 +583,7 @@ HomeDemo homeDemo() {
     static const HomeDemo demo = [] {
         HomeDemo d;
         wchar_t buf[128] = {};
-        if (GetEnvironmentVariableW(L"SHADETUBE_HOME_DEMO", buf, 128) == 0) return d;
+        if (GetEnvironmentVariableW(L"FADEMUSIC_HOME_DEMO", buf, 128) == 0) return d;
         const std::string spec = toUtf8(buf);
         size_t pos = 0;
         while (pos <= spec.size()) {
@@ -632,7 +632,7 @@ private:
     home::Sections* beginSections(ui::Column* c) {
         sections_ = c->add<home::Sections>();
         home::addPinnedShelf(sections_->add(homelayout::kPinnedShelf, tr(L"Sabitlenenler")), resolveContext);
-        home::addSupportCard(sections_->addAfterFirst("support", tr(L"ShadeTube'a destek ol")));
+        home::addSupportCard(sections_->addAfterFirst("support", tr(L"FadeMusic'a destek ol")));
         return sections_;
     }
     void finishSections() {
@@ -957,7 +957,7 @@ private:
                           std::vector<Album>(d.trendingAlbums.begin() + 5, d.trendingAlbums.end()));
     }
 
-    // Dev (SHADETUBE_HOME_DEMO): once, after the page has its content.
+    // Dev (FADEMUSIC_HOME_DEMO): once, after the page has its content.
     void applyDemo() {
         const HomeDemo demo = homeDemo();
         if (!demo.any() || demoDone_) return;

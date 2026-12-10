@@ -154,7 +154,7 @@ void TitleBar::paint(Canvas& c) {
     if (!nowPlaying_) {
         // The mark in the accent (it follows the playing song's cover, cross-fading with the rest of the UI).
         c.iconRecolored("logo/logo-mark", {r.x + lead + 16, r.y + 11, 18, 18}, Color::rgb(winshell::kLogoAccent), accent().base);
-        c.text(L"ShadeTube", type::body.withSize(13).withWeight(700), {r.x + lead + 42, r.y, 90, r.h}, col.fgPrimary,
+        c.text(L"FadeMusic", type::body.withSize(13).withWeight(700), {r.x + lead + 42, r.y, 90, r.h}, col.fgPrimary,
                gfx::TextAlign::Leading, gfx::VAlign::Center);
         // The catalog tag ("AÇIK KATALOG · <NAME>") is the catalog chip, a child (app/Accounts).
     } else {
@@ -2344,9 +2344,9 @@ Shell::Shell() {
     const auto& s = Settings::get();
     sideW_ = std::clamp(s.sidebarWidth, kSideMin, kSideMax);
     sideCollapsed_ = s.sidebarCollapsed;
-    // Dev: SHADETUBE_SIDEBAR_W=<DIPs> | rail for this run (screenshots); nothing is saved.
+    // Dev: FADEMUSIC_SIDEBAR_W=<DIPs> | rail for this run (screenshots); nothing is saved.
     wchar_t dev[16] = {};
-    if (GetEnvironmentVariableW(L"SHADETUBE_SIDEBAR_W", dev, 16) > 0) {
+    if (GetEnvironmentVariableW(L"FADEMUSIC_SIDEBAR_W", dev, 16) > 0) {
         sideDevOverride_ = true;
         sideCollapsed_ = std::wstring_view(dev) == L"rail";
         if (!sideCollapsed_) sideW_ = std::clamp(static_cast<float>(_wtof(dev)), kSideMin, kSideMax);

@@ -1,6 +1,6 @@
 #pragma once
-// System tray (notification area) icon: app icon + "ShadeTube / <track>" tooltip, left click restores the app,
-// right click opens a native Turkish menu (Oynat/Duraklat, Sonraki, Önceki, Gizli oturum, ShadeTube'a destek ol, ShadeTube'u göster,
+// System tray (notification area) icon: app icon + "FadeMusic / <track>" tooltip, left click restores the app,
+// right click opens a native Turkish menu (Oynat/Duraklat, Sonraki, Önceki, Gizli oturum, FadeMusic'a destek ol, FadeMusic'u göster,
 // Çıkış).
 //
 // The icon lives for the whole app lifetime (not only while the window is hidden): with the mini player open
@@ -41,7 +41,7 @@ public:
 
     bool added() const { return added_; }
     // The desktop shows tray icons at all (Ayarlar hides the tray options when not). Windows: the notification area is
-    // always there. Linux: a StatusNotifierWatcher with a host took a ShadeTube tray icon (stock GNOME has none).
+    // always there. Linux: a StatusNotifierWatcher with a host took a FadeMusic tray icon (stock GNOME has none).
 #ifdef _WIN32
     static bool shownInDesktop() { return true; }
 #else

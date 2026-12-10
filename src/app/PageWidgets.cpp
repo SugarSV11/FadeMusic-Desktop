@@ -686,12 +686,12 @@ void ScrollPage::restoreScroll(float y) {
 void ScrollPage::contentReady() {
     built_ = true;
     scroll_->contentChanged();
-    // Dev (docs/DEVELOPMENT.md 5.4): SHADETUBE_HEADER_SCROLL=<dips> opens pages with a collapsing header scrolled that
+    // Dev (docs/DEVELOPMENT.md 5.4): FADEMUSIC_HEADER_SCROLL=<dips> opens pages with a collapsing header scrolled that
     // far once their content is first built (screenshots of the collapse).
     if (!devScrolled_ && collapse_ && collapse_->header()) {
         devScrolled_ = true;
         wchar_t buf[32]{};
-        if (GetEnvironmentVariableW(L"SHADETUBE_HEADER_SCROLL", buf, 32) > 0) {
+        if (GetEnvironmentVariableW(L"FADEMUSIC_HEADER_SCROLL", buf, 32) > 0) {
             const float y = static_cast<float>(_wtof(buf));
             if (y > 0) pendingScroll_ = y;
         }

@@ -1,4 +1,4 @@
-package io.github.shadesofdeath.shadetube;
+package io.github.sugarsv11.fademusic;
 
 // Whether the sound goes to something personal (wired / USB headphones or a headset, Bluetooth audio) or out loud, for
 // src/app/AudioFocus_android.cpp: unplugging pauses playback like on the desktop (Settings: pause on device loss).

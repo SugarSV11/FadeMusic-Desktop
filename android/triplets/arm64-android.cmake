@@ -1,4 +1,4 @@
-# arm64-v8a, Android 10 (API 29) and newer; static libraries, linked into libshadetube.so.
+# arm64-v8a, Android 10 (API 29) and newer; static libraries, linked into libfademusic.so.
 set(VCPKG_TARGET_ARCHITECTURE arm64)
 set(VCPKG_CRT_LINKAGE dynamic)
 set(VCPKG_LIBRARY_LINKAGE static)

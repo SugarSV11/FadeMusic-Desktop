@@ -257,11 +257,11 @@ static void testLegacy(const fs::path& tmp) {
 
 int main() {
     st::testenv::utf8Console();
-    const fs::path tmp = st::testenv::tempDir() / ("shadetube-spotifyexport-" + std::to_string(st::testenv::pid()));
+    const fs::path tmp = st::testenv::tempDir() / ("fademusic-spotifyexport-" + std::to_string(st::testenv::pid()));
     std::error_code ec;
     fs::remove_all(tmp, ec);
     fs::create_directories(tmp);
-    st::testenv::setEnv("SHADETUBE_DATA_DIR", tmp / "data");
+    st::testenv::setEnv("FADEMUSIC_DATA_DIR", tmp / "data");
 
     testParse();
     testLocalSong();

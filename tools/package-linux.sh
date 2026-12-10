@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Builds ShadeTube's Linux release packages into dist/ (docs/DEVELOPMENT.md 3.87 and 6):
-#   shadetube_<ver>-1.<distro><release>_amd64.deb   CPack (version 1~<distro><release>), dependencies from dpkg-shlibdeps (fits that distro release)
-#   shadetube-<ver>-1.x86_64.rpm                     only with --rpm: CPack on this (Debian-family) build, so its requires
+# Builds FadeMusic's Linux release packages into dist/ (docs/DEVELOPMENT.md 3.87 and 6):
+#   fademusic_<ver>-1.<distro><release>_amd64.deb   CPack (version 1~<distro><release>), dependencies from dpkg-shlibdeps (fits that distro release)
+#   fademusic-<ver>-1.x86_64.rpm                     only with --rpm: CPack on this (Debian-family) build, so its requires
 #                                                    carry Debian sonames: no Fedora installs it; not a release file
-#   ShadeTube-<ver>-x86_64.AppImage                  linuxdeploy; its own minimal FFmpeg, GTK / WebKitGTK from the system
-#   ShadeTube-<ver>-x86_64.flatpak                   flatpak-builder (GNOME runtime), single-file bundle
+#   FadeMusic-<ver>-x86_64.AppImage                  linuxdeploy; its own minimal FFmpeg, GTK / WebKitGTK from the system
+#   FadeMusic-<ver>-x86_64.flatpak                   flatpak-builder (GNOME runtime), single-file bundle
 # and a .sha256 next to each, plus a "sha256: <hex>  <file>" line per file on stdout (for the release notes).
 #
 # Usage: tools/package-linux.sh [--deb] [--rpm] [--appimage] [--flatpak] [--all] [options]
@@ -12,7 +12,7 @@
 #   --build-dir DIR   Release build folder (default build/linux-release; the AppImage uses DIR-appimage)
 #   --out DIR         output folder (default dist)
 #   --skip-build      reuse the build folders as they are
-#   --tools DIR       download / build cache: linuxdeploy, FFmpeg (default ~/.cache/shadetube-packaging)
+#   --tools DIR       download / build cache: linuxdeploy, FFmpeg (default ~/.cache/fademusic-packaging)
 #   --jobs N          parallel build jobs (default 8)
 #   ST_DEB_RELEASE    environment: the .deb's revision (default 1~<os-release ID><VERSION_ID>, e.g. 1~ubuntu24.04;
 #                     a derivative builds for its Ubuntu base with ST_DEB_RELEASE=1~ubuntu26.04)
@@ -25,7 +25,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD="$ROOT/build/linux-release"
 OUT="$ROOT/dist"
-TOOLS="${XDG_CACHE_HOME:-$HOME/.cache}/shadetube-packaging"
+TOOLS="${XDG_CACHE_HOME:-$HOME/.cache}/fademusic-packaging"
 JOBS=8
 SKIP_BUILD=0
 WANT=()
@@ -46,10 +46,10 @@ done
 [ ${#WANT[@]} -gt 0 ] || WANT=(deb appimage)
 want() { [[ " ${WANT[*]} " == *" $1 "* ]]; }
 
-VERSION="$(sed -nE 's/^project\(ShadeTube VERSION ([0-9.]+).*/\1/p' "$ROOT/CMakeLists.txt")"
+VERSION="$(sed -nE 's/^project\(FadeMusic VERSION ([0-9.]+).*/\1/p' "$ROOT/CMakeLists.txt")"
 [ -n "$VERSION" ] || { echo "no version in CMakeLists.txt" >&2; exit 1; }
 DISTRO="$(. /etc/os-release && echo "${ID:-linux}${VERSION_ID:-}")"   # ubuntu24.04 (a subshell: it sets VERSION too)
-APP_ID=io.github.shadesofdeath.ShadeTube
+APP_ID=io.github.sugarsv11.FadeMusic
 mkdir -p "$OUT" "$TOOLS"
 log() { printf '\n== %s\n' "$*"; }
 PRODUCED=()
@@ -95,7 +95,7 @@ if want deb || want rpm; then
     if want deb; then
         log ".deb"
         (cd "$BUILD" && cpack -G DEB -B "$BUILD/_packages")
-        f="$(ls -t "$BUILD"/_packages/shadetube_*.deb | head -1)"
+        f="$(ls -t "$BUILD"/_packages/fademusic_*.deb | head -1)"
         # The file is named as GitHub stores a release asset ('~' becomes '.'), so the name in the notes, the
         # .sha256 and the download agree; the package's own version keeps its '~' (1~ubuntu24.04 sorts before 1).
         n="$(basename "$f" | tr '~' '.')"
@@ -106,7 +106,7 @@ if want deb || want rpm; then
         if command -v rpmbuild >/dev/null; then
             log ".rpm"
             (cd "$BUILD" && cpack -G RPM -B "$BUILD/_packages")
-            f="$(ls -t "$BUILD"/_packages/shadetube-*.rpm | head -1)"
+            f="$(ls -t "$BUILD"/_packages/fademusic-*.rpm | head -1)"
             cp "$f" "$OUT/"; PRODUCED+=("$OUT/$(basename "$f")")
             rpm -qp --requires "$f" 2>/dev/null | grep -v '^rpmlib' | head -40 || true
         else
@@ -205,8 +205,8 @@ if want appimage; then
     fi
     PKG_CONFIG_PATH="$FFPREFIX/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" cmake --build "$ABUILD" -j "$JOBS"
     # libjpeg linked in and private (build_libjpeg): no libjpeg.so needed, no jpeg_* exported.
-    if readelf -d "$ABUILD/bin/shadetube" 2>/dev/null | grep -q 'NEEDED.*libjpeg' ||
-       nm -D --defined-only "$ABUILD/bin/shadetube" | grep -q ' jpeg_'; then
+    if readelf -d "$ABUILD/bin/fademusic" 2>/dev/null | grep -q 'NEEDED.*libjpeg' ||
+       nm -D --defined-only "$ABUILD/bin/fademusic" | grep -q ' jpeg_'; then
         echo "the AppImage binary still uses or exports libjpeg" >&2; exit 1
     fi
     log "AppImage"
@@ -227,8 +227,8 @@ if want appimage; then
     # (libicuuc.so.74 on Ubuntu 24.04, 76+ later) and so do its symbols (u_strlen_74), so it lives next to the system's
     # own that other libraries load. A library under the same soname as the system's would not: the process loads one
     # libjpeg.so.8, and the system's GTK and libtiff would get the bundled one (issue #7; libjpeg is linked in instead).
-    patchelf --set-rpath '$ORIGIN/../lib' "$APPDIR/usr/bin/shadetube"
-    mapfile -t extra < <(ldd "$APPDIR/usr/bin/shadetube" | awk '$1 ~ /^libicu/ && $3 ~ /^\// { print $1 " " $3 }')
+    patchelf --set-rpath '$ORIGIN/../lib' "$APPDIR/usr/bin/fademusic"
+    mapfile -t extra < <(ldd "$APPDIR/usr/bin/fademusic" | awk '$1 ~ /^libicu/ && $3 ~ /^\// { print $1 " " $3 }')
     for entry in "${extra[@]}"; do
         so="${entry%% *}"; path="$(readlink -f "${entry#* }")"
         install -m755 "$path" "$APPDIR/usr/lib/$so"
@@ -237,17 +237,17 @@ if want appimage; then
         # its license from the package it came from (ICU: Unicode-3.0)
         pkg="$(dpkg-query -S "$path" 2>/dev/null | head -1 | cut -d: -f1 || true)"
         if [ -n "$pkg" ] && [ -f "/usr/share/doc/$pkg/copyright" ]; then
-            install -Dm644 "/usr/share/doc/$pkg/copyright" "$APPDIR/usr/share/doc/shadetube/$pkg-copyright"
+            install -Dm644 "/usr/share/doc/$pkg/copyright" "$APPDIR/usr/share/doc/fademusic/$pkg-copyright"
         fi
     done
-    install -Dm644 "$FFPREFIX/COPYING.LGPLv2.1" "$APPDIR/usr/share/doc/shadetube/FFmpeg-COPYING.LGPLv2.1"
-    install -Dm644 "$FFPREFIX/LAME-COPYING" "$APPDIR/usr/share/doc/shadetube/LAME-COPYING"
-    install -Dm644 "$JPEGPREFIX/LICENSE.md" "$APPDIR/usr/share/doc/shadetube/libjpeg-turbo-LICENSE.md"   # IJG + BSD
-    install -Dm644 "$JPEGPREFIX/README.ijg" "$APPDIR/usr/share/doc/shadetube/libjpeg-turbo-README.ijg"
+    install -Dm644 "$FFPREFIX/COPYING.LGPLv2.1" "$APPDIR/usr/share/doc/fademusic/FFmpeg-COPYING.LGPLv2.1"
+    install -Dm644 "$FFPREFIX/LAME-COPYING" "$APPDIR/usr/share/doc/fademusic/LAME-COPYING"
+    install -Dm644 "$JPEGPREFIX/LICENSE.md" "$APPDIR/usr/share/doc/fademusic/libjpeg-turbo-LICENSE.md"   # IJG + BSD
+    install -Dm644 "$JPEGPREFIX/README.ijg" "$APPDIR/usr/share/doc/fademusic/libjpeg-turbo-README.ijg"
     printf '%s\n' "FFmpeg $FFMPEG_VER: https://ffmpeg.org/releases/ffmpeg-$FFMPEG_VER.tar.xz (sha256 $FFMPEG_SHA)" \
         "LAME $LAME_VER, linked into libavcodec-st: https://downloads.sourceforge.net/project/lame/lame/$LAME_VER/lame-$LAME_VER.tar.gz (sha256 $LAME_SHA)" \
-        "Both unmodified, LGPL; built by tools/package-linux.sh (build_ffmpeg) of this ShadeTube version." \
-        > "$APPDIR/usr/share/doc/shadetube/FFmpeg-SOURCE.txt"
+        "Both unmodified, LGPL; built by tools/package-linux.sh (build_ffmpeg) of this FadeMusic version." \
+        > "$APPDIR/usr/share/doc/fademusic/FFmpeg-SOURCE.txt"
     LD="$TOOLS/linuxdeploy-x86_64.AppImage"
     AIT="$TOOLS/appimagetool-x86_64.AppImage"
     RUNTIME="$TOOLS/runtime-x86_64-$AIRUNTIME_TAG"
@@ -258,25 +258,25 @@ if want appimage; then
     # linuxdeploy: AppRun, the desktop file and icon at the top of the AppDir, RUNPATHs checked.
     (cd "$ABUILD" && APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 \
         "$LD" --appdir "$APPDIR" \
-            --executable "$APPDIR/usr/bin/shadetube" \
+            --executable "$APPDIR/usr/bin/fademusic" \
             --desktop-file "$APPDIR/usr/share/applications/$APP_ID.desktop" \
             --icon-file "$APPDIR/usr/share/icons/hicolor/256x256/apps/$APP_ID.png" \
             --exclude-library '*')
     # AppRun: linuxdeploy's is a symlink to the binary, so the process would be called "AppRun" (ps, pkill, system
-    # monitors). A script that execs the binary keeps its name: shadetube.
+    # monitors). A script that execs the binary keeps its name: fademusic.
     rm -f "$APPDIR/AppRun"
-    printf '%s\n' '#!/bin/sh' '# ShadeTube AppImage: start the app under its own process name' \
-        'HERE="${APPDIR:-$(dirname "$(readlink -f "$0")")}"' 'exec "$HERE/usr/bin/shadetube" "$@"' > "$APPDIR/AppRun"
+    printf '%s\n' '#!/bin/sh' '# FadeMusic AppImage: start the app under its own process name' \
+        'HERE="${APPDIR:-$(dirname "$(readlink -f "$0")")}"' 'exec "$HERE/usr/bin/fademusic" "$@"' > "$APPDIR/AppRun"
     chmod 755 "$APPDIR/AppRun"
     # appimagetool with the pinned runtime (its default downloads the "continuous" one at build time).
-    rm -f "$ABUILD"/ShadeTube-*.AppImage
+    rm -f "$ABUILD"/FadeMusic-*.AppImage
     (cd "$ABUILD" && APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 \
-        "$AIT" --no-appstream --runtime-file "$RUNTIME" "$APPDIR" "ShadeTube-$VERSION-x86_64.AppImage")
+        "$AIT" --no-appstream --runtime-file "$RUNTIME" "$APPDIR" "FadeMusic-$VERSION-x86_64.AppImage")
     # What the AppImage needs from the system (for the docs / a quick check on a target machine).
     echo "system libraries the app needs:"
-    readelf -d "$APPDIR/usr/bin/shadetube" | sed -n 's/.*Shared library: \[\(.*\)\]/\1/p' |
+    readelf -d "$APPDIR/usr/bin/fademusic" | sed -n 's/.*Shared library: \[\(.*\)\]/\1/p' |
         grep -v -x -F -f <(ls "$APPDIR/usr/lib") | sed 's/^/  /'
-    f="$ABUILD/ShadeTube-$VERSION-x86_64.AppImage"
+    f="$ABUILD/FadeMusic-$VERSION-x86_64.AppImage"
     [ -f "$f" ] || { echo "linuxdeploy made no $f" >&2; exit 1; }
     cp "$f" "$OUT/"; PRODUCED+=("$OUT/$(basename "$f")")
     echo "bundled libraries:"; ls "$APPDIR/usr/lib" | sed 's/^/  /'
@@ -298,7 +298,7 @@ if want flatpak; then
     mkdir -p "$FB"
     flatpak-builder --user --force-clean --disable-rofiles-fuse --ccache --jobs="$JOBS" --repo="$FB/repo" \
         --state-dir="$FB/state" "$FB/build" "$ROOT/packaging/linux/$APP_ID.yml"
-    f="$OUT/ShadeTube-$VERSION-x86_64.flatpak"
+    f="$OUT/FadeMusic-$VERSION-x86_64.flatpak"
     flatpak build-bundle "$FB/repo" "$f" "$APP_ID" \
         --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
     PRODUCED+=("$f")

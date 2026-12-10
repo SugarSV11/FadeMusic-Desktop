@@ -458,7 +458,7 @@ bool resumable(const SavedHost& s, int64_t nowUnix) {
 // ---- Hand-off -------------------------------------------------------------------------------------------------------
 
 namespace {
-constexpr std::string_view kHandoffLabel = "shadetube-jam-handoff-v1";
+constexpr std::string_view kHandoffLabel = "fademusic-jam-handoff-v1";
 }
 
 json sealHandoff(const EcdhKey& hostEphemeral, std::span<const uint8_t> guestPublic, const std::string& guestDevice,

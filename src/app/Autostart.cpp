@@ -12,7 +12,7 @@ namespace st::app::autostart {
 
 namespace {
 
-constexpr wchar_t kValueName[] = L"ShadeTube";
+constexpr wchar_t kValueName[] = L"FadeMusic";
 constexpr wchar_t kRunKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 constexpr wchar_t kApprovedKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run";
 
@@ -22,12 +22,12 @@ std::wstring env(const wchar_t* name) {
     return n > 0 && n < 1024 ? std::wstring(buf, n) : std::wstring();
 }
 
-// SHADETUBE_RUN_KEY: a relative key with at least one separator and no empty segment (never the hive root).
+// FADEMUSIC_RUN_KEY: a relative key with at least one separator and no empty segment (never the hive root).
 std::wstring testKey() {
-    std::wstring k = env(L"SHADETUBE_RUN_KEY");
+    std::wstring k = env(L"FADEMUSIC_RUN_KEY");
     if (k.empty()) return {};
     if (k.find(L'\\') == std::wstring::npos || k.find(L"\\\\") != std::wstring::npos || k.front() == L'\\' || k.back() == L'\\')
-        return L"Software\\ShadeTube\\InvalidRunKeyOverride";
+        return L"Software\\FadeMusic\\InvalidRunKeyOverride";
     return k;
 }
 
@@ -35,9 +35,9 @@ std::wstring testKey() {
 
 bool allowed() {
     if (!testKey().empty()) return true;
-    const bool sandbox = !env(L"SHADETUBE_DATA_DIR").empty();
-    const bool redirected = !env(L"SHADETUBE_INSTALL_DIR").empty() || !env(L"SHADETUBE_SHORTCUT_DIR").empty() ||
-                            !env(L"SHADETUBE_DESKTOP_DIR").empty() || !env(L"SHADETUBE_UNINSTALL_KEY").empty();
+    const bool sandbox = !env(L"FADEMUSIC_DATA_DIR").empty();
+    const bool redirected = !env(L"FADEMUSIC_INSTALL_DIR").empty() || !env(L"FADEMUSIC_SHORTCUT_DIR").empty() ||
+                            !env(L"FADEMUSIC_DESKTOP_DIR").empty() || !env(L"FADEMUSIC_UNINSTALL_KEY").empty();
     return !sandbox && !redirected;
 }
 

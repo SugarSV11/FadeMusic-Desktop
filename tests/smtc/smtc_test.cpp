@@ -42,7 +42,7 @@ using namespace std::chrono_literals;
 namespace {
 
 // UTF-8 source (/utf-8): the Turkish letters check the UTF-8 -> UTF-16 hop.
-const std::string kTitle = "ShadeTube SMTC testi · Şarkı";
+const std::string kTitle = "FadeMusic SMTC testi · Şarkı";
 const std::string kArtistA = "Pink Floyd";
 const std::string kArtistB = "İkinci Sanatçı";
 const std::string kAlbum = "The Dark Side of the Moon";
@@ -114,10 +114,10 @@ HWND createHiddenWindow() {
     WNDCLASSEXW wc{sizeof wc};
     wc.lpfnWndProc = wndProc;
     wc.hInstance = GetModuleHandleW(nullptr);
-    wc.lpszClassName = L"ShadeTube.SmtcTest";
+    wc.lpszClassName = L"FadeMusic.SmtcTest";
     RegisterClassExW(&wc);
     // A real (never shown) top-level window: SMTC is per top-level window, message-only windows don't qualify.
-    return CreateWindowExW(0, wc.lpszClassName, L"ShadeTube SMTC test", WS_OVERLAPPEDWINDOW, CW_USEDEFAULT,
+    return CreateWindowExW(0, wc.lpszClassName, L"FadeMusic SMTC test", WS_OVERLAPPEDWINDOW, CW_USEDEFAULT,
                            CW_USEDEFAULT, 320, 240, nullptr, nullptr, wc.hInstance, nullptr);
 }
 

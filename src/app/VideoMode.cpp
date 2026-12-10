@@ -83,7 +83,7 @@ struct State {
     int64_t errSumUs = 0, errMaxUs = 0;
     int errCount = 0, offCount = 0;
     double statsAt = 0;
-    std::wstring devFile;       // SHADETUBE_VIDEO_FILE: this local video plays as every song's picture
+    std::wstring devFile;       // FADEMUSIC_VIDEO_FILE: this local video plays as every song's picture
 };
 
 State& S() {
@@ -764,7 +764,7 @@ void buildVideoRows(ui::Column* c, const std::function<void()>&) {
                        Settings::get().markDirty();
                        videomode::sync();
                    });
-    settingsToggle(c, tr(L"Video modunu hatırla"), tr(L"Video modu açıkken kapattıysan ShadeTube bir sonraki açılışta da onunla başlar."),
+    settingsToggle(c, tr(L"Video modunu hatırla"), tr(L"Video modu açıkken kapattıysan FadeMusic bir sonraki açılışta da onunla başlar."),
                    st.rememberVideoMode, [](bool v) {
                        Settings::get().rememberVideoMode = v;
                        Settings::get().videoMode = videomode::on();
@@ -775,14 +775,14 @@ void buildVideoRows(ui::Column* c, const std::function<void()>&) {
 
 namespace {
 
-// Dev (SHADETUBE_VIDEO_DEMO): "<action>@<ms>[=<arg>];..." run that long after startup: on, off, toggle, window, close,
+// Dev (FADEMUSIC_VIDEO_DEMO): "<action>@<ms>[=<arg>];..." run that long after startup: on, off, toggle, window, close,
 // fullscreen, ontop, nowplaying, npclose, seek=<s>, speed=<x>, pause, play, quality=<rows>, minimize, restore, log, devicelost
 // (the device recreated as after a loss), idlerelease (the idle graphics release), nchit, captiondblclick,
 // menu=<x>,<y> (video mode's menu), picker ("Yanlış video mu?"), reject ("Bu videoyu gösterme"), official=<0|1>,
 // shot=<png> (the video window), mainshot=<png> (the main window), quit.
 void startDemo() {
     wchar_t spec[2048] = {};
-    if (!GetEnvironmentVariableW(L"SHADETUBE_VIDEO_DEMO", spec, 2048)) return;
+    if (!GetEnvironmentVariableW(L"FADEMUSIC_VIDEO_DEMO", spec, 2048)) return;
     struct Step {
         std::wstring action, arg;
     };
@@ -871,9 +871,9 @@ void startDemo() {
 void initVideoMode() {
     auto& s = videomode::S();
     wchar_t file[MAX_PATH] = {};
-    if (GetEnvironmentVariableW(L"SHADETUBE_VIDEO_FILE", file, MAX_PATH)) {
+    if (GetEnvironmentVariableW(L"FADEMUSIC_VIDEO_FILE", file, MAX_PATH)) {
         s.devFile = file;
-        ST_LOG_WARN("video", "SHADETUBE_VIDEO_FILE: {} plays as every song's video", toUtf8(s.devFile));
+        ST_LOG_WARN("video", "FADEMUSIC_VIDEO_FILE: {} plays as every song's video", toUtf8(s.devFile));
     }
     const auto& st = Settings::get();
     s.on = st.rememberVideoMode && st.videoMode;

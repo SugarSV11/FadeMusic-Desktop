@@ -93,13 +93,13 @@ bool isCardId(std::string_view id) {
     return std::any_of(std::begin(kCardIds), std::end(kCardIds), [&](const char* k) { return id == k; });
 }
 
-// Ids of the open cards, for the whole run: kept across page rebuilds and navigation. Dev: SHADETUBE_SETTINGS_OPEN =
+// Ids of the open cards, for the whole run: kept across page rebuilds and navigation. Dev: FADEMUSIC_SETTINGS_OPEN =
 // "all" or a comma list ("audio,keyboard") starts with those open (screenshots).
 std::set<std::string>& openCards() {
     static std::set<std::string> open = [] {
         std::set<std::string> s;
         wchar_t buf[512];
-        const DWORD n = GetEnvironmentVariableW(L"SHADETUBE_SETTINGS_OPEN", buf, 512);
+        const DWORD n = GetEnvironmentVariableW(L"FADEMUSIC_SETTINGS_OPEN", buf, 512);
         if (n == 0 || n >= 512) return s;
         const std::string v = toUtf8(std::wstring_view(buf, n));
         for (size_t i = 0; i <= v.size();) {
@@ -115,7 +115,7 @@ std::set<std::string>& openCards() {
     return open;
 }
 
-// Dev (screenshots): SHADETUBE_SETTINGS_SEARCH = text typed into the search box at startup, SHADETUBE_SETTINGS_SCROLL
+// Dev (screenshots): FADEMUSIC_SETTINGS_SEARCH = text typed into the search box at startup, FADEMUSIC_SETTINGS_SCROLL
 // = DIPs to scroll down once laid out (after a deep link's jump).
 std::wstring devEnv(const wchar_t* name) {
     wchar_t buf[256];
@@ -136,9 +136,9 @@ public:
         std::wstring devQuery;
         if (!devUsed) {
             devUsed = true;
-            const std::wstring scroll = devEnv(L"SHADETUBE_SETTINGS_SCROLL");
+            const std::wstring scroll = devEnv(L"FADEMUSIC_SETTINGS_SCROLL");
             if (!scroll.empty()) devScroll_ = static_cast<float>(_wtof(scroll.c_str()));
-            devQuery = devEnv(L"SHADETUBE_SETTINGS_SEARCH");
+            devQuery = devEnv(L"FADEMUSIC_SETTINGS_SEARCH");
         }
         buildFrame();
         build();
@@ -163,7 +163,7 @@ public:
     }
 
 #ifndef _WIN32
-    // Linux: whether the desktop shows tray icons is known only once a StatusNotifierWatcher took ShadeTube's icon
+    // Linux: whether the desktop shows tray icons is known only once a StatusNotifierWatcher took FadeMusic's icon
     // (app/Tray, asynchronous over D-Bus): a page built before that (started straight into Ayarlar) is built again
     // with the tray rows when the answer comes, looked at every 0.5 s for the page's first 10 s.
     void watchTray(int tries) {
@@ -449,10 +449,10 @@ private:
                                             });
                 mica->setEnabled(avail != Avail::NeedsWindows11);
                 // Turned on in a window created without it: only a new start gets the composition swap chain. Closing
-                // the window may not end ShadeTube (tray, a quit still saving), so offer the restart right here.
+                // the window may not end FadeMusic (tray, a quit still saving), so offer the restart right here.
                 if (s.micaBackdrop && !live && avail != Avail::NeedsWindows11 && avail != Avail::HighContrast) {
                     auto* again = c->add<SettingRow>(tr(L"Yeniden başlatma gerekiyor"),
-                                                     tr(L"Mica arka plan ShadeTube yeniden başlatılınca uygulanır."));
+                                                     tr(L"Mica arka plan FadeMusic yeniden başlatılınca uygulanır."));
                     auto* restart = again->control<Button>(170.f, ButtonKind::Primary, tr(L"Yeniden başlat"), "refresh");
                     restart->onClick = [] {
                         Settings::get().save();
@@ -476,7 +476,7 @@ private:
         {
 #ifdef _WIN32
             toggle(c, tr(L"Kapatınca sistem tepsisine küçült"),
-                   tr(L"Pencereyi kapattığında ShadeTube bildirim alanında çalmaya devam eder. Tamamen çıkmak için "
+                   tr(L"Pencereyi kapattığında FadeMusic bildirim alanında çalmaya devam eder. Tamamen çıkmak için "
                       L"tepsi simgesine sağ tıklayıp Çıkış'ı seç."),
                    s.closeToTray, [](bool v) { Settings::get().closeToTray = v; });
             toggle(c, tr(L"Tek renk tepsi simgesi"),
@@ -490,7 +490,7 @@ private:
             // Only where the desktop shows tray icons (a StatusNotifierWatcher; stock GNOME has none).
             if (Tray::shownInDesktop())
                 toggle(c, tr(L"Kapatınca sistem tepsisine küçült"),
-                       tr(L"Pencereyi kapattığında ShadeTube sistem tepsisinde çalmaya devam eder. Tamamen çıkmak için "
+                       tr(L"Pencereyi kapattığında FadeMusic sistem tepsisinde çalmaya devam eder. Tamamen çıkmak için "
                           L"tepsi simgesinin menüsünden Çıkış'ı seç."),
                        s.closeToTray, [](bool v) { Settings::get().closeToTray = v; });
 #endif
@@ -571,11 +571,11 @@ private:
             auto* row3 = c->add<SettingRow>(
                 tr(L"Çökme raporları"),
 #ifdef _WIN32
-                i18n::format(tr(L"{} ShadeTube çökerse bir .dmp dosyası buraya kaydedilir; hiçbir yere gönderilmez. "
+                i18n::format(tr(L"{} FadeMusic çökerse bir .dmp dosyası buraya kaydedilir; hiçbir yere gönderilmez. "
                                 L"Bir sorunu bildirirken bu dosyayı paylaşabilirsin."),
 #else
                 // core/CrashHandler_linux.cpp writes a text report (.log): the signal, the stack, the threads.
-                i18n::format(tr(L"{} ShadeTube çökerse bir .log dosyası buraya kaydedilir; hiçbir yere gönderilmez. "
+                i18n::format(tr(L"{} FadeMusic çökerse bir .log dosyası buraya kaydedilir; hiçbir yere gönderilmez. "
                                 L"Bir sorunu bildirirken bu dosyayı paylaşabilirsin."),
 #endif
                              {dumps == 0 ? std::wstring(tr(L"Kayıtlı rapor yok."))
@@ -603,7 +603,7 @@ private:
         }
 
 #ifndef __ANDROID__   // the app is already on the phone
-        c = card("remote", "wifi", tr(L"Telefondan kumanda"), tr(L"Aynı ağdaki telefonundan ShadeTube'u yönet"));
+        c = card("remote", "wifi", tr(L"Telefondan kumanda"), tr(L"Aynı ağdaki telefonundan FadeMusic'u yönet"));
         buildRemoteSection(c, rebuilder());
 #endif
 
@@ -988,7 +988,7 @@ private:
         };
         if (std::string_view(target.code) != i18n::code()) {
             auto* again = c->add<SettingRow>(std::wstring(target.name),
-                                             tr(L"Yeni dil ShadeTube yeniden başlatılınca uygulanır."));
+                                             tr(L"Yeni dil FadeMusic yeniden başlatılınca uygulanır."));
             auto* restart = again->control<Button>(170.f, ButtonKind::Primary, tr(L"Yeniden başlat"), "refresh");
             restart->onClick = [] {
                 Settings::get().save();
@@ -1013,7 +1013,7 @@ private:
     std::string route_;               // the deep link this page was opened with ("" = none)
     std::string focus_;               // card to jump to at the next paint
     bool openedByLink_ = false;       // the deep link opened its card (it was closed)
-    float devScroll_ = -1;            // SHADETUBE_SETTINGS_SCROLL, applied at the first paint
+    float devScroll_ = -1;            // FADEMUSIC_SETTINGS_SCROLL, applied at the first paint
     ui::Box* top_ = nullptr;          // title, "Tümünü aç", search box
     Button* all_ = nullptr;
     ui::TextBox* search_ = nullptr;

@@ -21,14 +21,14 @@ static fs::path ensure(fs::path p) {
     return p;
 }
 
-// SHADETUBE_DATA_DIR (dev / tests): use another profile folder instead of %LOCALAPPDATA%\ShadeTube, so a test run
+// FADEMUSIC_DATA_DIR (dev / tests): use another profile folder instead of %LOCALAPPDATA%\FadeMusic, so a test run
 // never touches the user's settings, library, session or caches.
 const fs::path& appData() {
     static const fs::path dir = [] {
         wchar_t buf[MAX_PATH];
-        const DWORD n = GetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", buf, MAX_PATH);
+        const DWORD n = GetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", buf, MAX_PATH);
         if (n > 0 && n < MAX_PATH) return ensure(fs::path(buf));
-        return ensure(knownFolder(FOLDERID_LocalAppData) / L"ShadeTube");
+        return ensure(knownFolder(FOLDERID_LocalAppData) / L"FadeMusic");
     }();
     return dir;
 }

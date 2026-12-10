@@ -1,4 +1,4 @@
-// ShadeTube entry point on Android: libshadetube.so, loaded by MainActivity (android/app/src/main/java/...). The
+// FadeMusic entry point on Android: libfademusic.so, loaded by MainActivity (android/app/src/main/java/...). The
 // activity starts the app once per process (nativeStart); the app then runs on its own thread, "the UI thread" of the
 // native code, with GLib's default main context as on Linux (main_linux.cpp: the same startup and shutdown order).
 // Android's main thread only forwards the activity's events, posted to that thread (ui/AndroidWindow.h).
@@ -89,9 +89,9 @@ void runApp() {
     settings.load();
     st::i18n::init(settings.language);
     g_set_prgname(st::app::instance::appId().c_str());
-    g_set_application_name("ShadeTube");
+    g_set_application_name("FadeMusic");
     st::log::init();
-    ST_LOG_INFO("app", "ShadeTube starting on Android (density {})", st::android::density());
+    ST_LOG_INFO("app", "FadeMusic starting on Android (density {})", st::android::density());
     st::ui::motion::setReduced(settings.reduceMotion);
     st::ui::setFlatSeek(!settings.seekWave);
     st::app::proxysettings::applySaved();
@@ -139,7 +139,7 @@ void post(std::function<void()> fn) {
 
 } // namespace
 
-#define ST_JNI(name) extern "C" JNIEXPORT void JNICALL Java_io_github_shadesofdeath_shadetube_MainActivity_##name
+#define ST_JNI(name) extern "C" JNIEXPORT void JNICALL Java_io_github_sugarsv11_fademusic_MainActivity_##name
 
 extern "C" JNIEXPORT jint JNI_OnLoad(JavaVM* vm, void*) {
     st::android::init(vm);
@@ -168,7 +168,7 @@ ST_JNI(nativeStart)(JNIEnv* env, jobject activity, jstring filesDir, jstring cac
     std::error_code ec;
     std::filesystem::create_directories(cache / "run", ec);
     std::filesystem::create_directories(files / "config", ec);
-    // GLib's special folders (g_get_user_special_dir: downloads go to Music/ShadeTube) come from user-dirs.dirs.
+    // GLib's special folders (g_get_user_special_dir: downloads go to Music/FadeMusic) come from user-dirs.dirs.
     if (const std::string music = st::android::toUtf8(env, musicDir); !music.empty())
         std::ofstream(files / "config" / "user-dirs.dirs", std::ios::trunc) << "XDG_MUSIC_DIR=\"" << music << "\"\n";
     writeFontConfig(files, cache);
@@ -224,7 +224,7 @@ ST_JNI(nativeBack)(JNIEnv*, jobject) {
     post([] { st::ui::androidwin::back(); });
 }
 
-// A link the activity was opened with (shadetube: / Spotify / YouTube, a share).
+// A link the activity was opened with (fademusic: / Spotify / YouTube, a share).
 ST_JNI(nativeOpenLink)(JNIEnv* env, jobject, jstring link) {
     post([l = st::toWide(st::android::toUtf8(env, link))] { st::app::instance::deliverOpenLink(l); });
 }

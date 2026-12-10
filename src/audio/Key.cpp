@@ -257,7 +257,7 @@ Estimate estimateKey(const float* x, size_t frames, uint32_t rate) {
     const double s1 = out.scores[static_cast<size_t>(best)], s2 = second >= 0 ? out.scores[static_cast<size_t>(second)] : 0;
     out.confidence = std::clamp(s1, 0.0, 1.0);
     out.margin = s1 > 0 ? std::clamp((s1 - s2) / s1, 0.0, 1.0) : 0;
-    if (std::getenv("SHADETUBE_KEY_DEBUG")) {
+    if (std::getenv("FADEMUSIC_KEY_DEBUG")) {
         std::fprintf(stderr, "  key: best %d (%.3f) second %d (%.3f) contrast %.3f tuning %+.1f c\n   chroma", best, s1, second, s2,
                      out.contrast, out.tuningCents);
         for (double v : out.chroma) std::fprintf(stderr, " %.2f", v);

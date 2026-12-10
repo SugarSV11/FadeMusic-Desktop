@@ -1,7 +1,7 @@
 #!/bin/sh
-# Checks that a ShadeTube.app from bundle-app.sh is self-contained (also for CI):
-#   packaging/macos/check-bundle.sh build/mac-release/ShadeTube.app            # the files
-#   packaging/macos/check-bundle.sh --launch build/mac-release/ShadeTube.app   # ... and a start
+# Checks that a FadeMusic.app from bundle-app.sh is self-contained (also for CI):
+#   packaging/macos/check-bundle.sh build/mac-release/FadeMusic.app            # the files
+#   packaging/macos/check-bundle.sh --launch build/mac-release/FadeMusic.app   # ... and a start
 # The files: no Mach-O file in the bundle names /opt/homebrew or /usr/local in a load command (libraries, install
 # names, rpaths), every @rpath library exists in Contents/Frameworks, no other non-system path is linked, the data
 # files don't point at Homebrew, and the signature verifies.
@@ -11,7 +11,7 @@
 set -eu
 LAUNCH=0
 [ "${1:-}" = "--launch" ] && { LAUNCH=1; shift; }
-[ $# -eq 1 ] && [ -d "$1/Contents/MacOS" ] || { echo "usage: $0 [--launch] path/to/ShadeTube.app" >&2; exit 2; }
+[ $# -eq 1 ] && [ -d "$1/Contents/MacOS" ] || { echo "usage: $0 [--launch] path/to/FadeMusic.app" >&2; exit 2; }
 APP=$(cd "$1" && pwd -P)
 FW="$APP/Contents/Frameworks"
 fail=0
@@ -54,8 +54,8 @@ if [ "$LAUNCH" = 1 ]; then
     NO_BREW='(version 1)(allow default)(deny file-read* (subpath "/opt/homebrew") (subpath "/usr/local"))'
     set -- /usr/bin/env
     command -v sandbox-exec > /dev/null && set -- sandbox-exec -p "$NO_BREW" "$@"
-    "$@" SHADETUBE_DATA_DIR="$TMP/profile" SHADETUBE_AUDIO_BACKEND=null DYLD_PRINT_LIBRARIES=1 \
-        "$APP/Contents/MacOS/shadetube" --screenshot 4000 "$PNG" > "$TMP/stdout.log" 2> "$TMP/stderr.log" &
+    "$@" FADEMUSIC_DATA_DIR="$TMP/profile" FADEMUSIC_AUDIO_BACKEND=null DYLD_PRINT_LIBRARIES=1 \
+        "$APP/Contents/MacOS/fademusic" --screenshot 4000 "$PNG" > "$TMP/stdout.log" 2> "$TMP/stderr.log" &
     pid=$!
     waited=0
     while kill -0 "$pid" 2>/dev/null; do

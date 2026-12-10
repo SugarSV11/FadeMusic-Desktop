@@ -371,7 +371,7 @@ void writeWav(const fs::path& file, const std::vector<float>& mono, uint32_t sr)
 fs::path tempDir() {
     wchar_t buf[MAX_PATH];
     GetTempPathW(MAX_PATH, buf);
-    fs::path p = fs::path(buf) / (L"shadetube-tempo-" + std::to_wstring(GetCurrentProcessId()));
+    fs::path p = fs::path(buf) / (L"fademusic-tempo-" + std::to_wstring(GetCurrentProcessId()));
     fs::create_directories(p);
     return p;
 }

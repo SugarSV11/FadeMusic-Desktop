@@ -1,5 +1,5 @@
 // Developer test for audio/TagWriter (the tag editor's core), offline. Every file is generated in a per-process work
-// folder (%TEMP%\ShadeTube-tags-test-<pid>, deleted at the end unless --keep):
+// folder (%TEMP%\FadeMusic-tags-test-<pid>, deleted at the end unless --keep):
 //   * MP3: Media Foundation's MP3 encoder behind a hand-built ID3v2.3 tag (UTF-16 text, APIC, USLT, SYLT, TXXX
 //     ReplayGain and the sink's own COMM / TFLT frames) plus other hand-built tags around the same audio: v2.4 (UTF-8,
 //     multi-value, TDRC, POPM, PRIV, an unsynchronised frame) + ID3v1, v2.2, no tag, ID3v1 only, big padding, a
@@ -100,11 +100,11 @@ uint32_t be32(const uint8_t* p) { return uint32_t(p[0]) << 24 | uint32_t(p[1]) <
 uint32_t le32(const uint8_t* p) { return uint32_t(p[3]) << 24 | uint32_t(p[2]) << 16 | uint32_t(p[1]) << 8 | p[0]; }
 uint32_t syncsafe(const uint8_t* p) { return uint32_t(p[0]) << 21 | uint32_t(p[1]) << 14 | uint32_t(p[2]) << 7 | p[3]; }
 
-// No "~*.shadetube.tmp" / ".bak" left in the work folder.
+// No "~*.fademusic.tmp" / ".bak" left in the work folder.
 bool noLeftovers() {
     for (const auto& e : fs::directory_iterator(g_dir)) {
         const std::wstring n = e.path().filename().wstring();
-        if (n.find(L".shadetube.") != std::wstring::npos) {
+        if (n.find(L".fademusic.") != std::wstring::npos) {
             std::printf("    leftover: %s\n", toUtf8(n).c_str());
             return false;
         }
@@ -730,7 +730,7 @@ bool writeTaggedMp3(const fs::path& out, const std::vector<int16_t>& pcm, const 
     }
     Bytes frames = cat({id3Frame(3, "TIT2", utf16Text("Eski Başlık")), id3Frame(3, "TPE1", utf16Text("Eski Sanatçı")),
                         id3Frame(3, "TALB", utf16Text("Eski Albüm")), id3Frame(3, "TYER", utf16Text("2001")),
-                        id3Frame(3, "TSSE", utf16Text("ShadeTube")),
+                        id3Frame(3, "TSSE", utf16Text("FadeMusic")),
                         id3Frame(3, "APIC", cat({latin("image/jpeg"), {0, 3, 0}, jpeg})),   // front cover, no description
                         id3Frame(3, "TXXX", cat({latin("REPLAYGAIN_TRACK_GAIN"), {0}, str("-4.50 dB")})),
                         id3Frame(3, "USLT", uslt), id3Frame(3, "SYLT", sylt)});
@@ -832,7 +832,7 @@ void testMp3(const std::vector<int16_t>& pcm, const Images& img) {
     std::printf("[mp3: ID3v2.4 (UTF-8, two artists, TDRC, POPM, PRIV, an unsynchronised frame) + ID3v1]\n");
     {
         const Bytes popm = cat({str("user@example.com"), {0, 196, 0, 0, 0, 7}});
-        const Bytes priv = cat({str("WM/Provider"), {0}, str("ShadeTube")});
+        const Bytes priv = cat({str("WM/Provider"), {0}, str("FadeMusic")});
         const Bytes unsynced = cat({str("Test"), {0, 0xFF, 0x00, 0xE0, 0x41}});   // PRIV data FF E0 41, unsynchronised
         const Bytes frames = cat({id3Frame(4, "TIT2", utf8Text("Başlık 2.4")), id3Frame(4, "TPE1", cat({utf8Text("Bir"), {0}, str("İki")})),
                                   id3Frame(4, "TDRC", latin("2019-05-03")), id3Frame(4, "POPM", popm), id3Frame(4, "PRIV", priv),
@@ -1335,7 +1335,7 @@ int wmain(int argc, wchar_t** argv) {
         std::printf("MFStartup failed\n");
         return 2;
     }
-    g_dir = fs::temp_directory_path() / (L"ShadeTube-tags-test-" + std::to_wstring(GetCurrentProcessId()));
+    g_dir = fs::temp_directory_path() / (L"FadeMusic-tags-test-" + std::to_wstring(GetCurrentProcessId()));
     std::error_code ec;
     fs::remove_all(g_dir, ec);
     fs::create_directories(g_dir, ec);

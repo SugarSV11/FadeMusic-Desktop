@@ -1,18 +1,18 @@
 [Desktop Entry]
 Type=Application
-Name=ShadeTube
+Name=FadeMusic
 GenericName=Music Player
 GenericName[tr]=Müzik çalar
 Comment=The YouTube Music catalog and your own library
 Comment[tr]=YouTube Music kataloğu ve kendi kitaplığın
-Icon=io.github.shadesofdeath.ShadeTube
-Exec=shadetube %U
-TryExec=shadetube
+Icon=io.github.sugarsv11.FadeMusic
+Exec=fademusic %U
+TryExec=fademusic
 Terminal=false
 StartupNotify=true
-StartupWMClass=shadetube
+StartupWMClass=fademusic
 SingleMainWindow=true
 Categories=AudioVideo;Audio;Player;
 Keywords=music;player;spotify;youtube;lyrics;podcast;radio;playlist;
 Keywords[tr]=müzik;çalar;spotify;youtube;şarkı sözü;podcast;radyo;çalma listesi;
-MimeType=x-scheme-handler/shadetube;
+MimeType=x-scheme-handler/fademusic;

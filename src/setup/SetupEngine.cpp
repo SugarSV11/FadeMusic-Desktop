@@ -44,7 +44,7 @@ fs::path nearestExisting(fs::path p) {
 // A unique staging folder under %TEMP% (removed again by run()).
 fs::path stagingFolder() {
     std::error_code ec;
-    return fs::temp_directory_path(ec) / std::format(L"ShadeTubeSetup-{}-{}", GetCurrentProcessId(), GetTickCount64());
+    return fs::temp_directory_path(ec) / std::format(L"FadeMusicSetup-{}-{}", GetCurrentProcessId(), GetTickCount64());
 }
 
 // The single-instance mutex of an exiting app goes a moment after its windows: wait for it (bounded).
@@ -74,14 +74,14 @@ fs::path folderFor(const fs::path& picked) {
     std::error_code ec;
     fs::path p = fs::absolute(picked, ec).lexically_normal();
     while (p.has_relative_path() && p.filename().empty()) p = p.parent_path();   // "D:\Apps\" -> "D:\Apps"
-    if (!iequals(p.filename().wstring(), L"ShadeTube")) p /= L"ShadeTube";
+    if (!iequals(p.filename().wstring(), L"FadeMusic")) p /= L"FadeMusic";
     return p;
 }
 
 bool writable(const fs::path& dir) {
     const fs::path base = nearestExisting(dir);
     if (base.empty()) return false;
-    const fs::path probe = base / std::format(L".shadetube-setup-{}.tmp", GetCurrentProcessId());
+    const fs::path probe = base / std::format(L".fademusic-setup-{}.tmp", GetCurrentProcessId());
     const HANDLE h = CreateFileW(probe.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE,
                                  nullptr);
     if (h == INVALID_HANDLE_VALUE) return false;
@@ -105,7 +105,7 @@ Existing detect() {
         e.installed = true;
         e.dir = reg.installLocation;
     }
-    e.exe = e.dir / L"ShadeTube.exe";
+    e.exe = e.dir / L"FadeMusic.exe";
     std::error_code ec;
     if (e.installed) {
         e.exeMissing = !fs::is_regular_file(e.exe, ec);
@@ -151,13 +151,13 @@ Result run(const Plan& plan, std::string_view payloadData, const ProgressFn& pro
             if (!inDir.empty()) {
                 if (!installer::closeInstances(inDir)) {
                     r.stillRunning = true;
-                    throw std::runtime_error(toUtf8(tr(L"ShadeTube kapatılamadı. Uygulamayı kapatıp yeniden dene.")));
+                    throw std::runtime_error(toUtf8(tr(L"FadeMusic kapatılamadı. Uygulamayı kapatıp yeniden dene.")));
                 }
                 r.steps.push_back(L"closed");
             }
             bool removeData = plan.removeData;
             if (removeData && ((!others.empty() && !installer::closeInstances(others)) || (waitForMutex(3000), installer::instanceMutexHeld()))) {
-                ST_LOG_WARN("setup", "another ShadeTube is still running: user data kept");
+                ST_LOG_WARN("setup", "another FadeMusic is still running: user data kept");
                 removeData = false;
                 r.dataKept = true;
             }
@@ -172,12 +172,12 @@ Result run(const Plan& plan, std::string_view payloadData, const ProgressFn& pro
 
         // Install / update / repair / downgrade.
         report(Step::Verify, 0);
-        if (payloadData.empty()) throw std::runtime_error(toUtf8(tr(L"Kurulum paketi bozuk. ShadeTube'u yeniden indir.")));
+        if (payloadData.empty()) throw std::runtime_error(toUtf8(tr(L"Kurulum paketi bozuk. FadeMusic'u yeniden indir.")));
         const payload::Info info = payload::read(payloadData);   // the seal: nothing is trusted before it matches
         report(Step::Verify, 0.08f);
 
         const Existing before = detect();
-        // Every running ShadeTube quits first (each saves its settings, library and queue on the way out): the files
+        // Every running FadeMusic quits first (each saves its settings, library and queue on the way out): the files
         // are replaced, and the settings it would write at its exit are shared by every copy.
         if (!before.running.empty()) {
             report(Step::Close, 0.08f);
@@ -185,7 +185,7 @@ Result run(const Plan& plan, std::string_view payloadData, const ProgressFn& pro
                 // Not fatal: the installed exe is renamed away (install() -> swapExe) and the new one is in place for
                 // the next start; the parked file is removed then.
                 r.stillRunning = true;
-                ST_LOG_WARN("setup", "a ShadeTube did not quit; its exe is replaced by renaming");
+                ST_LOG_WARN("setup", "a FadeMusic did not quit; its exe is replaced by renaming");
             } else {
                 waitForMutex(5000);
                 r.steps.push_back(L"closed");
@@ -195,8 +195,8 @@ Result run(const Plan& plan, std::string_view payloadData, const ProgressFn& pro
         const auto files = payload::unpack(payloadData, staging, [&](uint64_t done, uint64_t total) {
             report(Step::Unpack, 0.15f + 0.6f * static_cast<float>(static_cast<double>(done) / static_cast<double>(std::max<uint64_t>(total, 1))));
         });
-        const fs::path stagedExe = staging / L"ShadeTube.exe";
-        // The app inside: a 64-bit Windows GUI exe named ShadeTube, of the version the setup was built for.
+        const fs::path stagedExe = staging / L"FadeMusic.exe";
+        // The app inside: a 64-bit Windows GUI exe named FadeMusic, of the version the setup was built for.
         updater::verifyExe(stagedExe, info.version);
         report(Step::Copy, 0.78f);
 
@@ -205,9 +205,9 @@ Result run(const Plan& plan, std::string_view payloadData, const ProgressFn& pro
         o.startMenuShortcut = plan.startMenu;
         o.desktopShortcut = plan.desktop;
         for (const auto& f : files)
-            if (!iequals(f.filename().wstring(), L"ShadeTube.exe")) o.extraFiles.push_back(f);
+            if (!iequals(f.filename().wstring(), L"FadeMusic.exe")) o.extraFiles.push_back(f);
         installer::install(stagedExe, o);
-        r.exe = o.dir / L"ShadeTube.exe";
+        r.exe = o.dir / L"FadeMusic.exe";
         r.steps.push_back(L"files");
         report(Step::Register, 0.9f);
         if (before.installed && !samePath(before.dir, o.dir)) {

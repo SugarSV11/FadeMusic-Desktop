@@ -61,12 +61,12 @@ double threadCpuMs() {
     return static_cast<double>(ts.tv_sec) * 1e3 + static_cast<double>(ts.tv_nsec) / 1e6;
 }
 
-// Dev: SHADETUBE_FRAME_STATS=1 logs, for every 5 s in which a window drew, one "frames" line: the frames, the UI
+// Dev: FADEMUSIC_FRAME_STATS=1 logs, for every 5 s in which a window drew, one "frames" line: the frames, the UI
 // thread's CPU per frame (the frame clock's before-paint to after-paint: our paint, the hand-over and GTK's render of
 // the frame) mean / p95 / max, our paint's mean, and the frames of a running animation that came more than 1.5
 // refresh periods after the previous one (dropped). An idle window logs nothing.
 bool frameStatsOn() {
-    static const bool on = std::getenv("SHADETUBE_FRAME_STATS") != nullptr;
+    static const bool on = std::getenv("FADEMUSIC_FRAME_STATS") != nullptr;
     return on;
 }
 
@@ -87,7 +87,7 @@ bool shown(const Widget* w) {
 }
 
 std::wstring& classNameStorage() {
-    static std::wstring name = L"ShadeTube.Window";
+    static std::wstring name = L"FadeMusic.Window";
     return name;
 }
 
@@ -294,7 +294,7 @@ struct Window::Gtk {
     std::set<UINT> keysDown;            // for KeyEvent::repeat
     bool preediting = false;
     std::string cursor;                 // the cursor name set on the area
-    // Frame timing (onFramePainted, SHADETUBE_FRAME_STATS): the frame clock's phases around our draw.
+    // Frame timing (onFramePainted, FADEMUSIC_FRAME_STATS): the frame clock's phases around our draw.
     GdkFrameClock* clock = nullptr;
     double cpuAtBefore = -1;            // thread CPU at the clock's before-paint
     double paintCpu = 0;                // our paint of this clock frame (draw: paintNow), 0 when the old image was shown
@@ -469,7 +469,7 @@ struct WindowGtkAccess {
         }
     }
 
-    // ---- frame timing (onFramePainted, SHADETUBE_FRAME_STATS)
+    // ---- frame timing (onFramePainted, FADEMUSIC_FRAME_STATS)
 
     static void beforePaint(GdkFrameClock*, gpointer data) {
         auto& g = *static_cast<Window*>(data)->gtk_;
@@ -1078,7 +1078,7 @@ struct WindowGtkAccess {
         static GSourceFuncs funcs = {pumpPrepare, pumpCheck, pumpDispatch, nullptr, nullptr, nullptr};
         pump = g_source_new(&funcs, sizeof(GSource));
         g_source_set_priority(pump, G_PRIORITY_DEFAULT_IDLE);
-        g_source_set_name(pump, "ShadeTube frame pump");
+        g_source_set_name(pump, "FadeMusic frame pump");
         g_source_attach(pump, nullptr);
     }
 };
@@ -1116,9 +1116,9 @@ Window::Window(const WindowOptions& options) : gtk_(std::make_unique<Gtk>()), op
         gtk_window_set_application(GTK_WINDOW(g.window), GTK_APPLICATION(app));
     gtk_window_set_title(GTK_WINDOW(g.window), toUtf8(options.title).c_str());
     gtk_widget_set_name(g.window, toUtf8(classNameStorage()).c_str());
-    gtk_widget_add_css_class(g.window, "shadetube");
+    gtk_widget_add_css_class(g.window, "fademusic");
     themeCorners_ = options.themeCorners;
-    if (themeCorners_) gtk_widget_add_css_class(g.window, "shadetube-corners");   // applyCorners()
+    if (themeCorners_) gtk_widget_add_css_class(g.window, "fademusic-corners");   // applyCorners()
     gtk_window_set_resizable(GTK_WINDOW(g.window), options.resizable);
     if (options.customChrome) {
         // Client-side decorations without a title bar: GTK keeps the shadow and the resize edges outside the content.
@@ -1366,7 +1366,7 @@ void Window::applyTheme() {
 
 // The window's style sheet (a provider for the display: every window's holds the same rules).
 // - The window's own background (what shows while a resize waits for its frame) is the base surface.
-// - "Köşe yuvarlaklığı" on a themeCorners window (class shadetube-corners): GTK's client-side window is rounded by the
+// - "Köşe yuvarlaklığı" on a themeCorners window (class fademusic-corners): GTK's client-side window is rounded by the
 //   CSS border-radius of window.csd and clips its content to it, so the value itself, in logical px, on all four
 //   corners (GTK's own theme rounds only the top two, by 8 px); square where GTK's are too (maximized, full screen,
 //   tiled, solid-csd: no compositor). The rules are ours (application priority), so they say the square states too.
@@ -1376,12 +1376,12 @@ void Window::loadCss() {
     const auto bg = gfx::colors().bgBase;
     char css[1024];
     std::snprintf(css, sizeof css,
-                  "window.shadetube { background-color: rgb(%d,%d,%d); }\n"
-                  "window.shadetube-corners.csd { border-radius: %dpx; }\n"
-                  "window.shadetube-corners.csd.maximized, window.shadetube-corners.csd.fullscreen, "
-                  "window.shadetube-corners.csd.tiled, window.shadetube-corners.csd.tiled-top, "
-                  "window.shadetube-corners.csd.tiled-right, window.shadetube-corners.csd.tiled-bottom, "
-                  "window.shadetube-corners.csd.tiled-left, window.shadetube-corners.solid-csd { border-radius: 0; }\n",
+                  "window.fademusic { background-color: rgb(%d,%d,%d); }\n"
+                  "window.fademusic-corners.csd { border-radius: %dpx; }\n"
+                  "window.fademusic-corners.csd.maximized, window.fademusic-corners.csd.fullscreen, "
+                  "window.fademusic-corners.csd.tiled, window.fademusic-corners.csd.tiled-top, "
+                  "window.fademusic-corners.csd.tiled-right, window.fademusic-corners.csd.tiled-bottom, "
+                  "window.fademusic-corners.csd.tiled-left, window.fademusic-corners.solid-csd { border-radius: 0; }\n",
                   static_cast<int>(bg.r * 255), static_cast<int>(bg.g * 255), static_cast<int>(bg.b * 255),
                   gfx::Theme::get().cornerRadius());
 #if GTK_CHECK_VERSION(4, 12, 0)

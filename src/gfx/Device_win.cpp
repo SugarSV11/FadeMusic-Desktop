@@ -163,7 +163,7 @@ bool Device::recoverIfLost() {
     return true;
 }
 
-// Dev: SHADETUBE_GPU_LOSS=<point>[:<n>][,<point>[:<n>]...] (resize, create, present).
+// Dev: FADEMUSIC_GPU_LOSS=<point>[:<n>][,<point>[:<n>]...] (resize, create, present).
 bool Device::simulatedLossAt(LossPoint point) {
     struct Arm {
         LossPoint point = LossPoint::Resize;
@@ -172,7 +172,7 @@ bool Device::simulatedLossAt(LossPoint point) {
     static std::vector<Arm> arms = [] {
         std::vector<Arm> out;
         wchar_t buf[256]{};
-        if (GetEnvironmentVariableW(L"SHADETUBE_GPU_LOSS", buf, 256) == 0) return out;
+        if (GetEnvironmentVariableW(L"FADEMUSIC_GPU_LOSS", buf, 256) == 0) return out;
         const std::wstring spec = buf;
         size_t start = 0;
         while (start < spec.size()) {

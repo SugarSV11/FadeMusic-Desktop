@@ -352,7 +352,7 @@ private:
     void autoScroll(gfx::Point windowPos);            // scrolls the page while a drag rests near its edge
     // onRemove for the track menu (dropped once the table is gone).
     std::function<void(const std::vector<catalog::Track>&)> menuRemove();
-    // Dev: SHADETUBE_LIST_DEMO (docs/DEVELOPMENT.md 5.4) runs its steps on the first table that gets rows.
+    // Dev: FADEMUSIC_LIST_DEMO (docs/DEVELOPMENT.md 5.4) runs its steps on the first table that gets rows.
     void scheduleDemo();
     void runDemoStep(const std::string& step);
 

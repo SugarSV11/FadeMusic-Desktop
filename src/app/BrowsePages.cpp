@@ -105,10 +105,10 @@ public:
                 applyOrder();
             }
         });
-        // SHADETUBE_LIBRARY_SCROLL=<DIPs> (screenshots of the lower rows): the first Library page opens scrolled down.
+        // FADEMUSIC_LIBRARY_SCROLL=<DIPs> (screenshots of the lower rows): the first Library page opens scrolled down.
         static bool devScrolled = false;
         wchar_t buf[32];
-        if (const DWORD n = GetEnvironmentVariableW(L"SHADETUBE_LIBRARY_SCROLL", buf, 32); !devScrolled && n && n < 32) {
+        if (const DWORD n = GetEnvironmentVariableW(L"FADEMUSIC_LIBRARY_SCROLL", buf, 32); !devScrolled && n && n < 32) {
             devScrolled = true;
             restoreScroll(static_cast<float>(_wtof(buf)));
         }
@@ -124,11 +124,11 @@ private:
 
     Tab tabKind() const { return tab_ == 1 ? Tab::Albums : tab_ == 2 ? Tab::Artists : Tab::Playlists; }
 
-    // SHADETUBE_LIBRARY_VIEW="<grid|list>[:<recents|added|alpha|creator>[:<filter>]]" (screenshots): this page's view,
+    // FADEMUSIC_LIBRARY_VIEW="<grid|list>[:<recents|added|alpha|creator>[:<filter>]]" (screenshots): this page's view,
     // sort and filter, without touching the settings.
     void readDevPreset() {
         wchar_t buf[512] = {};
-        if (!GetEnvironmentVariableW(L"SHADETUBE_LIBRARY_VIEW", buf, 512)) return;
+        if (!GetEnvironmentVariableW(L"FADEMUSIC_LIBRARY_VIEW", buf, 512)) return;
         std::wstring spec = buf;
         auto take = [&spec] {
             const size_t colon = spec.find(L':');

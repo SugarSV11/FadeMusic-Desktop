@@ -264,11 +264,11 @@ HRESULT openEndpoint(Capture::Device& d, Source source) {
     return S_OK;
 }
 
-// Dev / tests: SHADETUBE_RECOGNIZE_LOOPBACK=endpoint uses the output's own loopback (ShadeTube's sound included), as on a
+// Dev / tests: FADEMUSIC_RECOGNIZE_LOOPBACK=endpoint uses the output's own loopback (FadeMusic's sound included), as on a
 // Windows without process loopback.
 bool processLoopbackAllowed() {
     wchar_t v[16] = {};
-    return !(GetEnvironmentVariableW(L"SHADETUBE_RECOGNIZE_LOOPBACK", v, 16) && std::wstring(v) == L"endpoint");
+    return !(GetEnvironmentVariableW(L"FADEMUSIC_RECOGNIZE_LOOPBACK", v, 16) && std::wstring(v) == L"endpoint");
 }
 
 HRESULT openDevice(Capture::Device& d, Source source, bool allowProcess) {
@@ -296,7 +296,7 @@ HRESULT openDevice(Capture::Device& d, Source source, bool allowProcess) {
     hr = d.client->Start();
     if (FAILED(hr)) return hr;
     ST_LOG_INFO(kTag, "capturing the {} ({}): {} Hz x {} {}-bit {}", sourceName(source),
-                d.processLoopback ? "every app but ShadeTube" : "the default endpoint", d.format.rate, d.format.channels,
+                d.processLoopback ? "every app but FadeMusic" : "the default endpoint", d.format.rate, d.format.channels,
                 d.format.bits, d.format.isFloat ? "float" : "PCM");
     return S_OK;
 }

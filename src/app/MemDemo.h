@@ -1,5 +1,5 @@
 ﻿#pragma once
-// SHADETUBE_MEM_DEMO (dev): a scripted session for memory measurements, so every scenario of docs/DEVELOPMENT.md 3.2
+// FADEMUSIC_MEM_DEMO (dev): a scripted session for memory measurements, so every scenario of docs/DEVELOPMENT.md 3.2
 // can be measured the same way again. The value is `<action>@<ms>[=<arg>];...` (each run `<ms>` after startup) or the
 // path of a file holding such steps (separated by `;` or new lines, `#` starts a comment line). Actions:
 //   route=<r>       navigate (the --route forms: home, search:<q>, album:<id>, artist:<id>, playlist:<id>, liked,

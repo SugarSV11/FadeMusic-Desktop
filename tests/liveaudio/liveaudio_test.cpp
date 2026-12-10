@@ -16,7 +16,7 @@
 //      Needs the network; stations that fail are reported, not counted as failures.
 //
 //   liveaudio_test [--offline] [--long] [live [count] [stream URL...]]
-// Fixtures, the sandbox profile (SHADETUBE_DATA_DIR) and the server's files live in <exe dir>\liveaudio_tmp.
+// Fixtures, the sandbox profile (FADEMUSIC_DATA_DIR) and the server's files live in <exe dir>\liveaudio_tmp.
 // Linux: the same against the same mock server (python3), with the fixtures made by libavcodec (MP3 through libmp3lame,
 // ADTS AAC, and Ogg Opus / Vorbis when the system's FFmpeg has libopus / libvorbis), HTTP checks through libcurl and the
 // engine on miniaudio (the null backend will do).
@@ -1304,7 +1304,7 @@ void testPlayer(const MockServer& srv) {
 
 void testRealStations(Harness& h, int count, const std::vector<std::string>& extra) {
     std::printf("live: public stations from radio-browser.info (volume 0)\n");
-    constexpr wchar_t kUa[] = L"ShadeTube-tests/0.4";
+    constexpr wchar_t kUa[] = L"FadeMusic-tests/0.4";
     const std::wstring api = L"https://de1.api.radio-browser.info/json/stations/";
     struct Station {
         std::string name, url, codec;
@@ -1399,7 +1399,7 @@ int wmain(int argc, wchar_t** argv) {
     std::error_code ec;
     fs::remove_all(tmp, ec);
     fs::create_directories(tmp / L"fixtures");
-    SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", (tmp / L"profile").c_str());   // never the user's profile
+    SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", (tmp / L"profile").c_str());   // never the user's profile
     st::log::init();
 #ifdef _WIN32
     CoInitializeEx(nullptr, COINIT_MULTITHREADED);
@@ -1442,7 +1442,7 @@ int wmain(int argc, wchar_t** argv) {
     CoUninitialize();
 #endif
     st::log::shutdown();
-    if (!g_failures) fs::remove_all(tmp, ec);   // kept after a failure: fixtures + profile\logs\shadetube.log
+    if (!g_failures) fs::remove_all(tmp, ec);   // kept after a failure: fixtures + profile\logs\fademusic.log
     std::printf(g_failures ? "\n%d FAILED\n" : "\nall passed\n", g_failures);
     return g_failures ? 1 : 0;
 }

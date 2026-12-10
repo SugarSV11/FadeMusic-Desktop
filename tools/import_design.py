@@ -1,4 +1,4 @@
-"""Imports the design package (ShadeTube-Design/, kept outside the repository) into assets/.
+"""Imports the design package (FadeMusic-Design/, kept outside the repository) into assets/.
 
 - Strips the C2PA <metadata> blob and namespace from every SVG (ID2D1SvgDocument rejects
   unknown namespaced content and it wastes ~7 KB per icon).
@@ -10,7 +10,7 @@ Run again whenever the design package is updated:  python tools/import_design.py
 import pathlib, re, shutil, struct
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = ROOT / "ShadeTube-Design"
+SRC = ROOT / "FadeMusic-Design"
 DST = ROOT / "assets"
 
 META = re.compile(r"<metadata>.*?</metadata>", re.S)

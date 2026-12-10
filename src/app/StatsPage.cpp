@@ -1542,19 +1542,19 @@ public:
     }
 
 private:
-    // SHADETUBE_STATS_VIEW = 7d | 30d | all | year | year:<YYYY> (dev / screenshots): the view the page opens with;
-    // SHADETUBE_STATS_SCROLL = <DIPs>: scrolled down that far (for screenshots of the lower sections);
-    // SHADETUBE_STATS_COUNTRY = <ISO code>: the world map's country selected.
+    // FADEMUSIC_STATS_VIEW = 7d | 30d | all | year | year:<YYYY> (dev / screenshots): the view the page opens with;
+    // FADEMUSIC_STATS_SCROLL = <DIPs>: scrolled down that far (for screenshots of the lower sections);
+    // FADEMUSIC_STATS_COUNTRY = <ISO code>: the world map's country selected.
     static inline float g_devScroll = 0;
     static void applyDevView() {
         static bool applied = false;
         if (applied) return;
         applied = true;
         wchar_t buf[64];
-        if (const DWORD n = GetEnvironmentVariableW(L"SHADETUBE_STATS_SCROLL", buf, 64); n && n < 64) g_devScroll = static_cast<float>(_wtof(buf));
-        // SHADETUBE_STATS_COUNTRY = <ISO code>: the world map opens with that country selected (its panel).
-        if (const DWORD n = GetEnvironmentVariableW(L"SHADETUBE_STATS_COUNTRY", buf, 64); n == 2) g_mapCountry = worldmap::mapCode(toUtf8(buf));
-        const DWORD n = GetEnvironmentVariableW(L"SHADETUBE_STATS_VIEW", buf, 64);
+        if (const DWORD n = GetEnvironmentVariableW(L"FADEMUSIC_STATS_SCROLL", buf, 64); n && n < 64) g_devScroll = static_cast<float>(_wtof(buf));
+        // FADEMUSIC_STATS_COUNTRY = <ISO code>: the world map opens with that country selected (its panel).
+        if (const DWORD n = GetEnvironmentVariableW(L"FADEMUSIC_STATS_COUNTRY", buf, 64); n == 2) g_mapCountry = worldmap::mapCode(toUtf8(buf));
+        const DWORD n = GetEnvironmentVariableW(L"FADEMUSIC_STATS_VIEW", buf, 64);
         if (!n || n >= 64) return;
         const std::wstring v = buf;
         if (v == L"7d") g_view = View::Week;
@@ -2277,9 +2277,9 @@ void loadHistory(std::function<void()> then = {}) {
 void initListenStats() {
     auto& c = ctx();
     loadHistory([] {
-            // SHADETUBE_IMPORT_HISTORY = <file>[;<file>...] (dev / tests): import these once the history is loaded.
+            // FADEMUSIC_IMPORT_HISTORY = <file>[;<file>...] (dev / tests): import these once the history is loaded.
             wchar_t buf[4096];
-            const DWORD n = GetEnvironmentVariableW(L"SHADETUBE_IMPORT_HISTORY", buf, 4096);
+            const DWORD n = GetEnvironmentVariableW(L"FADEMUSIC_IMPORT_HISTORY", buf, 4096);
             if (n && n < 4096) {
                 std::vector<std::filesystem::path> files;
                 std::wstring list = buf;
@@ -2290,9 +2290,9 @@ void initListenStats() {
                 }
                 startImport(std::move(files));
             }
-            // SHADETUBE_IMPORT_SCROBBLES = lastfm:<user> | listenbrainz:<user> | lastfm-file:<file>[;<file>...] |
+            // FADEMUSIC_IMPORT_SCROBBLES = lastfm:<user> | listenbrainz:<user> | lastfm-file:<file>[;<file>...] |
             // listenbrainz-file:<file>[;<file>...] (dev / tests): that import once the history is loaded.
-            const DWORD m = GetEnvironmentVariableW(L"SHADETUBE_IMPORT_SCROBBLES", buf, 4096);
+            const DWORD m = GetEnvironmentVariableW(L"FADEMUSIC_IMPORT_SCROBBLES", buf, 4096);
             if (m && m < 4096) {
                 const std::wstring v = buf;
                 const size_t colon = v.find(L':');
@@ -2311,8 +2311,8 @@ void initListenStats() {
                     startScrobbleImport(service, toUtf8(arg), {});
                 }
             }
-            // SHADETUBE_IMPORT_DIALOG = lastfm | listenbrainz (screenshots): that dialog opens once the history is loaded.
-            const DWORD d = GetEnvironmentVariableW(L"SHADETUBE_IMPORT_DIALOG", buf, 4096);
+            // FADEMUSIC_IMPORT_DIALOG = lastfm | listenbrainz (screenshots): that dialog opens once the history is loaded.
+            const DWORD d = GetEnvironmentVariableW(L"FADEMUSIC_IMPORT_DIALOG", buf, 4096);
             if (d && d < 4096)
                 openScrobbleDialog(std::wstring(buf) == L"lastfm" ? scrobbles::Service::LastFm : scrobbles::Service::ListenBrainz);
         });

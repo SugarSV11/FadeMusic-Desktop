@@ -8,7 +8,7 @@
 //   cache     : a translation read back instead of asked again, per language, dropped when the lyrics change
 //   languages : language codes compared by language; Windows' offline detection on a few texts
 //
-// Offline (the translator is a stub). Everything runs in a per-process temp folder (SHADETUBE_DATA_DIR points there):
+// Offline (the translator is a stub). Everything runs in a per-process temp folder (FADEMUSIC_DATA_DIR points there):
 // the user's profile is never touched.
 //
 //   translate_test live : also asks the real Google endpoint (Turkish -> English) to confirm the response shape.
@@ -307,11 +307,11 @@ static void testLive() {
 
 int main(int argc, char** argv) {
     testenv::utf8Console();
-    g_dir = testenv::tempDir() / (L"shadetube_translate_test_" + std::to_wstring(testenv::pid()));
+    g_dir = testenv::tempDir() / (L"fademusic_translate_test_" + std::to_wstring(testenv::pid()));
     std::error_code ec;
     fs::remove_all(g_dir, ec);
     fs::create_directories(g_dir, ec);
-    testenv::setEnv("SHADETUBE_DATA_DIR", g_dir);   // before anything asks paths::appData()
+    testenv::setEnv("FADEMUSIC_DATA_DIR", g_dir);   // before anything asks paths::appData()
 
     testGoogle();
     testChunks();

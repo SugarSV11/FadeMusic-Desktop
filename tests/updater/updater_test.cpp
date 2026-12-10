@@ -2,15 +2,15 @@
 //   - versions: parse, semver precedence, normalize
 //   - release JSON (fixtures/release_latest.json): fields, asset digest, "sha256:" lines of the notes, asset choice
 //   - ZIP reader: fixtures/sample.zip (Compress-Archive: deflate, '\' folders, stored blocks), a hand-made stored zip
-//     with a comment, corrupt / truncated input, and the real package of tools/package.ps1 (dist\ShadeTube-<ver>-
+//     with a comment, corrupt / truncated input, and the real package of tools/package.ps1 (dist\FadeMusic-<ver>-
 //     win64.zip, when present) whose exe must match the staged one byte for byte and pass verifyExe
 //   - swapExe on copies in a temp dir (also while the target runs), rollback, cleanupAfterUpdate
-//   - installer against overridden locations (SHADETUBE_INSTALL_DIR / _SHORTCUT_DIR / _UNINSTALL_KEY =
-//     HKCU\Software\ShadeTubeTest\...): shortcut target, registry values, reinstall over a running exe, uninstall
+//   - installer against overridden locations (FADEMUSIC_INSTALL_DIR / _SHORTCUT_DIR / _UNINSTALL_KEY =
+//     HKCU\Software\FadeMusicTest\...): shortcut target, registry values, reinstall over a running exe, uninstall
 //     (immediate, deferred helper, foreign files kept, user data removed), and `--uninstall --quiet` closing an
 //     app instance that runs from the install folder
 //   - deleteAfterExit, launchAfterExit (the relaunch starts only after main() returned)
-//   updater_test                 offline tests (%TEMP%\ShadeTube-updater-test-<pid>, removed at the end)
+//   updater_test                 offline tests (%TEMP%\FadeMusic-updater-test-<pid>, removed at the end)
 //   updater_test --e2e <base>    check / download / install against the mock server (tests\updater\run_e2e.ps1)
 // Child modes used by the tests themselves: --sleep <ms>, --relaunch <marker>, --write-marker <marker> <mutex>,
 // --fake-instance <class> quits|stubborn, --uninstall [--quiet] (installer::runUninstallCommand, as main.cpp forwards it)
@@ -129,7 +129,7 @@ void finish(HANDLE& process) {
 }
 
 const fs::path& tempRoot() {
-    static const fs::path root = fs::temp_directory_path() / (L"ShadeTube-updater-test-" + std::to_wstring(GetCurrentProcessId()));
+    static const fs::path root = fs::temp_directory_path() / (L"FadeMusic-updater-test-" + std::to_wstring(GetCurrentProcessId()));
     return root;
 }
 
@@ -146,7 +146,7 @@ std::string lcgBytes(size_t n) {
 
 std::string helloText() {
     std::string s;
-    for (int i = 0; i < 500; ++i) s += "ShadeTube güncelleme testi " + std::to_string(i) + "\n";
+    for (int i = 0; i < 500; ++i) s += "FadeMusic güncelleme testi " + std::to_string(i) + "\n";
     return s;
 }
 
@@ -198,13 +198,13 @@ std::string storedZip(const std::vector<std::pair<std::string, std::string>>& fi
     return out;
 }
 
-// dist\ShadeTube-<ver>-win64.zip with the highest version (tools/package.ps1 output), if any.
+// dist\FadeMusic-<ver>-win64.zip with the highest version (tools/package.ps1 output), if any.
 fs::path distZip(std::string* version) {
     fs::path best;
     std::error_code ec;
     for (const auto& e : fs::directory_iterator(fs::path(ST_SOURCE_DIR) / "dist", ec)) {
         const std::string n = e.path().filename().string();
-        if (n.rfind("ShadeTube-", 0) != 0 || n.size() < 20 || n.substr(n.size() - 10) != "-win64.zip") continue;
+        if (n.rfind("FadeMusic-", 0) != 0 || n.size() < 20 || n.substr(n.size() - 10) != "-win64.zip") continue;
         const std::string v = n.substr(10, n.size() - 20);
         if (best.empty() || up::compareVersions(v, *version) > 0) {
             best = e.path();
@@ -256,55 +256,55 @@ void testRelease() {
     CHECK_NOTHROW(r = up::parseRelease(json));
     CHECK(r.tag == "v0.4.0");
     CHECK(r.version == "0.4.0");
-    CHECK(r.name == "ShadeTube 0.4.0");
-    CHECK(r.htmlUrl == "https://github.com/shadesofdeath/ShadeTube/releases/tag/v0.4.0");
+    CHECK(r.name == "FadeMusic 0.4.0");
+    CHECK(r.htmlUrl == "https://github.com/SugarSV11/FadeMusic-Desktop/releases/tag/v0.4.0");
     CHECK(r.publishedAt == "2026-10-05T09:20:01Z");
     CHECK(r.assets.size() == 3);   // the asset without a download URL is dropped
     const up::Asset* a = up::pickAsset(r);
-    CHECK(a && a->name == "ShadeTube-0.4.0-win64.zip");
+    CHECK(a && a->name == "FadeMusic-0.4.0-win64.zip");
     CHECK(a && a->size == 2031874);
     CHECK(a && a->sha256 == "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08");
-    CHECK(a && a->url == "https://github.com/shadesofdeath/ShadeTube/releases/download/v0.4.0/ShadeTube-0.4.0-win64.zip");
+    CHECK(a && a->url == "https://github.com/SugarSV11/FadeMusic-Desktop/releases/download/v0.4.0/FadeMusic-0.4.0-win64.zip");
     CHECK(r.notesSha256.size() == 1 && r.notesSha256[0] == "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b");
     CHECK(r.body.find("Yenilikler") != std::string::npos);
 
-    // Asset choice without the exact name: any ShadeTube win64 zip, else an exe; never arm64 or checksum files.
+    // Asset choice without the exact name: any FadeMusic win64 zip, else an exe; never arm64 or checksum files.
     up::Release other;
     other.version = "0.5.0";
-    other.assets = {{"ShadeTube-arm64.zip", "u1", 1, {}}, {"ShadeTube.exe", "u2", 1, {}}, {"checksums.txt", "u3", 1, {}}};
-    CHECK(up::pickAsset(other) && up::pickAsset(other)->name == "ShadeTube.exe");
-    other.assets.push_back({"ShadeTube-portable.zip", "u4", 1, {}});
-    other.assets.push_back({"ShadeTube-win64-portable.zip", "u5", 1, {}});
-    CHECK(up::pickAsset(other) && up::pickAsset(other)->name == "ShadeTube-win64-portable.zip");
+    other.assets = {{"FadeMusic-arm64.zip", "u1", 1, {}}, {"FadeMusic.exe", "u2", 1, {}}, {"checksums.txt", "u3", 1, {}}};
+    CHECK(up::pickAsset(other) && up::pickAsset(other)->name == "FadeMusic.exe");
+    other.assets.push_back({"FadeMusic-portable.zip", "u4", 1, {}});
+    other.assets.push_back({"FadeMusic-win64-portable.zip", "u5", 1, {}});
+    CHECK(up::pickAsset(other) && up::pickAsset(other)->name == "FadeMusic-win64-portable.zip");
     other.assets = {{"notes.txt", "u", 1, {}}};
     CHECK(up::pickAsset(other) == nullptr);
 
-    // 0.12.0 on: the setup (ShadeTube-<ver>-setup.exe) next to the portable package. An installed and a portable copy
+    // 0.12.0 on: the setup (FadeMusic-<ver>-setup.exe) next to the portable package. An installed and a portable copy
     // both update from the zip (the exe swapped in place), whatever the order of the assets; the setup is never taken
     // for the app, also when it is the only exe.
     up::Release both;
     both.version = "0.12.0";
-    both.assets = {{"ShadeTube-0.12.0-setup.exe", "s", 9, {}},
-                   {"ShadeTube-0.12.0-setup.exe.sha256", "s2", 1, {}},
-                   {"ShadeTube-0.12.0-win64.zip", "z", 7, {}},
-                   {"ShadeTube-0.12.0-win64.zip.sha256", "z2", 1, {}}};
-    CHECK(up::pickAsset(both) && up::pickAsset(both)->name == "ShadeTube-0.12.0-win64.zip");
-    both.assets = {{"ShadeTube-0.12.0-setup.exe", "s", 9, {}}, {"ShadeTube-win64-portable.zip", "z", 7, {}}};
-    CHECK(up::pickAsset(both) && up::pickAsset(both)->name == "ShadeTube-win64-portable.zip");
-    both.assets = {{"ShadeTube-0.12.0-setup.exe", "s", 9, {}}, {"ShadeTube.exe", "e", 7, {}}};
-    CHECK(up::pickAsset(both) && up::pickAsset(both)->name == "ShadeTube.exe");
-    both.assets = {{"ShadeTube-0.12.0-setup.exe", "s", 9, {}}, {"ShadeTubeSetup.exe", "s3", 9, {}}, {"ShadeTube-Installer.exe", "i", 9, {}},
-                   {"ShadeTube-0.12.0-setup.zip", "sz", 9, {}}};
+    both.assets = {{"FadeMusic-0.12.0-setup.exe", "s", 9, {}},
+                   {"FadeMusic-0.12.0-setup.exe.sha256", "s2", 1, {}},
+                   {"FadeMusic-0.12.0-win64.zip", "z", 7, {}},
+                   {"FadeMusic-0.12.0-win64.zip.sha256", "z2", 1, {}}};
+    CHECK(up::pickAsset(both) && up::pickAsset(both)->name == "FadeMusic-0.12.0-win64.zip");
+    both.assets = {{"FadeMusic-0.12.0-setup.exe", "s", 9, {}}, {"FadeMusic-win64-portable.zip", "z", 7, {}}};
+    CHECK(up::pickAsset(both) && up::pickAsset(both)->name == "FadeMusic-win64-portable.zip");
+    both.assets = {{"FadeMusic-0.12.0-setup.exe", "s", 9, {}}, {"FadeMusic.exe", "e", 7, {}}};
+    CHECK(up::pickAsset(both) && up::pickAsset(both)->name == "FadeMusic.exe");
+    both.assets = {{"FadeMusic-0.12.0-setup.exe", "s", 9, {}}, {"FadeMusicSetup.exe", "s3", 9, {}}, {"FadeMusic-Installer.exe", "i", 9, {}},
+                   {"FadeMusic-0.12.0-setup.zip", "sz", 9, {}}};
     CHECK(up::pickAsset(both) == nullptr);
 
     CHECK(up::findSha256("SHA256: " + std::string(64, 'A') + "\nfoo " + std::string(64, 'b')) ==
           std::vector<std::string>{std::string(64, 'a')});
-    CHECK(up::findSha256("sha256 (ShadeTube-0.4.0-win64.zip) = " + std::string(64, 'c') + " " + std::string(65, 'd')) ==
+    CHECK(up::findSha256("sha256 (FadeMusic-0.4.0-win64.zip) = " + std::string(64, 'c') + " " + std::string(65, 'd')) ==
           std::vector<std::string>{std::string(64, 'c')});
     CHECK_THROWS(up::parseRelease("{not json"), "parse");
     CHECK_THROWS(up::parseRelease(R"({"name":"x"})"), "tag_name");
     CHECK_THROWS(up::parseRelease("[1,2]"), "tag_name");
-    CHECK(up::updateUrl() == "https://api.github.com/repos/shadesofdeath/ShadeTube/releases/latest");
+    CHECK(up::updateUrl() == "https://api.github.com/repos/SugarSV11/FadeMusic-Desktop/releases/latest");
 }
 
 void testZip(const fs::path& root, const fs::path& distZipPath, const std::string& distVersion, fs::path* appExe) {
@@ -324,34 +324,34 @@ void testZip(const fs::path& root, const fs::path& distZipPath, const std::strin
     CHECK(readAll(out / "random.bin") == lcgBytes(65536));   // stored blocks inside deflate, in "data\" ('\' separator)
     CHECK_NOTHROW(up::extractZipEntry(sample, "SMALL.TXT", out / "small.txt"));
     CHECK(readAll(out / "small.txt") == "abc");   // fixed Huffman, case-insensitive name
-    CHECK_NOTHROW(up::extractZipEntry(sample, "ShadeTube.exe", out / "nested.exe"));
+    CHECK_NOTHROW(up::extractZipEntry(sample, "FadeMusic.exe", out / "nested.exe"));
     CHECK(readAll(out / "nested.exe") == "not really an exe");
     CHECK_THROWS(up::extractZipEntry(sample, "missing.txt", out / "missing.txt"), "Pakette missing.txt yok");
 
     // Hand-made stored zip with a trailing archive comment; the shallowest match wins.
-    writeAll(out / "stored.zip", storedZip({{"deep/ShadeTube.exe", "deep"}, {"ShadeTube.exe", "top"}}, "archive comment"));
-    CHECK_NOTHROW(up::extractZipEntry(out / "stored.zip", "ShadeTube.exe", out / "stored.exe"));
+    writeAll(out / "stored.zip", storedZip({{"deep/FadeMusic.exe", "deep"}, {"FadeMusic.exe", "top"}}, "archive comment"));
+    CHECK_NOTHROW(up::extractZipEntry(out / "stored.zip", "FadeMusic.exe", out / "stored.exe"));
     CHECK(readAll(out / "stored.exe") == "top");
-    std::string corrupt = storedZip({{"ShadeTube.exe", "payload"}});
+    std::string corrupt = storedZip({{"FadeMusic.exe", "payload"}});
     corrupt[30 + 13] = 'X';   // first data byte of the entry
     writeAll(out / "corrupt.zip", corrupt);
-    CHECK_THROWS(up::extractZipEntry(out / "corrupt.zip", "ShadeTube.exe", out / "corrupt.exe"), "CRC-32");
+    CHECK_THROWS(up::extractZipEntry(out / "corrupt.zip", "FadeMusic.exe", out / "corrupt.exe"), "CRC-32");
     writeAll(out / "truncated.zip", readAll(sample).substr(0, 4000));
     CHECK_THROWS(up::extractZipEntry(out / "truncated.zip", "hello.txt", out / "t.txt"), "Paket bozuk");
     writeAll(out / "notzip.zip", "just text");
     CHECK_THROWS(up::extractZipEntry(out / "notzip.zip", "hello.txt", out / "t.txt"), "Paket bozuk");
 
     if (distZipPath.empty()) {
-        std::printf("  skip  no dist\\ShadeTube-<ver>-win64.zip (run tools\\package.ps1 for the real-package checks)\n");
+        std::printf("  skip  no dist\\FadeMusic-<ver>-win64.zip (run tools\\package.ps1 for the real-package checks)\n");
         return;
     }
     std::printf("        real package: %s\n", distZipPath.string().c_str());
-    const fs::path exe = root / "dist" / "ShadeTube.exe";
+    const fs::path exe = root / "dist" / "FadeMusic.exe";
     fs::create_directories(exe.parent_path());
-    CHECK_NOTHROW(up::extractZipEntry(distZipPath, "ShadeTube.exe", exe));
-    const fs::path staged = distZipPath.parent_path() / distZipPath.stem() / "ShadeTube.exe";
+    CHECK_NOTHROW(up::extractZipEntry(distZipPath, "FadeMusic.exe", exe));
+    const fs::path staged = distZipPath.parent_path() / distZipPath.stem() / "FadeMusic.exe";
     if (present(staged)) CHECK(sameContent(exe, staged));
-    CHECK(up::fileProductName(exe) == "ShadeTube");
+    CHECK(up::fileProductName(exe) == "FadeMusic");
     CHECK(up::normalizeVersion(up::fileProductVersion(exe)) == distVersion);
     CHECK_NOTHROW(up::verifyExe(exe, distVersion));
     CHECK_NOTHROW(up::verifyExe(exe, "v" + distVersion));
@@ -363,7 +363,7 @@ void testVerify(const fs::path& root) {
     section("verifyExe");
     writeAll(root / "verify" / "text.exe", "MZ but nothing else");
     CHECK_THROWS(up::verifyExe(root / "verify" / "text.exe", "0.3.0"), "64 bit");
-    // This console test exe is a PE32+ but not a GUI app named ShadeTube.
+    // This console test exe is a PE32+ but not a GUI app named FadeMusic.
     CHECK_THROWS(up::verifyExe(up::currentExe(), "0.3.0"), "64 bit");
     CHECK_THROWS(up::verifyExe(root / "verify" / "missing.exe", "0.3.0"), "64 bit");
 }
@@ -374,8 +374,8 @@ bool recorded(const fs::path& p) {
 }
 
 // Files a user keeps next to a portable exe with names close to the updater's: never deleted or overwritten.
-const wchar_t* const kDecoys[] = {L"ShadeTube.older.exe", L"ShadeTube.old - Kopya.exe", L"ShadeTube.new.exe", L"ShadeTube.update.zip",
-                                  L"ShadeTube.old-x.exe"};
+const wchar_t* const kDecoys[] = {L"FadeMusic.older.exe", L"FadeMusic.old - Kopya.exe", L"FadeMusic.new.exe", L"FadeMusic.update.zip",
+                                  L"FadeMusic.old-x.exe"};
 
 void writeDecoys(const fs::path& dir) {
     for (const wchar_t* d : kDecoys) writeAll(dir / d, st::toUtf8(d));
@@ -402,55 +402,55 @@ void testSwap(const fs::path& root, const fs::path& appExe) {
     const fs::path self = up::currentExe();
     const fs::path replacementSource = appExe.empty() ? fs::path(ST_UPDATER_FIXTURES) / "sample.zip" : appExe;
 
-    CHECK(up::isUpdaterFileName(L"ShadeTube.old.exe") && up::isUpdaterFileName(L"shadetube.OLD-12.exe"));
-    CHECK(up::isUpdaterFileName(L"ShadeTube.new-123-456.exe") && up::isUpdaterFileName(L"ShadeTube.update-1-2.zip"));
+    CHECK(up::isUpdaterFileName(L"FadeMusic.old.exe") && up::isUpdaterFileName(L"fademusic.OLD-12.exe"));
+    CHECK(up::isUpdaterFileName(L"FadeMusic.new-123-456.exe") && up::isUpdaterFileName(L"FadeMusic.update-1-2.zip"));
     for (const wchar_t* d : kDecoys) CHECK(!up::isUpdaterFileName(d));
-    CHECK(!up::isUpdaterFileName(L"ShadeTube.new--1.exe") && !up::isUpdaterFileName(L"ShadeTube.old-.exe"));
+    CHECK(!up::isUpdaterFileName(L"FadeMusic.new--1.exe") && !up::isUpdaterFileName(L"FadeMusic.old-.exe"));
 
-    // Plain swap next to a user's own ShadeTube.old.exe (a kept fallback build) and look-alike files.
+    // Plain swap next to a user's own FadeMusic.old.exe (a kept fallback build) and look-alike files.
     const fs::path dir = root / "swap";
-    const fs::path target = dir / "ShadeTube.exe", fresh = dir / "replacement.bin";
+    const fs::path target = dir / "FadeMusic.exe", fresh = dir / "replacement.bin";
     fs::create_directories(dir);
     fs::copy_file(self, target, fs::copy_options::overwrite_existing);
     fs::copy_file(replacementSource, fresh, fs::copy_options::overwrite_existing);
-    writeAll(dir / "ShadeTube.old.exe", "the user's fallback build");
+    writeAll(dir / "FadeMusic.old.exe", "the user's fallback build");
     writeDecoys(dir);
     CHECK(!up::cleanupAfterUpdate(target, 0));   // nothing recorded: nothing deleted, even at startup
-    CHECK(readAll(dir / "ShadeTube.old.exe") == "the user's fallback build" && decoysIntact(dir));
+    CHECK(readAll(dir / "FadeMusic.old.exe") == "the user's fallback build" && decoysIntact(dir));
     fs::path parked;
     CHECK_NOTHROW(parked = up::swapExe(target, fresh));
-    CHECK(parked == dir / "ShadeTube.old-2.exe");   // the user's ShadeTube.old.exe is taken: next free name
+    CHECK(parked == dir / "FadeMusic.old-2.exe");   // the user's FadeMusic.old.exe is taken: next free name
     CHECK(sameContent(target, replacementSource));
     CHECK(sameContent(parked, self));
     CHECK(recorded(parked));
     CHECK(!present(fresh));
     CHECK(up::cleanupAfterUpdate(target, 2000));
     CHECK(!present(parked) && !recorded(parked));
-    CHECK(readAll(dir / "ShadeTube.old.exe") == "the user's fallback build");
+    CHECK(readAll(dir / "FadeMusic.old.exe") == "the user's fallback build");
     CHECK(decoysIntact(dir));
     CHECK(!up::cleanupAfterUpdate(target, 0));   // nothing left to do
 
     // Swap while the target is running (the real update case): the running image can be renamed, not deleted, so
-    // cleanupAfterUpdate retries until the process has exited. A running, unrecorded ShadeTube.old.exe is left alone.
+    // cleanupAfterUpdate retries until the process has exited. A running, unrecorded FadeMusic.old.exe is left alone.
     const fs::path runDir = root / "running";
-    const fs::path running = runDir / "ShadeTube.exe";
+    const fs::path running = runDir / "FadeMusic.exe";
     fs::create_directories(runDir);
     fs::copy_file(self, running, fs::copy_options::overwrite_existing);
-    fs::copy_file(self, runDir / "ShadeTube.old.exe", fs::copy_options::overwrite_existing);
-    HANDLE staleProc = start(runDir / "ShadeTube.old.exe", L"--sleep 4000");
+    fs::copy_file(self, runDir / "FadeMusic.old.exe", fs::copy_options::overwrite_existing);
+    HANDLE staleProc = start(runDir / "FadeMusic.old.exe", L"--sleep 4000");
     HANDLE proc = start(running, L"--sleep 4000");
     CHECK(proc != nullptr && staleProc != nullptr);
     Sleep(300);
     fs::copy_file(replacementSource, runDir / "incoming.bin", fs::copy_options::overwrite_existing);
     CHECK_NOTHROW(parked = up::swapExe(running, runDir / "incoming.bin"));
-    CHECK(parked == runDir / "ShadeTube.old-2.exe");
+    CHECK(parked == runDir / "FadeMusic.old-2.exe");
     CHECK(sameContent(running, replacementSource));
     CHECK(sameContent(parked, self));
     const ULONGLONG t0 = GetTickCount64();
     CHECK(up::cleanupAfterUpdate(running, 20000));   // returns once the parked exe's process has exited
     std::printf("        cleanup waited %llu ms for the old process\n", GetTickCount64() - t0);
     CHECK(!present(parked) && !recorded(parked));
-    CHECK(present(runDir / "ShadeTube.old.exe"));    // unrecorded: never touched
+    CHECK(present(runDir / "FadeMusic.old.exe"));    // unrecorded: never touched
     CHECK(fileCount(runDir) == 2);
     finish(proc);
     finish(staleProc);
@@ -458,7 +458,7 @@ void testSwap(const fs::path& root, const fs::path& appExe) {
     // Rollback: the replacement is locked (no FILE_SHARE_DELETE), so it cannot be moved in -> the original returns and
     // nothing stays recorded.
     const fs::path rbDir = root / "rollback";
-    const fs::path rbTarget = rbDir / "ShadeTube.exe", rbNew = rbDir / "incoming.bin";
+    const fs::path rbTarget = rbDir / "FadeMusic.exe", rbNew = rbDir / "incoming.bin";
     fs::create_directories(rbDir);
     fs::copy_file(self, rbTarget, fs::copy_options::overwrite_existing);
     fs::copy_file(replacementSource, rbNew, fs::copy_options::overwrite_existing);
@@ -467,7 +467,7 @@ void testSwap(const fs::path& root, const fs::path& appExe) {
     CHECK_THROWS(up::swapExe(rbTarget, rbNew), "mevcut sürüm korundu");
     CloseHandle(lock);
     CHECK(sameContent(rbTarget, self));
-    CHECK(!present(rbDir / "ShadeTube.old.exe") && !recorded(rbDir / "ShadeTube.old.exe"));
+    CHECK(!present(rbDir / "FadeMusic.old.exe") && !recorded(rbDir / "FadeMusic.old.exe"));
     CHECK(present(rbNew));
     // Rollback when the replacement vanished.
     fs::remove(rbNew);
@@ -557,24 +557,24 @@ bool driveUninstallDialogs(HANDLE proc, bool removeData) {
 
 void testInstaller(const fs::path& root, const fs::path& appExe) {
     section("installer (overridden locations)");
-    const fs::path installDir = root / "Programs" / "ShadeTube", links = root / "Start Menu" / "Programs";
-    SetEnvironmentVariableW(L"SHADETUBE_INSTALL_DIR", installDir.c_str());
-    SetEnvironmentVariableW(L"SHADETUBE_SHORTCUT_DIR", links.c_str());
-    SetEnvironmentVariableW(L"SHADETUBE_DESKTOP_DIR", (root / "Desktop").c_str());
-    SetEnvironmentVariableW(L"SHADETUBE_UNINSTALL_KEY", L"HKEY_CURRENT_USER\\Software\\ShadeTubeTest\\Uninstall\\ShadeTube\\");
+    const fs::path installDir = root / "Programs" / "FadeMusic", links = root / "Start Menu" / "Programs";
+    SetEnvironmentVariableW(L"FADEMUSIC_INSTALL_DIR", installDir.c_str());
+    SetEnvironmentVariableW(L"FADEMUSIC_SHORTCUT_DIR", links.c_str());
+    SetEnvironmentVariableW(L"FADEMUSIC_DESKTOP_DIR", (root / "Desktop").c_str());
+    SetEnvironmentVariableW(L"FADEMUSIC_UNINSTALL_KEY", L"HKEY_CURRENT_USER\\Software\\FadeMusicTest\\Uninstall\\FadeMusic\\");
     const ins::Locations loc = ins::locations();
-    const bool safe = loc.uninstallKey == L"Software\\ShadeTubeTest\\Uninstall\\ShadeTube" && loc.dir == installDir &&
-                      loc.shortcut == links / L"ShadeTube.lnk" && loc.exe == installDir / L"ShadeTube.exe" &&
-                      loc.desktopShortcut == root / "Desktop" / L"ShadeTube.lnk";
+    const bool safe = loc.uninstallKey == L"Software\\FadeMusicTest\\Uninstall\\FadeMusic" && loc.dir == installDir &&
+                      loc.shortcut == links / L"FadeMusic.lnk" && loc.exe == installDir / L"FadeMusic.exe" &&
+                      loc.desktopShortcut == root / "Desktop" / L"FadeMusic.lnk";
     CHECK(safe);
     if (!safe) {
         std::printf("  skip  installer tests: the overrides did not apply, refusing to touch real locations\n");
         return;
     }
-    SetEnvironmentVariableW(L"SHADETUBE_UNINSTALL_KEY", L"HKCU");
-    CHECK(ins::locations().uninstallKey == L"Software\\ShadeTube\\InvalidUninstallKeyOverride");   // never the real key
-    SetEnvironmentVariableW(L"SHADETUBE_UNINSTALL_KEY", L"HKCU\\Software\\ShadeTubeTest\\Uninstall\\ShadeTube");
-    RegDeleteTreeW(HKEY_CURRENT_USER, L"Software\\ShadeTubeTest");   // leftovers of an aborted run
+    SetEnvironmentVariableW(L"FADEMUSIC_UNINSTALL_KEY", L"HKCU");
+    CHECK(ins::locations().uninstallKey == L"Software\\FadeMusic\\InvalidUninstallKeyOverride");   // never the real key
+    SetEnvironmentVariableW(L"FADEMUSIC_UNINSTALL_KEY", L"HKCU\\Software\\FadeMusicTest\\Uninstall\\FadeMusic");
+    RegDeleteTreeW(HKEY_CURRENT_USER, L"Software\\FadeMusicTest");   // leftovers of an aborted run
 
     const fs::path self = root / "selfcopy" / "updater_test.exe";
     fs::create_directories(self.parent_path());
@@ -586,17 +586,17 @@ void testInstaller(const fs::path& root, const fs::path& appExe) {
     CHECK(!ins::installedExe());
     CHECK_NOTHROW(ins::install(app));
     CHECK(sameContent(loc.exe, app));
-    CHECK(!present(installDir / L"ShadeTube.exe.tmp"));
+    CHECK(!present(installDir / L"FadeMusic.exe.tmp"));
     const fs::path target = ins::shortcutTarget(loc.shortcut);
     std::printf("        shortcut -> %s\n", target.string().c_str());
     CHECK(!target.empty() && fs::equivalent(target, loc.exe));
     const ins::Registration r = ins::readRegistration();
     const std::wstring quoted = L"\"" + loc.exe.wstring() + L"\"";
     CHECK(r.exists);
-    CHECK(r.displayName == L"ShadeTube");
+    CHECK(r.displayName == L"FadeMusic");
     CHECK(r.displayVersion == st::toWide(up::normalizeVersion(up::fileProductVersion(app))));
     std::printf("        DisplayVersion = %s\n", st::toUtf8(r.displayVersion).c_str());
-    CHECK(r.publisher == L"ShadeTube");
+    CHECK(r.publisher == L"FadeMusic");
     CHECK(r.displayIcon == loc.exe.wstring() + L",0");
     CHECK(r.installLocation == installDir.wstring());
     CHECK(r.uninstallString == quoted + L" --uninstall");
@@ -613,7 +613,7 @@ void testInstaller(const fs::path& root, const fs::path& appExe) {
     Sleep(300);
     CHECK_NOTHROW(ins::install(app));
     CHECK(sameContent(loc.exe, app));
-    CHECK(present(installDir / L"ShadeTube.old.exe"));
+    CHECK(present(installDir / L"FadeMusic.old.exe"));
 
     // Uninstall while that old exe still runs: registration + shortcut go now, the folder once it has exited.
     CHECK_NOTHROW(ins::uninstall(false));
@@ -634,7 +634,7 @@ void testInstaller(const fs::path& root, const fs::path& appExe) {
     CHECK(!ins::readRegistration().exists && !present(loc.shortcut));
     fs::remove_all(installDir);
 
-    // Uninstall with the user data (SHADETUBE_DATA_DIR): the data folder goes via the helper.
+    // Uninstall with the user data (FADEMUSIC_DATA_DIR): the data folder goes via the helper.
     CHECK_NOTHROW(ins::install(app));
     CHECK_NOTHROW(ins::uninstall(true));
     CHECK(!present(installDir));   // not in use: removed at once
@@ -643,19 +643,19 @@ void testInstaller(const fs::path& root, const fs::path& appExe) {
 
     CHECK_NOTHROW(ins::unregister());   // idempotent
 
-    // `ShadeTube.exe --uninstall --quiet` (what Windows runs; this exe forwards to runUninstallCommand() like
-    // main.cpp): a ShadeTube running from the install folder is asked to quit (gracefully, WM_QUIT), then removed.
-    // The instance must be this tree's build (it honours SHADETUBE_DATA_DIR); never the packaged exe, which may be
-    // an older release that would read and rewrite the user's real %LOCALAPPDATA%\ShadeTube.
+    // `FadeMusic.exe --uninstall --quiet` (what Windows runs; this exe forwards to runUninstallCommand() like
+    // main.cpp): a FadeMusic running from the install folder is asked to quit (gracefully, WM_QUIT), then removed.
+    // The instance must be this tree's build (it honours FADEMUSIC_DATA_DIR); never the packaged exe, which may be
+    // an older release that would read and rewrite the user's real %LOCALAPPDATA%\FadeMusic.
     const fs::path liveApp = fs::path(ST_APP_EXE);
     if (!appExe.empty() && fs::exists(liveApp)) {
         fs::create_directories(data);
         writeAll(data / "settings.json", "{}");
         CHECK_NOTHROW(ins::install(liveApp));
         const fs::path appProfile = root / "installed-profile";
-        SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", appProfile.c_str());   // the app instance's own profile
+        SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", appProfile.c_str());   // the app instance's own profile
         HANDLE appProc = start(loc.exe, L"--preview --route settings");
-        SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", data.c_str());
+        SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", data.c_str());
         CHECK(appProc != nullptr);
         const DWORD appPid = appProc ? GetProcessId(appProc) : 0;
         auto hasWindow = [&] {
@@ -669,7 +669,7 @@ void testInstaller(const fs::path& root, const fs::path& appExe) {
                     DWORD pid = 0;
                     GetWindowThreadProcessId(w, &pid);
                     wchar_t cls[64];
-                    if (pid == st.pid && GetClassNameW(w, cls, 64) && wcscmp(cls, L"ShadeTube.Window") == 0) st.found = true;
+                    if (pid == st.pid && GetClassNameW(w, cls, 64) && wcscmp(cls, L"FadeMusic.Window") == 0) st.found = true;
                     return !st.found;
                 },
                 reinterpret_cast<LPARAM>(&s));
@@ -700,13 +700,13 @@ void testInstaller(const fs::path& root, const fs::path& appExe) {
         fs::remove_all(appProfile, ec);
     }
 
-    // Windows "Kaldır" + "Ayarları ... de sil" while another ShadeTube runs from a different folder: it is asked to quit
+    // Windows "Kaldır" + "Ayarları ... de sil" while another FadeMusic runs from a different folder: it is asked to quit
     // before the shared data folder goes; one that stays keeps the data. Fake instances use a test-only window class
-    // (SHADETUBE_INSTANCE_CLASS), so real ShadeTube windows on this desktop are never touched.
-    const std::wstring cls = L"ShadeTube.TestInstance." + std::to_wstring(GetCurrentProcessId());
-    const std::wstring mutex = L"Local\\ShadeTube.TestMutex." + std::to_wstring(GetCurrentProcessId());   // never held
-    SetEnvironmentVariableW(L"SHADETUBE_INSTANCE_CLASS", cls.c_str());
-    SetEnvironmentVariableW(L"SHADETUBE_INSTANCE_MUTEX", mutex.c_str());
+    // (FADEMUSIC_INSTANCE_CLASS), so real FadeMusic windows on this desktop are never touched.
+    const std::wstring cls = L"FadeMusic.TestInstance." + std::to_wstring(GetCurrentProcessId());
+    const std::wstring mutex = L"Local\\FadeMusic.TestMutex." + std::to_wstring(GetCurrentProcessId());   // never held
+    SetEnvironmentVariableW(L"FADEMUSIC_INSTANCE_CLASS", cls.c_str());
+    SetEnvironmentVariableW(L"FADEMUSIC_INSTANCE_MUTEX", mutex.c_str());
     for (const bool stubborn : {false, true}) {
         std::printf("        other instance %s\n", stubborn ? "ignores WM_QUIT (data must stay)" : "quits (data removed)");
         writeAll(data / "settings.json", "{}");
@@ -737,18 +737,18 @@ void testInstaller(const fs::path& root, const fs::path& appExe) {
         }
         finish(fake);
     }
-    SetEnvironmentVariableW(L"SHADETUBE_INSTANCE_CLASS", nullptr);
-    SetEnvironmentVariableW(L"SHADETUBE_INSTANCE_MUTEX", nullptr);
-    RegDeleteTreeW(HKEY_CURRENT_USER, L"Software\\ShadeTubeTest");
+    SetEnvironmentVariableW(L"FADEMUSIC_INSTANCE_CLASS", nullptr);
+    SetEnvironmentVariableW(L"FADEMUSIC_INSTANCE_MUTEX", nullptr);
+    RegDeleteTreeW(HKEY_CURRENT_USER, L"Software\\FadeMusicTest");
     HKEY k = nullptr;
-    CHECK(RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\ShadeTubeTest", 0, KEY_READ, &k) == ERROR_FILE_NOT_FOUND);
+    CHECK(RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\FadeMusicTest", 0, KEY_READ, &k) == ERROR_FILE_NOT_FOUND);
     if (k) RegCloseKey(k);
 }
 
 // ---- End to end against the mock server (run_e2e.ps1 prepares it) ---------------------------------------------
 
 void setUpdateUrl(const std::string& base, const char* path) {
-    SetEnvironmentVariableW(L"SHADETUBE_UPDATE_URL", st::toWide(base + path).c_str());
+    SetEnvironmentVariableW(L"FADEMUSIC_UPDATE_URL", st::toWide(base + path).c_str());
 }
 
 void testE2e(const std::string& base) {
@@ -774,7 +774,7 @@ void testE2e(const std::string& base) {
     CHECK(c.status == up::CheckStatus::NoReleases);
     setUpdateUrl(base, "/broken/releases/latest");
     CHECK_THROWS(up::check("0.2.0"), "Sürüm bilgisi okunamadı");
-    SetEnvironmentVariableW(L"SHADETUBE_UPDATE_URL", L"http://127.0.0.1:1/releases/latest");
+    SetEnvironmentVariableW(L"FADEMUSIC_UPDATE_URL", L"http://127.0.0.1:1/releases/latest");
     CHECK_THROWS(up::check("0.2.0"), "GitHub'a ulaşılamadı");
 
     auto fetch = [&](const char* path) {
@@ -785,7 +785,7 @@ void testE2e(const std::string& base) {
     // cancelAt: -1 never, 0 before the start, n = from inside the n-th progress call (mid-download).
     auto installInto = [&](const char* name, const up::Release& rel, int cancelAt, bool expectOk, const char* needle) {
         const fs::path dir = root / "e2e" / name;
-        const fs::path target = dir / "ShadeTube.exe";
+        const fs::path target = dir / "FadeMusic.exe";
         fs::create_directories(dir);
         fs::copy_file(self, target, fs::copy_options::overwrite_existing);
         writeDecoys(dir);
@@ -801,14 +801,14 @@ void testE2e(const std::string& base) {
         };
         if (expectOk) {
             CHECK_NOTHROW(up::downloadAndInstall(rel, target, progress, cancel.token()));
-            CHECK(up::fileProductName(target) == "ShadeTube");
+            CHECK(up::fileProductName(target) == "FadeMusic");
             CHECK(up::normalizeVersion(up::fileProductVersion(target)) == rel.version);
-            CHECK(sameContent(dir / "ShadeTube.old.exe", self));
-            CHECK(recorded(dir / "ShadeTube.old.exe"));
+            CHECK(sameContent(dir / "FadeMusic.old.exe", self));
+            CHECK(recorded(dir / "FadeMusic.old.exe"));
             CHECK(lastDone == lastTotal && lastTotal > 0);
             CHECK(fileCount(dir) == 2 + std::size(kDecoys));   // exe + parked exe + the user's files
             CHECK(up::cleanupAfterUpdate(target, 2000));
-            CHECK(!present(dir / "ShadeTube.old.exe"));
+            CHECK(!present(dir / "FadeMusic.old.exe"));
         } else {
             CHECK_THROWS(up::downloadAndInstall(rel, target, progress, cancel.token()), needle);
             CHECK(sameContent(target, self));   // untouched
@@ -853,7 +853,7 @@ int wmain(int argc, wchar_t** argv) {
     }
     if (argc >= 3 && std::wstring_view(argv[1]) == L"--relaunch") {
         // Like main.cpp: a named mutex held until right before returning; the relaunch must not see it.
-        const std::wstring mutex = L"Local\\ShadeTube.UpdaterTest." + std::to_wstring(GetCurrentProcessId());
+        const std::wstring mutex = L"Local\\FadeMusic.UpdaterTest." + std::to_wstring(GetCurrentProcessId());
         const HANDLE m = CreateMutexW(nullptr, TRUE, mutex.c_str());
         ins::launchAfterExit(up::currentExe(), L"--write-marker \"" + std::wstring(argv[2]) + L"\" " + mutex);
         Sleep(700);
@@ -861,14 +861,14 @@ int wmain(int argc, wchar_t** argv) {
         return 0;
     }
     if (argc >= 4 && std::wstring_view(argv[1]) == L"--fake-instance") {
-        // Stand-in for a ShadeTube running from another folder: a hidden window of the given class. "quits" ends on
+        // Stand-in for a FadeMusic running from another folder: a hidden window of the given class. "quits" ends on
         // WM_QUIT like App::run; "stubborn" ignores it (and ends by itself after 60 s).
         WNDCLASSW wc{};
         wc.lpfnWndProc = DefWindowProcW;
         wc.hInstance = GetModuleHandleW(nullptr);
         wc.lpszClassName = argv[2];
         RegisterClassW(&wc);
-        const HWND w = CreateWindowExW(0, argv[2], L"ShadeTube", WS_OVERLAPPED, 0, 0, 10, 10, nullptr, nullptr, wc.hInstance, nullptr);
+        const HWND w = CreateWindowExW(0, argv[2], L"FadeMusic", WS_OVERLAPPED, 0, 0, 10, 10, nullptr, nullptr, wc.hInstance, nullptr);
         const bool stubborn = std::wstring_view(argv[3]) == L"stubborn";
         const ULONGLONG end = GetTickCount64() + 60000;
         MSG msg;
@@ -897,7 +897,7 @@ int wmain(int argc, wchar_t** argv) {
     fs::remove_all(root, ec);
     fs::create_directories(root);
     // Never the user's profile: paths::appData() (user data removal) resolves here.
-    SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", (root / "data").c_str());
+    SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", (root / "data").c_str());
 
     if (argc >= 3 && std::wstring_view(argv[1]) == L"--e2e") {
         testE2e(st::toUtf8(argv[2]));

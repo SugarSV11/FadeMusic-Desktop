@@ -32,16 +32,16 @@ using Key = std::array<unsigned char, kKey>;
 
 std::atomic<bool> g_derivedOnly{false};
 
-// The derived key only: tests, SHADETUBE_SECRET_BACKEND=file, and sandbox profiles (SHADETUBE_DATA_DIR: dev runs and
-// test programs never touch the user's keyring) unless SHADETUBE_SECRET_BACKEND=keyring asks for it.
+// The derived key only: tests, FADEMUSIC_SECRET_BACKEND=file, and sandbox profiles (FADEMUSIC_DATA_DIR: dev runs and
+// test programs never touch the user's keyring) unless FADEMUSIC_SECRET_BACKEND=keyring asks for it.
 bool derivedOnly() {
     if (g_derivedOnly) return true;
     static const bool env = [] {
-        const char* backend = std::getenv("SHADETUBE_SECRET_BACKEND");
+        const char* backend = std::getenv("FADEMUSIC_SECRET_BACKEND");
         const std::string_view b = backend ? backend : "";
         if (b == "file") return true;
         if (b == "keyring") return false;
-        const char* dir = std::getenv("SHADETUBE_DATA_DIR");
+        const char* dir = std::getenv("FADEMUSIC_DATA_DIR");
         return dir && *dir;
     }();
     return env;
@@ -50,7 +50,7 @@ bool derivedOnly() {
 const SecretSchema* schema() {
     static const SecretSchema s = [] {
         SecretSchema v{};   // the rest (the attribute list's terminator, the reserved fields) zero
-        v.name = "io.github.shadesofdeath.ShadeTube.MasterKey";   // the application id's namespace
+        v.name = "io.github.sugarsv11.FadeMusic.MasterKey";   // the application id's namespace
         v.flags = SECRET_SCHEMA_NONE;
         v.attributes[0] = {"profile", SECRET_SCHEMA_ATTRIBUTE_STRING};
         return v;
@@ -76,7 +76,7 @@ bool unhex(std::string_view s, Key& out) {
     return true;
 }
 
-// The keyring entry is per profile folder (SHADETUBE_DATA_DIR profiles get their own key).
+// The keyring entry is per profile folder (FADEMUSIC_DATA_DIR profiles get their own key).
 std::string profileId() { return paths::appData().string(); }
 
 // The keyring's key: looked up, or made and stored on first use. nullopt when no Secret Service answers.
@@ -101,13 +101,13 @@ std::optional<Key> keyringKey(bool create) {
         const bool ok = unhex(stored, key);
         secret_password_free(stored);
         if (ok) return cached = key;
-        ST_LOG_WARN(kTag, "the keyring's ShadeTube key is malformed");
+        ST_LOG_WARN(kTag, "the keyring's FadeMusic key is malformed");
         return std::nullopt;
     }
     if (!create) return std::nullopt;
     if (RAND_bytes(key.data(), static_cast<int>(key.size())) != 1) return std::nullopt;
     const std::string value = hex(key.data(), key.size());
-    const gboolean ok = secret_password_store_sync(schema(), SECRET_COLLECTION_DEFAULT, "ShadeTube secrets key", value.c_str(),
+    const gboolean ok = secret_password_store_sync(schema(), SECRET_COLLECTION_DEFAULT, "FadeMusic secrets key", value.c_str(),
                                                    nullptr, &error, "profile", profile.c_str(), nullptr);
     if (!ok || error) {
         ST_LOG_WARN(kTag, "could not store a key in the keyring ({}): secrets use the derived key",
@@ -147,7 +147,7 @@ std::optional<Key> derivedKey() {
     bool ok = false;
     if (ctx) {
         char digest[] = "SHA256";
-        char info[] = "ShadeTube secrets v1";
+        char info[] = "FadeMusic secrets v1";
         OSSL_PARAM params[] = {
             OSSL_PARAM_construct_utf8_string(OSSL_KDF_PARAM_DIGEST, digest, 0),
             OSSL_PARAM_construct_octet_string(OSSL_KDF_PARAM_KEY, ikm.data(), ikm.size()),
@@ -225,7 +225,7 @@ std::optional<std::string> protect(std::string_view plain, std::wstring_view) {
 
 std::optional<std::string> unprotect(std::string_view blob) {
     if (blob.size() < kMagicLen + 1 + kNonce + kTagLen || blob.substr(0, kMagicLen) != std::string_view(kMagic, kMagicLen)) {
-        ST_LOG_WARN(kTag, "not a ShadeTube secret ({} bytes)", blob.size());
+        ST_LOG_WARN(kTag, "not a FadeMusic secret ({} bytes)", blob.size());
         return std::nullopt;
     }
     const auto kind = static_cast<uint8_t>(blob[kMagicLen]);

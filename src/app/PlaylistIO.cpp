@@ -296,7 +296,7 @@ int findColumn(const std::vector<std::string>& header, std::initializer_list<std
     return -1;
 }
 
-// A cell as written: ShadeTube's formula guard ("'=...") comes off.
+// A cell as written: FadeMusic's formula guard ("'=...") comes off.
 std::string cellText(const std::vector<std::string>& row, int col) {
     if (col < 0 || col >= static_cast<int>(row.size())) return {};
     std::string v = trim(row[static_cast<size_t>(col)]);
@@ -339,7 +339,7 @@ Parsed parseCsv(std::string_view text, const fs::path& baseDir) {
     const bool hasHeader = cTitle >= 0 || cSpotify >= 0 || cYouTube >= 0 || cUrl >= 0 || cFile >= 0 || cMbid >= 0;
     char artistSep = ';';
     if (!hasHeader) p.dialect = "lines";
-    else if (cSpotify >= 0 && cYouTube >= 0 && header[static_cast<size_t>(cSpotify)] == "spotify uri") p.dialect = "shadetube";
+    else if (cSpotify >= 0 && cYouTube >= 0 && header[static_cast<size_t>(cSpotify)] == "spotify uri") p.dialect = "fademusic";
     else if (header[static_cast<size_t>(std::max(cArtist, 0))] == "artist name(s)" || findColumn(header, {"track uri"}) >= 0) {
         p.dialect = "exportify";
         artistSep = ',';   // Exportify joins the credits with commas
@@ -712,7 +712,7 @@ std::string writeCsv(const std::vector<Row>& rows) {
 std::string writeXspf(const std::string& name, const std::vector<Row>& rows) {
     std::string out = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<playlist version=\"1\" xmlns=\"http://xspf.org/ns/0/\">\n";
     if (!name.empty()) out += "  <title>" + xmlEscape(name) + "</title>\n";
-    out += "  <creator>ShadeTube</creator>\n  <trackList>\n";
+    out += "  <creator>FadeMusic</creator>\n  <trackList>\n";
     for (const auto& r : rows) {
         const Track& t = r.track;
         out += "    <track>\n";
@@ -748,7 +748,7 @@ std::string writeJson(const std::string& name, const std::vector<Row>& rows) {
         if (!r.filePath.empty()) o["file"] = r.filePath;
         tracks.push_back(std::move(o));
     }
-    const json doc{{"format", "shadetube.playlist"}, {"version", 1}, {"name", name}, {"tracks", std::move(tracks)}};
+    const json doc{{"format", "fademusic.playlist"}, {"version", 1}, {"name", name}, {"tracks", std::move(tracks)}};
     return doc.dump(2, ' ', false, json::error_handler_t::replace) + "\n";
 }
 

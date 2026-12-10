@@ -14,7 +14,7 @@
 //   old file: a Spotify playlist an older version picked ("spotify:playlist:") is no longer picked when the state loads,
 //             and its queued list writes are dropped (likes stay queued).
 //
-// The profile is a temp folder (SHADETUBE_DATA_DIR). No real Google account or server is involved, and no session value
+// The profile is a temp folder (FADEMUSIC_DATA_DIR). No real Google account or server is involved, and no session value
 // is printed: the checks only look whether the headers are there and what shape they have.
 #include "app/YtmSync.h"
 #include "core/Dispatcher.h"
@@ -129,7 +129,7 @@ static void testPlan() {
     l.lists.push_back({"pl:a", "PL1", "Yol", {{"a", "s1"}, {"b", ""}, {"c", "s3"}}, 1});
     ytms::Desired d2;
     d2.liked = wanted("local", {"v1", "v9", "v6"});   // v3 -> v9 (a corrected match), v4 no longer liked, v6 liked here too
-    d2.lists.push_back(wanted("pl:a", {"a", "d"}));   // c -> d; b gone (a row that was never ShadeTube's)
+    d2.lists.push_back(wanted("pl:a", {"a", "d"}));   // c -> d; b gone (a row that was never FadeMusic's)
     ytms::Plan p2 = ytms::plan(d2, l, {"v9-not"});
     CHECK(p2.likes == 1 && p2.unlikes == 1 && p2.adds == 1 && p2.removes == 1 && p2.creates == 0);
     CHECK(p2.claims.size() == 1 && p2.claims[0] == std::make_pair(std::string("v6"), std::string("local")));
@@ -764,7 +764,7 @@ static void testEngine(const std::filesystem::path& dir) {
         CHECK(r.sync.ledger().list("pl:one")->items.size() == 4 && r.sync.ledger().likes.size() == 5);
     }
 
-    // ---- "Yanlış eşleşme mi?": A3 and B2 were the wrong videos. The new ones go in, the old ones (ShadeTube's) go.
+    // ---- "Yanlış eşleşme mi?": A3 and B2 were the wrong videos. The new ones go in, the old ones (FadeMusic's) go.
     const std::string b2Row = [&] {
         for (const auto& it : r.sync.ledger().list("pl:one")->items)
             if (it.videoId == "vidB2") return it.setVideoId;
@@ -793,7 +793,7 @@ static void testEngine(const std::filesystem::path& dir) {
     }
 
     // ---- The user's own: a corrected match of A2 (liked by the user) never unlikes A2; the user's own row in the list
-    // and its own likes stay when ShadeTube's songs leave.
+    // and its own likes stay when FadeMusic's songs leave.
     server.addOwnRow("PLsync1", "vidU", "SVuser");
     std::replace(r.desired.liked->videos.begin(), r.desired.liked->videos.end(), std::string("vidA2"), std::string("vidA10"));
     std::erase(r.desired.lists[0].videos, std::string("vidB1"));
@@ -1006,11 +1006,11 @@ int main() {
     setvbuf(stdout, nullptr, _IOLBF, 0);
     secret::useDerivedKeyOnly(true);   // never the user's keyring
 #endif
-    const auto dir = testenv::tempDir() / std::format("shadetube_ytmsync_test_{}", testenv::pid());
+    const auto dir = testenv::tempDir() / std::format("fademusic_ytmsync_test_{}", testenv::pid());
     std::error_code ec;
     std::filesystem::remove_all(dir, ec);
     std::filesystem::create_directories(dir);
-    testenv::setEnv("SHADETUBE_DATA_DIR", dir);
+    testenv::setEnv("FADEMUSIC_DATA_DIR", dir);
     log::init();
 
     ThreadPool pool(4);
@@ -1031,7 +1031,7 @@ int main() {
     {
         std::string logs;
         for (const auto& e : std::filesystem::recursive_directory_iterator(dir, ec))
-            if (e.path().filename().string().find("shadetube") != std::string::npos) logs += readAll(e.path());
+            if (e.path().filename().string().find("fademusic") != std::string::npos) logs += readAll(e.path());
         CHECK(logs.find("ytmsync") != std::string::npos);
         CHECK(logs.find("sapisid-TEST_value") == std::string::npos && logs.find("SAPISIDHASH") == std::string::npos);
     }

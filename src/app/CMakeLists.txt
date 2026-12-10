@@ -18,11 +18,11 @@ string(APPEND RC_CONTENT
     "PRODUCTVERSION ${PROJECT_VERSION_MAJOR},${PROJECT_VERSION_MINOR},${PROJECT_VERSION_PATCH},0\n"
     "FILEOS 0x40004\nFILETYPE 0x1\nBEGIN\n"
     "  BLOCK \"StringFileInfo\"\n  BEGIN\n    BLOCK \"040904B0\"\n    BEGIN\n"
-    "      VALUE \"CompanyName\", \"ShadeTube\"\n"
-    "      VALUE \"FileDescription\", \"ShadeTube\"\n"
-    "      VALUE \"ProductName\", \"ShadeTube\"\n"
-    "      VALUE \"InternalName\", \"ShadeTube\"\n"
-    "      VALUE \"OriginalFilename\", \"ShadeTube.exe\"\n"
+    "      VALUE \"CompanyName\", \"FadeMusic\"\n"
+    "      VALUE \"FileDescription\", \"FadeMusic\"\n"
+    "      VALUE \"ProductName\", \"FadeMusic\"\n"
+    "      VALUE \"InternalName\", \"FadeMusic\"\n"
+    "      VALUE \"OriginalFilename\", \"FadeMusic.exe\"\n"
     "      VALUE \"FileVersion\", \"${PROJECT_VERSION}\"\n"
     "      VALUE \"ProductVersion\", \"${PROJECT_VERSION}\"\n"
     "    END\n  END\n"
@@ -31,7 +31,7 @@ file(GENERATE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/resources.rc CONTENT "${RC_CONT
 set_source_files_properties(${CMAKE_CURRENT_BINARY_DIR}/resources.rc PROPERTIES OBJECT_DEPENDS "${ST_ASSET_FILES}")
 
 # Per-user install / uninstall, the uninstall key, "Windows ile başlat", the updater's exe verification and swap: shared
-# by the app and the setup (src/setup, ShadeTubeSetup.exe). Standalone (core only), see docs/DEVELOPMENT.md 4.
+# by the app and the setup (src/setup, FadeMusicSetup.exe). Standalone (core only), see docs/DEVELOPMENT.md 4.
 # Linux: the XDG autostart entry (the Background portal in a Flatpak), the running exe and the release check; no
 # install / uninstall / in-app update of our own (Installer_linux.cpp, Updater.cpp).
 if(WIN32)
@@ -58,11 +58,11 @@ else()
 endif()
 
 if(ST_ANDROID)
-    add_library(ShadeTube SHARED)   # libshadetube.so, loaded by the activity (android/)
+    add_library(FadeMusic SHARED)   # libfademusic.so, loaded by the activity (android/)
 else()
-    add_executable(ShadeTube WIN32)
+    add_executable(FadeMusic WIN32)
 endif()
-target_sources(ShadeTube PRIVATE
+target_sources(FadeMusic PRIVATE
     main.cpp
     AboutSettings.cpp
     Accounts.cpp Accounts.h
@@ -253,30 +253,30 @@ target_sources(ShadeTube PRIVATE
     VideoWindow.cpp VideoWindow.h
     OfficialVideo.cpp OfficialVideo.h OfficialVideoCache.cpp OfficialVideoCache.h
     Visualizer.cpp Visualizer.h
-    ShadeTube.manifest
+    FadeMusic.manifest
     ${CMAKE_CURRENT_BINARY_DIR}/resources.rc
 )
 if(WIN32)
     # windowsapp: C++/WinRT SystemMediaTransportControls (Smtc). bcrypt: MD5 for Last.fm signatures, AES-GCM / ECDH for
     # "Birlikte dinle". crypt32: DPAPI. winhttp: the MQTT WebSocket of "Birlikte dinle". secur32: the Windows display name.
     # ws2_32 + iphlpapi + qrcodegen: the phone remote control (LAN server, adapter addresses, pairing QR code).
-    target_link_libraries(ShadeTube PRIVATE st_ui st_video st_recognize st_player st_lyrics st_musicbrainz st_youtube st_ytmusic st_catalog st_audio st_install st_core webview2
+    target_link_libraries(FadeMusic PRIVATE st_ui st_video st_recognize st_player st_lyrics st_musicbrainz st_youtube st_ytmusic st_catalog st_audio st_install st_core webview2
         windowsapp bcrypt crypt32 winhttp secur32 ws2_32 iphlpapi qrcodegen)
 else()
     # Linux (docs/DEVELOPMENT.md 3.86): the Windows-only sources out, their Linux counterparts in. GtkApplication +
     # GDBus (MPRIS, tray, notifications, single instance), WebKitGTK 6.0 (the sign-in window), librsvg (the
     # tray icon), OpenSSL (TLS for Cast / "Birlikte dinle", AES-GCM / ECDH). Secrets at rest: core/Secret.
-    get_target_property(_st_app_sources ShadeTube SOURCES)
+    get_target_property(_st_app_sources FadeMusic SOURCES)
     list(REMOVE_ITEM _st_app_sources
         main.cpp LoginWindow.cpp NetworkWatch.cpp Smtc.cpp SongNotifier.cpp SystemOpen.cpp Tray.cpp WinShell.cpp
-        ShadeTube.manifest ${CMAKE_CURRENT_BINARY_DIR}/resources.rc)
+        FadeMusic.manifest ${CMAKE_CURRENT_BINARY_DIR}/resources.rc)
     # Video mode (VideoMode / VideoView / VideoWindow, OfficialVideo*) on st_video's FFmpeg decoder (ST_LINUX_video);
     # the window side draws its pictures through cairo (docs/DEVELOPMENT.md 3.84).
     if(NOT TARGET st_video)
         message(FATAL_ERROR "The Linux app needs st_video (ST_LINUX_video ON): video mode is part of it")
     endif()
-    set_target_properties(ShadeTube PROPERTIES SOURCES "${_st_app_sources}")
-    target_sources(ShadeTube PRIVATE
+    set_target_properties(FadeMusic PROPERTIES SOURCES "${_st_app_sources}")
+    target_sources(FadeMusic PRIVATE
         main_linux.cpp
         Instance.h Instance_linux.cpp           # single instance: the GtkApplication's bus name, links / commands forwarded
         JamCrypto_linux.cpp                     # "Birlikte dinle": OpenSSL AES-GCM / ECDH P-256
@@ -291,34 +291,34 @@ else()
         Tray_linux.cpp
         WebSocketClient_linux.cpp WebSocketClient_linux.h   # RFC 6455 client (the MQTT broker of "Birlikte dinle")
         WinShell_linux.cpp)
-    st_embed_assets(ShadeTube ALL)
+    st_embed_assets(FadeMusic ALL)
     if(ST_MAC)
         # macOS: no WebKitGTK (app/LoginWindow_mac.mm).
-        get_target_property(_st_app_sources ShadeTube SOURCES)
+        get_target_property(_st_app_sources FadeMusic SOURCES)
         list(REMOVE_ITEM _st_app_sources LoginWindow_linux.cpp Smtc_linux.cpp Tray_linux.cpp StatusNotifier.h StatusNotifier_linux.cpp)
-        set_target_properties(ShadeTube PROPERTIES SOURCES "${_st_app_sources}")
+        set_target_properties(FadeMusic PROPERTIES SOURCES "${_st_app_sources}")
         # Now Playing + media keys (MediaPlayer) instead of MPRIS, the menu bar icon (NSStatusItem) instead of the
         # StatusNotifierItem (both D-Bus), the menu bar's app menu (⌘Q), song notifications through UserNotifications
         # (GNotification needs the registered application).
         set(_st_mac_sources LoginWindow_mac.mm Smtc_mac.mm Tray_mac.mm MacMenu.mm MacNotify.mm)
-        target_sources(ShadeTube PRIVATE ${_st_mac_sources} MacMenu.h MacNotify.h)
+        target_sources(FadeMusic PRIVATE ${_st_mac_sources} MacMenu.h MacNotify.h)
         set_source_files_properties(${_st_mac_sources} PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
-        target_link_libraries(ShadeTube PRIVATE "-framework AppKit" "-framework MediaPlayer"
+        target_link_libraries(FadeMusic PRIVATE "-framework AppKit" "-framework MediaPlayer"
             "-framework UserNotifications" "-framework CoreAudio")
         pkg_check_modules(ST_APP_DESKTOP REQUIRED IMPORTED_TARGET gtk4>=4.14 librsvg-2.0 gio-unix-2.0)
     elseif(ST_ANDROID)
         # Android (docs/DEVELOPMENT.md, Android): the activity instead of GTK. The entry point and the login (a WebView)
         # through JNI, links through an intent; the tray stays in and finds no session bus.
-        get_target_property(_st_app_sources ShadeTube SOURCES)
+        get_target_property(_st_app_sources FadeMusic SOURCES)
         list(REMOVE_ITEM _st_app_sources main_linux.cpp LoginWindow_linux.cpp SystemOpen_linux.cpp Smtc_linux.cpp)
         list(FILTER _st_app_sources EXCLUDE REGEX "AudioFocus_linux\\.cpp")   # the watcher's generator expression
-        set_target_properties(ShadeTube PROPERTIES SOURCES "${_st_app_sources}")
+        set_target_properties(FadeMusic PROPERTIES SOURCES "${_st_app_sources}")
         # The media session and notification (MainActivity / Media.java) instead of MPRIS.
-        target_sources(ShadeTube PRIVATE main_android.cpp LoginWindow_android.cpp SystemOpen_android.cpp Smtc_android.cpp
+        target_sources(FadeMusic PRIVATE main_android.cpp LoginWindow_android.cpp SystemOpen_android.cpp Smtc_android.cpp
                        AudioFocus_android.cpp)   # AudioRoute.java, Media.java's audio focus
         pkg_check_modules(ST_APP_DESKTOP REQUIRED IMPORTED_TARGET librsvg-2.0 gio-unix-2.0)
-        set_target_properties(ShadeTube PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-        target_link_options(ShadeTube PRIVATE -Wl,--no-undefined)
+        set_target_properties(FadeMusic PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+        target_link_options(FadeMusic PRIVATE -Wl,--no-undefined)
     else()
         pkg_check_modules(ST_APP_DESKTOP REQUIRED IMPORTED_TARGET gtk4>=4.14 webkitgtk-6.0 libsoup-3.0 librsvg-2.0 gio-unix-2.0)
     endif()
@@ -326,25 +326,25 @@ else()
     # LibrarySort: collation in the UI's locale (Android: the system's libicu.so, src/core/android/unicode/ucol.h)
     if(NOT ST_ANDROID)
         pkg_check_modules(ST_ICU REQUIRED IMPORTED_TARGET icu-i18n icu-uc)
-        target_link_libraries(ShadeTube PRIVATE PkgConfig::ST_ICU)
+        target_link_libraries(FadeMusic PRIVATE PkgConfig::ST_ICU)
     endif()
-    target_link_libraries(ShadeTube PRIVATE st_ui st_recognize st_player st_lyrics st_musicbrainz st_youtube st_ytmusic st_catalog st_audio st_install st_core
+    target_link_libraries(FadeMusic PRIVATE st_ui st_recognize st_player st_lyrics st_musicbrainz st_youtube st_ytmusic st_catalog st_audio st_install st_core
         qrcodegen PkgConfig::ST_APP_DESKTOP PkgConfig::ST_GLIB OpenSSL::SSL OpenSSL::Crypto
         PkgConfig::ST_FFMPEG    # LocalLibrary reads durations and the tags of WAV / WMA / AAC through libavformat
         st_video)
-    set_target_properties(ShadeTube PROPERTIES OUTPUT_NAME shadetube)
+    set_target_properties(FadeMusic PROPERTIES OUTPUT_NAME fademusic)
 endif()
-# "ShadeTube 0.3" in Ayarlar > Hakkında.
-target_compile_definitions(ShadeTube PRIVATE ST_VERSION_SHORT="${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}")
+# "FadeMusic 0.3" in Ayarlar > Hakkında.
+target_compile_definitions(FadeMusic PRIVATE ST_VERSION_SHORT="${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}")
 if(MSVC)
     # The WebView2 static loader is built with the release static CRT; in a Debug (/MTd) build let the debug CRT win.
-    target_link_options(ShadeTube PRIVATE $<$<CONFIG:Debug>:/NODEFAULTLIB:libcmt>)
+    target_link_options(FadeMusic PRIVATE $<$<CONFIG:Debug>:/NODEFAULTLIB:libcmt>)
 endif()
-set_target_properties(ShadeTube PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-# Dev: heap profile of operator new by call stack (app/MemProfile.h, SHADETUBE_MEMPROFILE=1). Off in every normal build:
+set_target_properties(FadeMusic PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+# Dev: heap profile of operator new by call stack (app/MemProfile.h, FADEMUSIC_MEMPROFILE=1). Off in every normal build:
 # the shipped exe keeps the CRT's own operator new.
 option(ST_MEMPROFILE "Heap profiling build (replaces operator new; dev only)" OFF)
 if(ST_MEMPROFILE)
-    target_sources(ShadeTube PRIVATE MemProfile.cpp)
+    target_sources(FadeMusic PRIVATE MemProfile.cpp)
     set_source_files_properties(MemDemo.cpp MemProfile.cpp PROPERTIES COMPILE_DEFINITIONS ST_MEMPROFILE)
 endif()

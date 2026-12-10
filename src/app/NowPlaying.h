@@ -252,7 +252,7 @@ private:
     uint64_t shadowGen_ = 0, shadowTheme_ = 0;
     double openedAt_ = 0;                // ui::frame::realNow() at activate()
     bool trimmed_ = true;                // the settle trim ran for this opening (see paint)
-    double statsAt_ = 0;                 // SHADETUBE_NP_LOG
+    double statsAt_ = 0;                 // FADEMUSIC_NP_LOG
     int framesSinceStats_ = 0;
     gfx::DeviceHook deviceHook_{[this] { shadow_.Reset(); }};   // idle release: must not keep the device alive
 };

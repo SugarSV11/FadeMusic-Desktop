@@ -2,18 +2,18 @@
 // Self-update from GitHub releases. UI-independent (the Ayarlar › HAKKINDA rows, the startup check and the relaunch
 // live in app/AboutSettings.cpp); everything here may run on a worker thread.
 //
-//   check    GET <releases/latest> (GitHub API; SHADETUBE_UPDATE_URL overrides it for tests) -> Release.
+//   check    GET <releases/latest> (GitHub API; FADEMUSIC_UPDATE_URL overrides it for tests) -> Release.
 //            404 = no public release yet (reported as NoReleases, not as an error).
-//   install  download the asset (ShadeTube-<ver>-win64.zip as built by tools/package.ps1, or a raw .exe) in ranged
-//            chunks -> extract ShadeTube.exe with the built-in ZIP reader (stored / deflate, CRC-32 checked) next to
-//            the target -> verify it (PE x64 GUI exe, VERSIONINFO ProductName "ShadeTube" and ProductVersion ==
+//   install  download the asset (FadeMusic-<ver>-win64.zip as built by tools/package.ps1, or a raw .exe) in ranged
+//            chunks -> extract FadeMusic.exe with the built-in ZIP reader (stored / deflate, CRC-32 checked) next to
+//            the target -> verify it (PE x64 GUI exe, VERSIONINFO ProductName "FadeMusic" and ProductVersion ==
 //            release version, SHA-256 from the asset digest and/or a "sha256: <hex>" line of the release notes) ->
-//            swap: the target is renamed to the first free ShadeTube.old[-n].exe, the new exe takes its name (rolled
+//            swap: the target is renamed to the first free FadeMusic.old[-n].exe, the new exe takes its name (rolled
 //            back when the second rename fails, so a half-replaced exe is never left behind).
 //   cleanup  every file the updater creates or parks (unique temp names created with CREATE_NEW, the parked old
 //            exe) is recorded in paths::appData()\update-leftovers.txt BEFORE it exists; the next start deletes
 //            exactly those recorded files (cleanupAfterUpdate) and never anything else next to the exe.
-// Android: install = the release's ShadeTube-<ver>-android.apk into the cache, the same SHA-256 checks, then the
+// Android: install = the release's FadeMusic-<ver>-android.apk into the cache, the same SHA-256 checks, then the
 //            system's package installer (MainActivity.installApk); cleanup = that APK.
 // User-facing failures are thrown as std::runtime_error with a message in the UI language (UTF-8; shown in a toast
 // as is).
@@ -46,7 +46,7 @@ std::string normalizeVersion(std::string_view tag);
 std::string fileProductVersion(const std::filesystem::path& exe);
 std::string fileProductName(const std::filesystem::path& exe);
 std::filesystem::path currentExe();   // the running exe (GetModuleFileNameW; Linux / macOS: paths::executable())
-// ProductVersion of the running exe ("0.3.0"). SHADETUBE_VERSION_OVERRIDE replaces it: tests only, to pretend an
+// ProductVersion of the running exe ("0.3.0"). FADEMUSIC_VERSION_OVERRIDE replaces it: tests only, to pretend an
 // older build against a mock release.
 const std::string& currentVersion();
 
@@ -63,12 +63,12 @@ struct Release {
     std::vector<std::string> notesSha256;   // every "sha256: <hex>" of the release notes, lowercase
 };
 Release parseRelease(std::string_view json);   // throws on malformed JSON / a missing tag_name
-// ShadeTube-<ver>-win64.zip, else any ShadeTube *.zip, else a ShadeTube *.exe; never the setup (a name with "setup" or
-// "installer": ShadeTube-<ver>-setup.exe), an arm64 build or a checksum file. nullptr when there is none.
+// FadeMusic-<ver>-win64.zip, else any FadeMusic *.zip, else a FadeMusic *.exe; never the setup (a name with "setup" or
+// "installer": FadeMusic-<ver>-setup.exe), an arm64 build or a checksum file. nullptr when there is none.
 const Asset* pickAsset(const Release& r);
 std::vector<std::string> findSha256(std::string_view text);   // 64-hex tokens on lines that mention sha256
-std::string updateUrl();   // SHADETUBE_UPDATE_URL, else the GitHub API latest-release URL
-std::string userAgent();   // "ShadeTube/<ver> (+https://github.com/shadesofdeath/ShadeTube)"
+std::string updateUrl();   // FADEMUSIC_UPDATE_URL, else the GitHub API latest-release URL
+std::string userAgent();   // "FadeMusic/<ver> (+https://github.com/SugarSV11/FadeMusic-Desktop)"
 
 enum class CheckStatus { UpToDate, Available, NoReleases };
 struct CheckResult {
@@ -94,22 +94,22 @@ std::string inflate(std::string_view compressed, size_t expectedSize);
 // Extracts the entry whose file name (any folder) equals `fileName` (case-insensitive) to `out`. Stored / deflate,
 // CRC-32 checked; no ZIP64 / encryption. Throws std::runtime_error.
 void extractZipEntry(const std::filesystem::path& zip, std::string_view fileName, const std::filesystem::path& out);
-// PE32+ x64 GUI executable whose VERSIONINFO says ProductName "ShadeTube" and ProductVersion == expectedVersion.
+// PE32+ x64 GUI executable whose VERSIONINFO says ProductName "FadeMusic" and ProductVersion == expectedVersion.
 void verifyExe(const std::filesystem::path& exe, std::string_view expectedVersion);
-// target -> the first free <dir>\ShadeTube.old.exe / ShadeTube.old-<n>.exe (recorded as a leftover first), then
+// target -> the first free <dir>\FadeMusic.old.exe / FadeMusic.old-<n>.exe (recorded as a leftover first), then
 // replacement -> target. Works while `target` is running; never deletes or overwrites an existing file. On failure the
 // original is restored and std::runtime_error is thrown. Returns where the previous exe was parked.
 std::filesystem::path swapExe(const std::filesystem::path& target, const std::filesystem::path& replacement);
 // Download + extract + verify + swap for `target` (the running exe in the app, a copy in tests). The last progress
 // call has done == total; extraction and verification follow (UI: "Doğrulanıyor…"). Temporary files get unique names
-// (ShadeTube.new-<pid>-<tick>.exe, ShadeTube.update-<pid>-<tick>.zip) created with CREATE_NEW and are removed again.
+// (FadeMusic.new-<pid>-<tick>.exe, FadeMusic.update-<pid>-<tick>.zip) created with CREATE_NEW and are removed again.
 void downloadAndInstall(const Release& release, const std::filesystem::path& target, const ProgressFn& progress,
                         const CancelToken& cancel);
 
 // ---- Leftover record (paths::appData()\update-leftovers.txt, one full path per line) ------------------
 std::vector<std::filesystem::path> recordedLeftovers();
-// Is `name` one of the names the updater creates (ShadeTube.old.exe, ShadeTube.old-<n>.exe,
-// ShadeTube.new-<n>-<n>.exe, ShadeTube.update-<n>-<n>.zip)? Recorded paths are only deleted when this holds too.
+// Is `name` one of the names the updater creates (FadeMusic.old.exe, FadeMusic.old-<n>.exe,
+// FadeMusic.new-<n>-<n>.exe, FadeMusic.update-<n>-<n>.zip)? Recorded paths are only deleted when this holds too.
 bool isUpdaterFileName(const std::filesystem::path& name);
 // Next start: deletes the recorded leftovers that exist (never `exe` itself), retrying up to `timeoutMs` while the
 // previous process is still exiting; entries that are gone are dropped from the record, the rest stay for the next

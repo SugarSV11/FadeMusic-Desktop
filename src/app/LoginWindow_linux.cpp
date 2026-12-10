@@ -10,7 +10,7 @@
 // ignore list.
 //
 // Dev: the environment variables a LoginSpec names (startUrlEnv / cookieUrlEnv; the Google sign-in:
-// SHADETUBE_YTM_LOGIN_URL / SHADETUBE_YTM_LOGIN_COOKIE_URL) replace its start page and cookie URL, so a local test page
+// FADEMUSIC_YTM_LOGIN_URL / FADEMUSIC_YTM_LOGIN_COOKIE_URL) replace its start page and cookie URL, so a local test page
 // can set fake cookies (tests never sign in anywhere).
 #include "app/LoginWindow.h"
 

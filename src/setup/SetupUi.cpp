@@ -1,4 +1,4 @@
-// ShadeTubeSetup.exe's window. See SetupUi.h.
+// FadeMusicSetup.exe's window. See SetupUi.h.
 #include "setup/SetupUi.h"
 
 #include "app/Installer.h"
@@ -83,7 +83,7 @@ std::wstring sizeText(uint64_t bytes) {
     return i18n::format(tr(L"{} GB"), {decimal(mb / 1024.0)});
 }
 
-// "C:\Users\…\Programs\ShadeTube": components after the first are dropped from the middle until it fits.
+// "C:\Users\…\Programs\FadeMusic": components after the first are dropped from the middle until it fits.
 std::wstring fitPath(const std::wstring& path, const gfx::TextStyle& style, float maxW) {
     auto width = [&](const std::wstring& s) { return gfx::Text(s, style).measure().w; };
     if (width(path) <= maxW) return path;
@@ -320,9 +320,9 @@ public:
 
         // Title bar: the mark in the accent, the name, "KURULUM" (like the app's own title bar).
         gfx::Icons::drawRecolored(c.dc(), "logo/logo-mark", {16, 11, 18, 18}, c.scale(), Color::rgb(kLogoAccent), acc.base);
-        c.text(L"ShadeTube", type::body.withSize(13).withWeight(700), {42, 0, 120, kTitleH}, col.fgPrimary, gfx::TextAlign::Leading,
+        c.text(L"FadeMusic", type::body.withSize(13).withWeight(700), {42, 0, 120, kTitleH}, col.fgPrimary, gfx::TextAlign::Leading,
                gfx::VAlign::Center);
-        const float nameW = std::ceil(gfx::Text(L"ShadeTube", type::body.withSize(13).withWeight(700)).measure().w);
+        const float nameW = std::ceil(gfx::Text(L"FadeMusic", type::body.withSize(13).withWeight(700)).measure().w);
         c.text(toUpperTr(tr(L"Kurulum")), type::monoLabel, {42 + nameW + 12, 0, 200, kTitleH}, col.fgTertiary, gfx::TextAlign::Leading,
                gfx::VAlign::Center);
 
@@ -468,10 +468,10 @@ public:
             break;
         case Action::Repair:
             label_ = tr(L"Kurulu");
-            hero_.set(tr(L"ShadeTube\nzaten kurulu."));
+            hero_.set(tr(L"FadeMusic\nzaten kurulu."));
             sub_ = m.existing.exeMissing
                        ? tr(L"Kayıt duruyor ama program dosyası eksik. Onarmak dosyaları ve kısayolları yeniden yerine koyar.")
-                       : i18n::format(tr(L"ShadeTube {} bu bilgisayarda kurulu. Onarmak dosyaları ve kısayolları yeniden yazar; ayarların "
+                       : i18n::format(tr(L"FadeMusic {} bu bilgisayarda kurulu. Onarmak dosyaları ve kısayolları yeniden yazar; ayarların "
                                          L"kalır."),
                                       {setupV});
             break;
@@ -495,7 +495,7 @@ public:
         rows_.push_back(add<OptionRow>(tr(L"Başlat menüsü kısayolu"), L"", m.startMenu, [&m](bool v) { m.startMenu = v; }));
         rows_.push_back(add<OptionRow>(tr(L"Masaüstü kısayolu"), L"", m.desktop, [&m](bool v) { m.desktop = v; }));
         rows_.push_back(add<OptionRow>(tr(L"Windows ile başlat"), L"", m.autostart, [&m](bool v) { m.autostart = v; }));
-        rows_.push_back(add<OptionRow>(tr(L"Bitince ShadeTube'u aç"), L"", m.launchWhenDone, [&m](bool v) { m.launchWhenDone = v; }));
+        rows_.push_back(add<OptionRow>(tr(L"Bitince FadeMusic'u aç"), L"", m.launchWhenDone, [&m](bool v) { m.launchWhenDone = v; }));
         rows_.back()->last = true;
 
         if (!fresh) {
@@ -577,7 +577,7 @@ public:
         c.text(subText_, {kColX, subY_, kColW, 90}, col.fgSecondary);
         monoLabel(c, toUpperTr(tr(L"Kurulum klasörü")), kColX, folderY_, kColW, col.fgTertiary);
         paintFolder(c, field_, m.dir, !m.dirOk);
-        // Under the field, one note: why the folder can't be used, else that ShadeTube is open, else the room it takes.
+        // Under the field, one note: why the folder can't be used, else that FadeMusic is open, else the room it takes.
         if (!m.dirOk) paintNote(c, kColX, noteY_, kColW, "error", col.error, noteText(), col.error);
         else if (!m.existing.running.empty()) paintNote(c, kColX, noteY_, kColW, "warning", acc.base, noteText(), col.fgSecondary);
         else c.text(noteText(), type::caption, {kColX, noteY_, kColW, 16}, col.fgTertiary);
@@ -586,7 +586,7 @@ public:
     std::wstring noteText() const {
         const Model& m = ui_.m;
         if (!m.dirOk) return tr(L"Bu klasör yönetici izni istiyor: kendi klasörlerinden birini seç.");
-        if (!m.existing.running.empty()) return tr(L"ShadeTube açık: devam edince kapatılır, hiçbir şey kaybolmaz.");
+        if (!m.existing.running.empty()) return tr(L"FadeMusic açık: devam edince kapatılır, hiçbir şey kaybolmaz.");
         std::wstring note = i18n::format(tr(L"{} gerekir"), {sizeText(m.info.totalSize)});
         if (m.freeBytes >= 0) note += L" · " + i18n::format(tr(L"{} boş"), {sizeText(static_cast<uint64_t>(m.freeBytes))});
         return note + L" · " + tr(L"yönetici izni gerekmez");
@@ -615,7 +615,7 @@ class UninstallPage : public Page {
 public:
     explicit UninstallPage(Ui& ui) : Page(ui) {
         Model& m = ui.m;
-        hero_.set(tr(L"ShadeTube\nkaldırılsın mı?"));
+        hero_.set(tr(L"FadeMusic\nkaldırılsın mı?"));
         sub_ = gfx::Text(tr(L"Program dosyaları, kısayollar ve Yüklü uygulamalar kaydı silinir."),
                          type::bodyL.withSize(14), wrapOpts(3));
         keep_ = add<OptionRow>(tr(L"Ayarlarımı ve kitaplığımı sakla"),
@@ -654,7 +654,7 @@ public:
         paintFolder(c, field_, ui_.m.existing.dir, false);
         if (!ui_.m.existing.running.empty())
             paintNote(c, kColX, runningY_, kColW, "warning", gfx::accent().base,
-                      tr(L"ShadeTube açık: kaldırmadan önce kapatılır."), col.fgSecondary);
+                      tr(L"FadeMusic açık: kaldırmadan önce kapatılır."), col.fgSecondary);
     }
     void primary() override { ui_.startJob(Action::Uninstall); }
     void escape() override { ui_.show(PageId::Maintenance); }
@@ -678,11 +678,11 @@ public:
         const bool removing = m.job == Action::Uninstall;
         label_ = removing ? tr(L"Kaldırılıyor") : m.job == Action::Update ? tr(L"Güncelleniyor") : tr(L"Kuruluyor");
         if (removing) {
-            if (m.jobHadRunning) steps_.push_back({tr(L"Açık ShadeTube kapatılıyor"), Step::Close});
+            if (m.jobHadRunning) steps_.push_back({tr(L"Açık FadeMusic kapatılıyor"), Step::Close});
             steps_.push_back({tr(L"Dosyalar, kısayollar ve kayıt siliniyor"), Step::Remove});
         } else {
             steps_.push_back({tr(L"Paket doğrulanıyor"), Step::Verify});
-            if (m.jobHadRunning) steps_.push_back({tr(L"Açık ShadeTube kapatılıyor"), Step::Close});
+            if (m.jobHadRunning) steps_.push_back({tr(L"Açık FadeMusic kapatılıyor"), Step::Close});
             steps_.push_back({tr(L"Dosyalar açılıyor ve yerleştiriliyor"), Step::Unpack});
             steps_.push_back({tr(L"Kısayollar ve Windows kaydı"), Step::Register});
         }
@@ -792,14 +792,14 @@ public:
         } else if (removed) {
             label_ = tr(L"Tamamlandı");
             hero_.set(tr(L"Kaldırıldı.\nGörüşmek üzere."));
-            sub = m.result.dataKept ? tr(L"Program kaldırıldı; açık bir ShadeTube kapatılamadığı için ayarlar ve veriler silinmedi.")
+            sub = m.result.dataKept ? tr(L"Program kaldırıldı; açık bir FadeMusic kapatılamadığı için ayarlar ve veriler silinmedi.")
                   : m.keepData      ? tr(L"Ayarların, oturumun ve kitaplığın bu bilgisayarda duruyor: yeniden kurunca kaldığın yerden devam edersin.")
                                     : tr(L"Ayarlar, kitaplık, indirilen şarkılar ve önbellek de silindi.");
         } else {
             label_ = tr(L"Tamamlandı");
             hero_.set(m.job == Action::Update ? tr(L"Güncellendi.\nİyi dinlemeler.") : tr(L"Hazır.\nİyi dinlemeler."));
-            sub = m.job == Action::Update ? i18n::format(tr(L"ShadeTube {} sürümüne güncellendi"), {v})
-                                          : i18n::format(tr(L"ShadeTube {} bu bilgisayara kuruldu. Windows Ayarlar › Uygulamalar'dan istediğin zaman kaldırabilirsin."), {v});
+            sub = m.job == Action::Update ? i18n::format(tr(L"FadeMusic {} sürümüne güncellendi"), {v})
+                                          : i18n::format(tr(L"FadeMusic {} bu bilgisayara kuruldu. Windows Ayarlar › Uygulamalar'dan istediğin zaman kaldırabilirsin."), {v});
         }
         sub_ = gfx::Text(sub, type::bodyL.withSize(14), wrapOpts(5));
         autoLaunch_ = !error && !removed && m.launchWhenDone;
@@ -818,7 +818,7 @@ public:
         } else {
             close_ = add<Button>(ButtonKind::Ghost, tr(L"Kapat"));
             close_->onClick = [&ui] { ui.requestClose(); };
-            open_ = add<Button>(ButtonKind::Primary, tr(L"ShadeTube'u aç"), "play");
+            open_ = add<Button>(ButtonKind::Primary, tr(L"FadeMusic'u aç"), "play");
             open_->onClick = [this] { primary(); };
         }
     }
@@ -848,10 +848,10 @@ public:
             y += 22 + 40 + 16;
             if (m.result.stillRunning)
                 y += 8 + paintNote(c, kColX, y, kColW, "info", gfx::accent().base,
-                                   tr(L"Açık kalan ShadeTube yeniden başlatılınca yeni sürüm açılır."), col.fgSecondary);
+                                   tr(L"Açık kalan FadeMusic yeniden başlatılınca yeni sürüm açılır."), col.fgSecondary);
         }
         if (autoLaunch_)
-            c.text(tr(L"ShadeTube açılıyor…"), type::body.withWeight(500), {kColX, kFooterY, kColW, 40}, col.fgSecondary,
+            c.text(tr(L"FadeMusic açılıyor…"), type::body.withWeight(500), {kColX, kFooterY, kColW, 40}, col.fgSecondary,
                    gfx::TextAlign::Leading, gfx::VAlign::Center);
     }
     void primary() override {
@@ -1025,7 +1025,7 @@ void Ui::pickFolder() {
     d->GetOptions(&o);
     d->SetOptions(o | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM | FOS_PATHMUSTEXIST);
     d->SetTitle(tr(L"Kurulum klasörünü seç"));
-    // Starts where the current choice is (its parent when "ShadeTube" does not exist yet).
+    // Starts where the current choice is (its parent when "FadeMusic" does not exist yet).
     fs::path start = m.dir;
     std::error_code ec;
     while (!start.empty() && !fs::exists(start, ec) && start != start.parent_path()) start = start.parent_path();
@@ -1092,9 +1092,9 @@ Look appLook(const Args& args) {
 }
 
 std::unique_ptr<ui::Window> makeWindow(const Args& args, bool hidden) {
-    ui::Window::setClassName(L"ShadeTube.Setup");   // never the app's class: running-instance lookups must not see us
+    ui::Window::setClassName(L"FadeMusic.Setup");   // never the app's class: running-instance lookups must not see us
     ui::WindowOptions o;
-    o.title = tr(L"ShadeTube kurulumu");
+    o.title = tr(L"FadeMusic kurulumu");
     o.width = static_cast<int>(kW);
     o.height = static_cast<int>(kH);
     o.minWidth = static_cast<int>(kW);
@@ -1232,7 +1232,7 @@ int screenshots(const Args& args, std::string_view payload, const payload::Info&
         m.existing = {};
         m.existing.installed = true;
         m.existing.dir = defaultFolder();
-        m.existing.exe = m.existing.dir / L"ShadeTube.exe";
+        m.existing.exe = m.existing.dir / L"FadeMusic.exe";
         m.existing.version = version;
         m.existing.startMenu = true;
         if (running) m.existing.running.push_back({1, 1, m.existing.exe});
@@ -1240,7 +1240,7 @@ int screenshots(const Args& args, std::string_view payload, const payload::Info&
     auto fresh = [&](bool running) {
         m.existing = {};
         m.existing.dir = defaultFolder();
-        if (running) m.existing.running.push_back({1, 1, L"C:\\ShadeTube\\ShadeTube.exe"});
+        if (running) m.existing.running.push_back({1, 1, L"C:\\FadeMusic\\FadeMusic.exe"});
         m.dirOk = true;
     };
     auto progress = [&](Action job, Step step, float value, bool hadRunning) {
@@ -1256,7 +1256,7 @@ int screenshots(const Args& args, std::string_view payload, const payload::Info&
         m.job = job;
         m.result = {};
         m.result.ok = ok;
-        m.result.exe = m.dir / L"ShadeTube.exe";
+        m.result.exe = m.dir / L"FadeMusic.exe";
         ui.show(page, false);
         ui.root().badge.snap(1);
         ui.root().shown.snap(job == Action::Uninstall || !ok ? 0.f : 1.f);
@@ -1273,7 +1273,7 @@ int screenshots(const Args& args, std::string_view payload, const payload::Info&
     });
     shot("folder-error", [&] {
         fresh(false);
-        m.dir = L"C:\\Program Files\\ShadeTube";
+        m.dir = L"C:\\Program Files\\FadeMusic";
         m.dirOk = false;
         ui.show(PageId::Welcome, false);
     });
@@ -1331,7 +1331,7 @@ int screenshots(const Args& args, std::string_view payload, const payload::Info&
     shot("error", [&] {
         fresh(false);
         finish(Action::Install, false, PageId::Error);
-        m.result.error = i18n::format(tr(L"Kurulum klasörü oluşturulamadı ({})."), {L"D:\\Music\\ShadeTube"});
+        m.result.error = i18n::format(tr(L"Kurulum klasörü oluşturulamadı ({})."), {L"D:\\Music\\FadeMusic"});
         ui.show(PageId::Error, false);
         ui.root().badge.snap(1);
     });

@@ -6,7 +6,7 @@
 //   youtube     : watch?v= (any parameter order, &list= / &t=), youtu.be, shorts, embed, live, m. / music. hosts,
 //                 youtube-nocookie; /playlist?list= (YouTube and YouTube Music); channels as Unsupported; invalid ids
 //   musicbrainz : release-group, release, artist, recording (+ sub pages); upper-case MBIDs normalized
-//   invites     : shadetube://jam/<token> listen-together invites and shadetube://blend/<token> Blend invites (case,
+//   invites     : fademusic://jam/<token> listen-together invites and fademusic://blend/<token> Blend invites (case,
 //                 trailing slash, brackets), broken ones
 //   not links   : plain text, text around a link, other hosts, empty input, the UTF-16 overload
 //   video song  : "Artist - Title (Official Video)" + channel -> artist / title
@@ -183,28 +183,28 @@ static void testNotLinks() {
 
 // "Birlikte dinle" invites (app/JamInvite decodes the token; here only the shape is recognized).
 static void testJamInvites() {
-    std::printf("shadetube invites\n");
+    std::printf("fademusic invites\n");
     const std::string token = "AQDksWkBc3RhcnQtdGhlLXBhcnR5LW5vdy1wbGVhc2UtYW5kLXRoYW5rcy1tYW55LXRpbWVzYnJva2VyLmVtcXguaW86ODA4NC9tcXR0";
-    const std::string link = "shadetube://jam/" + token;
+    const std::string link = "fademusic://jam/" + token;
     expect(link.c_str(), Kind::JamInvite, link.c_str());
     const auto l = links::parse(std::string_view(link + "/"));   // browsers add a slash
-    CHECK(l.kind == Kind::JamInvite && l.service == Service::ShadeTube);
+    CHECK(l.kind == Kind::JamInvite && l.service == Service::FadeMusic);
     CHECK(links::parse(std::string_view("  <" + link + ">  ")).kind == Kind::JamInvite);
-    CHECK(links::parse(std::string_view("SHADETUBE://JAM/" + token)).kind == Kind::JamInvite);
-    CHECK(links::parse(std::wstring_view(L"shadetube://jam/" + std::wstring(token.begin(), token.end()))).kind == Kind::JamInvite);
-    expect("shadetube://jam/short", Kind::Unsupported);
-    expect(("shadetube://jam/" + token + "$").c_str(), Kind::Unsupported);
-    expect("shadetube://other/thing", Kind::Unsupported);
-    CHECK(links::parse(std::string_view("shadetube://jam/x")).service == Service::ShadeTube);
+    CHECK(links::parse(std::string_view("FADEMUSIC://JAM/" + token)).kind == Kind::JamInvite);
+    CHECK(links::parse(std::wstring_view(L"fademusic://jam/" + std::wstring(token.begin(), token.end()))).kind == Kind::JamInvite);
+    expect("fademusic://jam/short", Kind::Unsupported);
+    expect(("fademusic://jam/" + token + "$").c_str(), Kind::Unsupported);
+    expect("fademusic://other/thing", Kind::Unsupported);
+    CHECK(links::parse(std::string_view("fademusic://jam/x")).service == Service::FadeMusic);
     CHECK(links::parse(std::string_view("join " + link)).kind == Kind::None);   // text around it: searched
     // Blend invites: the same token shape under their own prefix.
-    const std::string blend = "shadetube://blend/" + token;
+    const std::string blend = "fademusic://blend/" + token;
     expect(blend.c_str(), Kind::BlendInvite, blend.c_str());
     CHECK(links::parse(std::string_view(blend + "/")).kind == Kind::BlendInvite);
-    CHECK(links::parse(std::string_view("SHADETUBE://BLEND/" + token)).kind == Kind::BlendInvite);
-    CHECK(links::parse(std::string_view("\"" + blend + "\"")).service == Service::ShadeTube);
-    expect("shadetube://blend/short", Kind::Unsupported);
-    expect(("shadetube://blend/" + token + "!").c_str(), Kind::Unsupported);
+    CHECK(links::parse(std::string_view("FADEMUSIC://BLEND/" + token)).kind == Kind::BlendInvite);
+    CHECK(links::parse(std::string_view("\"" + blend + "\"")).service == Service::FadeMusic);
+    expect("fademusic://blend/short", Kind::Unsupported);
+    expect(("fademusic://blend/" + token + "!").c_str(), Kind::Unsupported);
 }
 
 static void song(const char* title, const char* channel, const char* artist, const char* name) {

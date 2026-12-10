@@ -26,7 +26,7 @@
 //   cast_test castv2 <ip:port>   drives CastRenderer against an external CASTV2 mock (TLS): connect, launch, load,
 //                                pause / play, seek, volume, the end, close (the receiver app stopped)
 //
-// Offline (127.0.0.1 only). Runs in a per-process temp folder (SHADETUBE_DATA_DIR points there too).
+// Offline (127.0.0.1 only). Runs in a per-process temp folder (FADEMUSIC_DATA_DIR points there too).
 #include "app/CastDiscovery.h"
 #include "app/CastMedia.h"
 #include "app/CastNet.h"
@@ -1005,7 +1005,7 @@ private:
         if (method == "GET" && path == "/desc.xml")
             return {200, "<?xml version=\"1.0\"?><root xmlns=\"urn:schemas-upnp-org:device-1-0\"><device>"
                          "<deviceType>urn:schemas-upnp-org:device:MediaRenderer:1</deviceType><friendlyName>Mock TV</friendlyName>"
-                         "<manufacturer>ShadeTube tests</manufacturer><modelName>MockRenderer</modelName><UDN>uuid:mock-1</UDN><serviceList>"
+                         "<manufacturer>FadeMusic tests</manufacturer><modelName>MockRenderer</modelName><UDN>uuid:mock-1</UDN><serviceList>"
                          "<service><serviceType>urn:schemas-upnp-org:service:AVTransport:1</serviceType><controlURL>/av</controlURL></service>"
                          "<service><serviceType>urn:schemas-upnp-org:service:RenderingControl:1</serviceType><controlURL>/rc</controlURL></service>"
                          "<service><serviceType>urn:schemas-upnp-org:service:ConnectionManager:1</serviceType><controlURL>/cm</controlURL></service>"
@@ -1587,19 +1587,19 @@ int main(int argc, char** argv) {
     SetConsoleOutputCP(CP_UTF8);
     wchar_t tmp[MAX_PATH];
     GetTempPathW(MAX_PATH, tmp);
-    g_dir = fs::path(tmp) / (L"shadetube_cast_test_" + std::to_wstring(GetCurrentProcessId()));   // runs may overlap
+    g_dir = fs::path(tmp) / (L"fademusic_cast_test_" + std::to_wstring(GetCurrentProcessId()));   // runs may overlap
 #else
     std::signal(SIGPIPE, SIG_IGN);   // the mocks hang up on purpose
-    g_dir = fs::temp_directory_path() / ("shadetube_cast_test_" + std::to_string(getpid()));
+    g_dir = fs::temp_directory_path() / ("fademusic_cast_test_" + std::to_string(getpid()));
 #endif
     std::error_code ec;
     fs::remove_all(g_dir, ec);
     fs::create_directories(g_dir, ec);
 #ifdef _WIN32
-    SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", g_dir.c_str());   // logs never reach the real profile
+    SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", g_dir.c_str());   // logs never reach the real profile
     CoInitializeEx(nullptr, COINIT_MULTITHREADED);
 #else
-    setenv("SHADETUBE_DATA_DIR", g_dir.c_str(), 1);
+    setenv("FADEMUSIC_DATA_DIR", g_dir.c_str(), 1);
 #endif
 
     const std::string only = argc > 1 ? argv[1] : "";

@@ -8,7 +8,7 @@
 //                                        piped:https://pipedapi.example.org): stream + 256 KB Range download +
 //                                        container check, search, and MatchService through them; prints which worked
 //   altsource_test serve [port]        only run the mock instance (app check: altSourceInstance=http://127.0.0.1:port)
-// Runs in its own profile: SHADETUBE_DATA_DIR = <exe dir>\altsource-profile unless already set.
+// Runs in its own profile: FADEMUSIC_DATA_DIR = <exe dir>\altsource-profile unless already set.
 //
 // Fixtures: piped_search_*.json, piped_streams_muxed_only.json, piped_streams_error.json, invidious_search.json and
 // invidious_video_error.json are real responses (api.piped.private.coffee / invidious.f5.si, 2026-09-28, trimmed).
@@ -824,7 +824,7 @@ void checkMatchService(const char* kind, const std::string& instance, bool stric
         ms.setAltSource(kind, inst);
     };
 
-    // 1. YoutubeExplode bypassed by the test switch (what SHADETUBE_FORCE_ALT=1 does in the app).
+    // 1. YoutubeExplode bypassed by the test switch (what FADEMUSIC_FORCE_ALT=1 does in the app).
     try {
         st::youtube::MatchService ms(youtubeClient());
         setup(ms, instance);
@@ -1046,8 +1046,8 @@ void printReports() {
 int main(int argc, char** argv) {
     st::testenv::utf8Console();
     const std::string mode = argc > 1 ? argv[1] : "";
-    if (!st::testenv::hasEnv("SHADETUBE_DATA_DIR"))
-        st::testenv::setEnv("SHADETUBE_DATA_DIR", st::testenv::exePath().parent_path() / L"altsource-profile");
+    if (!st::testenv::hasEnv("FADEMUSIC_DATA_DIR"))
+        st::testenv::setEnv("FADEMUSIC_DATA_DIR", st::testenv::exePath().parent_path() / L"altsource-profile");
     st::log::init();
 
     if (mode == "serve") {

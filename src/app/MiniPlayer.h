@@ -102,7 +102,7 @@ private:
     void finishResizeIfAny();
     void runMenu(POINT screen);
     POINT menuPointForKeyboard() const;   // the window's center (menu key, Shift+F10)
-    void scheduleDemo();          // dev: SHADETUBE_MINI_DEMO
+    void scheduleDemo();          // dev: FADEMUSIC_MINI_DEMO
     void runDemoStep();
 
     std::unique_ptr<MiniWindow> window_;
@@ -126,7 +126,7 @@ private:
     // Square resizing from a grip.
     int resizeEdge_ = 0;
     RECT resizeStart_{};
-    // Dev demo steps (SHADETUBE_MINI_DEMO).
+    // Dev demo steps (FADEMUSIC_MINI_DEMO).
     struct DemoStep {
         double at;
         std::string action, arg;

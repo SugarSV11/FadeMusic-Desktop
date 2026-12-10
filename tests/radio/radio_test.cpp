@@ -11,7 +11,7 @@
 //   live    : (`radio_test live`) server discovery, topclick, topvote, a tag, a country, a name search, paging, tags,
 //             countries, byuuid, the cache and failover to another server. Never counts a click.
 //
-// Temporary files go to a folder next to the exe (removed at the end); SHADETUBE_DATA_DIR points there too.
+// Temporary files go to a folder next to the exe (removed at the end); FADEMUSIC_DATA_DIR points there too.
 #include "app/InternetRadio.h"
 #include "core/I18n.h"
 #include "core/Utf.h"
@@ -407,7 +407,7 @@ static double msSince(std::chrono::steady_clock::time_point t0) {
 
 static void testLive() {
     std::printf("live (radio-browser.info)\n");
-    const std::string ua = "ShadeTube/radio_test (+https://github.com/shadesofdeath/ShadeTube)";
+    const std::string ua = "FadeMusic/radio_test (+https://github.com/SugarSV11/FadeMusic-Desktop)";
     radio::Client client;
     client.setUserAgent(ua);
     auto t0 = std::chrono::steady_clock::now();
@@ -478,7 +478,7 @@ static void testLive() {
         const std::string good = client.currentServer();
         radio::Client failover;
         failover.setUserAgent(ua);
-        failover.setServers({"nonexistent-shadetube-test.api.radio-browser.info", good});
+        failover.setServers({"nonexistent-fademusic-test.api.radio-browser.info", good});
         t0 = std::chrono::steady_clock::now();
         const auto viaSecond = failover.topVote(5);
         std::printf("  failover    %6.0f ms  -> %s\n", msSince(t0), failover.currentServer().c_str());
@@ -513,7 +513,7 @@ int main(int argc, char** argv) {
     std::error_code ec;
     fs::remove_all(g_dir, ec);
     fs::create_directories(g_dir, ec);
-    st::testenv::setEnv("SHADETUBE_DATA_DIR", g_dir);   // before anything asks paths::appData()
+    st::testenv::setEnv("FADEMUSIC_DATA_DIR", g_dir);   // before anything asks paths::appData()
     i18n::init("tr");
 
     testParsing();

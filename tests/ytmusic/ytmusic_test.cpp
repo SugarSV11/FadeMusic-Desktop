@@ -5,7 +5,7 @@
 //   ytmusic_test                 offline
 //   ytmusic_test live [query]    offline + live
 //   ytmusic_test dump <file>     prints what the parsers make of a raw response (any kind; for new captures)
-// Runs in its own profile: SHADETUBE_DATA_DIR = <exe dir>\ytmusic-profile unless already set.
+// Runs in its own profile: FADEMUSIC_DATA_DIR = <exe dir>\ytmusic-profile unless already set.
 #include "core/Paths.h"
 #include "core/Settings.h"
 #include "youtube/MatchService.h"
@@ -565,8 +565,8 @@ static void live(const std::string& query) {
 
 int main(int argc, char** argv) {
     st::testenv::utf8Console();
-    if (!st::testenv::hasEnv("SHADETUBE_DATA_DIR"))
-        st::testenv::setEnv("SHADETUBE_DATA_DIR", st::testenv::exePath().parent_path() / L"ytmusic-profile");
+    if (!st::testenv::hasEnv("FADEMUSIC_DATA_DIR"))
+        st::testenv::setEnv("FADEMUSIC_DATA_DIR", st::testenv::exePath().parent_path() / L"ytmusic-profile");
     const std::string mode = argc > 1 ? argv[1] : "";
     if (mode == "dump" && argc > 2) {
         dump(argv[2]);

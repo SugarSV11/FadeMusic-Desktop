@@ -57,7 +57,7 @@ Palette paletteFor(CardContext& ctx, const std::string& url) {
 }
 
 float markWidth(CardContext& ctx, float h) {
-    return h + h * 0.45f + std::ceil(ctx.measure(L"ShadeTube", {h * 0.82f, 700, 1.0f, -0.02f}, 10000).w);
+    return h + h * 0.45f + std::ceil(ctx.measure(L"FadeMusic", {h * 0.82f, 700, 1.0f, -0.02f}, 10000).w);
 }
 
 } // namespace
@@ -633,7 +633,7 @@ void openLyricsShare(const lyrics::Lyrics& l, int activeLine, const LyricsTransl
 
 void startLyricsShareDemo() {
     wchar_t buf[1024];
-    const DWORD n = GetEnvironmentVariableW(L"SHADETUBE_LYRICS_SHARE", buf, 1024);
+    const DWORD n = GetEnvironmentVariableW(L"FADEMUSIC_LYRICS_SHARE", buf, 1024);
     if (!n || n >= 1024) return;
     struct Demo {
         int a = 0, b = 1;

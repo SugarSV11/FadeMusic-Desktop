@@ -18,7 +18,7 @@
 //      time, still paused and not touched by the user meanwhile; calls: nothing / duck once and unduck / pause and
 //      resume only what the call paused.
 //   homecontrols_test
-// Runs in a temporary profile (SHADETUBE_DATA_DIR); nothing outside it is touched.
+// Runs in a temporary profile (FADEMUSIC_DATA_DIR); nothing outside it is touched.
 #include "app/AudioFocus.h"
 #include "app/HomeLayout.h"
 #include "app/PrivateSession.h"
@@ -508,11 +508,11 @@ int wmain() {
 int main() {
 #endif
     // Per process: parallel runs (several checkouts) must not delete each other's files.
-    const fs::path tmp = fs::temp_directory_path() / (L"shadetube_homecontrols_test_" + std::to_wstring(st::testenv::pid()));
+    const fs::path tmp = fs::temp_directory_path() / (L"fademusic_homecontrols_test_" + std::to_wstring(st::testenv::pid()));
     std::error_code ec;
     fs::remove_all(tmp, ec);
     fs::create_directories(tmp / L"profile");
-    st::testenv::setEnv("SHADETUBE_DATA_DIR", tmp / L"profile");   // never the user's profile
+    st::testenv::setEnv("FADEMUSIC_DATA_DIR", tmp / L"profile");   // never the user's profile
     testLayout(tmp);
     testSnooze(tmp);
     testPrivate();

@@ -1,10 +1,10 @@
 # Changelog
 
-All notable changes to ShadeTube, newest first.
+All notable changes to FadeMusic, newest first.
 
 ## 0.18.0 — 2026-12-09
 
-- **Changed: no more Spotify sign-in.** ShadeTube no longer signs in to Spotify or uses Spotify's web player behind
+- **Changed: no more Spotify sign-in.** FadeMusic no longer signs in to Spotify or uses Spotify's web player behind
   the scenes. Songs, albums, artists and the Home page come from an open catalog, YouTube Music (the default) or
   MusicBrainz: a welcome screen asks which one on the first start, and **Settings → Catalog** changes it. No account
   is needed. What only Spotify gave is gone with it: Spotify playlists and Liked Songs, friend activity, Spotify
@@ -20,39 +20,39 @@ All notable changes to ShadeTube, newest first.
   picker yet.
 - **If you signed in to Spotify before:** on the first start the stored sign-in is deleted, your listening history,
   blocklist and other files of the last account you used come back to your profile, and a note offers the import.
-- **Changed: downloads are for listening offline in ShadeTube.** A download keeps the song's original audio (no
-  conversion) inside ShadeTube's own data folder and plays from there, also without internet. There is no MP3
+- **Changed: downloads are for listening offline in FadeMusic.** A download keeps the song's original audio (no
+  conversion) inside FadeMusic's own data folder and plays from there, also without internet. There is no MP3
   conversion, download quality or download folder setting any more; songs you downloaded earlier stay where they are
   and keep playing. Non-music parts (SponsorBlock) are skipped while a downloaded song plays, offline too, and synced
   lyrics are kept with it.
 - **New: a Very loud volume level.** **Settings → Audio → Volume level** has a fourth choice, Very loud (-7 LUFS),
   next to Quiet (-19), Normal (-14) and Loud (-11). Like Loud it boosts quiet songs by up to 8 dB; it squeezes the
   dynamics of quiet or very dynamic songs, and the limiter keeps their peaks clean. By
-  [@Zcross091](https://github.com/Zcross091) ([#50](https://github.com/shadesofdeath/ShadeTube/pull/50),
-  [#49](https://github.com/shadesofdeath/ShadeTube/issues/49)).
+  [@Zcross091](https://github.com/Zcross091) ([#50](https://github.com/SugarSV11/FadeMusic-Desktop/pull/50),
+  [#49](https://github.com/SugarSV11/FadeMusic-Desktop/issues/49)).
 
 ## 0.17.0 — 2026-12-08
 
-- **New: ShadeTube for Android** (arm64, Android 10 or newer): `ShadeTube-0.17.0-android.apk` on the releases page.
+- **New: FadeMusic for Android** (arm64, Android 10 or newer): `FadeMusic-0.17.0-android.apk` on the releases page.
   The same app with a phone layout (bottom navigation, touch gestures), drawn by Skia on the GPU. It tells you when a
   new version is out and installs it from inside the app. By [@aziz-mokni](https://github.com/aziz-mokni)
-  ([#41](https://github.com/shadesofdeath/ShadeTube/pull/41), [#2](https://github.com/shadesofdeath/ShadeTube/issues/2)).
+  ([#41](https://github.com/SugarSV11/FadeMusic-Desktop/pull/41), [#2](https://github.com/SugarSV11/FadeMusic-Desktop/issues/2)).
 - **New: Max audio quality.** With the YouTube Music sign-in and a YouTube Premium account, **Settings → Playback →
   Audio quality → Max** plays Premium's 256 kbps audio (AAC / Opus) where a song has it; without them Max plays what
-  High plays. By [@deDannyHH](https://github.com/deDannyHH) ([#39](https://github.com/shadesofdeath/ShadeTube/pull/39),
-  [#20](https://github.com/shadesofdeath/ShadeTube/issues/20)).
+  High plays. By [@deDannyHH](https://github.com/deDannyHH) ([#39](https://github.com/SugarSV11/FadeMusic-Desktop/pull/39),
+  [#20](https://github.com/SugarSV11/FadeMusic-Desktop/issues/20)).
 - **New: a web player.** The phone remote's page has **Play in this browser**: the browser tab becomes a device you
   can play on, so you can listen on another computer or a phone. Pairing takes a short 8-character code. By
-  [@bastiman85](https://github.com/bastiman85) ([#47](https://github.com/shadesofdeath/ShadeTube/pull/47),
-  [#42](https://github.com/shadesofdeath/ShadeTube/issues/42)).
+  [@bastiman85](https://github.com/bastiman85) ([#47](https://github.com/SugarSV11/FadeMusic-Desktop/pull/47),
+  [#42](https://github.com/SugarSV11/FadeMusic-Desktop/issues/42)).
 - **New: learning recommendations.** A small model learns on your PC from how you listen: the songs you play to the
   end, skip, like and block, the songs you play together and at what time of day. Smart shuffle, endless playback,
   radio and stations order their songs by it, so the ones that fit you and what you're playing now come first, with
   a few new ones to try. Right-click a picked song to see why it was chosen. Nothing is sent anywhere, it learns
   nothing in a private session, and **Settings → Playback → Learning recommendations** turns it off or resets what it
-  learned. By [@lucasdmarshall](https://github.com/lucasdmarshall) ([#48](https://github.com/shadesofdeath/ShadeTube/pull/48)).
+  learned. By [@lucasdmarshall](https://github.com/lucasdmarshall) ([#48](https://github.com/SugarSV11/FadeMusic-Desktop/pull/48)).
 - **New: Simplified Chinese (简体中文).** The whole interface, dates and the world map's country names
-  ([#54](https://github.com/shadesofdeath/ShadeTube/issues/54)). It is picked on its own when Windows is in Chinese,
+  ([#54](https://github.com/SugarSV11/FadeMusic-Desktop/issues/54)). It is picked on its own when Windows is in Chinese,
   or in **Settings → Appearance → Language**.
 - **New: edge light.** While music plays, a soft light in the accent color travels slowly round the main window's
   edge. **Settings → Appearance → Edge light** turns it off; it also rests with reduced motion, in full screen and
@@ -60,25 +60,25 @@ All notable changes to ShadeTube, newest first.
 - **New: corner roundness.** One slider (0 to 16 px) in **Settings → Appearance** replaces Sharp / Default / Round
   and rounds the windows' own corners too: on Windows 11 the main window's corners were square.
 - **Fixed: a proxy server typed into the two fields wasn't saved**
-  ([#55](https://github.com/shadesofdeath/ShadeTube/issues/55)). A host in the first field and a port in the second
+  ([#55](https://github.com/SugarSV11/FadeMusic-Desktop/issues/55)). A host in the first field and a port in the second
   were refused since 0.13.0; only `host:port` in the first field worked. They are saved now, and the fields apply
   when you leave them, not only with Enter or *Test connection*.
 - **Fixed: "Wrong match?" on a downloaded song** kept playing the old file: it is downloaded again from the picked
   video. A next song already prepared is prepared again, and a remix in the title now matches that remix
-  ([#46](https://github.com/shadesofdeath/ShadeTube/issues/46)).
+  ([#46](https://github.com/SugarSV11/FadeMusic-Desktop/issues/46)).
 - **Fixed: Listen together.** Guests follow the host's "Wrong match?" pick without rejoining, and songs added by
-  anyone play in the order they were added ([#45](https://github.com/shadesofdeath/ShadeTube/issues/45)).
+  anyone play in the order they were added ([#45](https://github.com/SugarSV11/FadeMusic-Desktop/issues/45)).
 - **Fixed: sorting a long playlist** sorted only the rows loaded so far; it now covers the whole list and is kept
   per playlist. YouTube Music playlists from the cache no longer repeat from row 101
-  ([#43](https://github.com/shadesofdeath/ShadeTube/issues/43)).
+  ([#43](https://github.com/SugarSV11/FadeMusic-Desktop/issues/43)).
 - **Fixed: local files' folder art** is found whatever its case and under more names (`Cover.JPG`, `AlbumArt_*`,
   `portada`, `carátula`, `.webp`), else the folder's only picture. Reported by
-  [@LosTomobri](https://github.com/LosTomobri) ([#44](https://github.com/shadesofdeath/ShadeTube/issues/44)).
+  [@LosTomobri](https://github.com/LosTomobri) ([#44](https://github.com/SugarSV11/FadeMusic-Desktop/issues/44)).
 - **Fixed: Search's top result card** fits a two-line title above its play button
-  ([#22](https://github.com/shadesofdeath/ShadeTube/issues/22)).
-- **Linux, macOS and Android** use less CPU while ShadeTube is in the background: the graphics are released once
+  ([#22](https://github.com/SugarSV11/FadeMusic-Desktop/issues/22)).
+- **Linux, macOS and Android** use less CPU while FadeMusic is in the background: the graphics are released once
   instead of every 2 seconds. By [@deDannyHH](https://github.com/deDannyHH)
-  ([#53](https://github.com/shadesofdeath/ShadeTube/pull/53)).
+  ([#53](https://github.com/SugarSV11/FadeMusic-Desktop/pull/53)).
 
 ## 0.16.0 — 2026-12-05
 
@@ -97,7 +97,7 @@ All notable changes to ShadeTube, newest first.
   shows what it will do; it only ever undoes what it added itself, never your own likes or playlists, and a video you
   pick with "Wrong match?" replaces the synced one (suggested by [@HeyItsJono](https://github.com/HeyItsJono)). One way, about one change
   a second, and it stops with a message if YouTube Music refuses. It was tested against a stand-in for YouTube Music,
-  not yet on a real account: please report anything odd in [#21](https://github.com/shadesofdeath/ShadeTube/issues/21).
+  not yet on a real account: please report anything odd in [#21](https://github.com/SugarSV11/FadeMusic-Desktop/issues/21).
 - **New: Artist world map** in **Stats**: the countries your artists come from, colored by how long you listened in
   the chosen period (7 days, 30 days, all time, a year in review). Click a country to see what you listened to from
   there and to discover its music: YouTube Music's charts for that country and its artists on MusicBrainz. Each
@@ -107,15 +107,15 @@ All notable changes to ShadeTube, newest first.
   records) are less tiring. Sound in the middle passes unchanged. Off by default.
 - **New: a quality badge in the player bar** shows the codec and bitrate the song really plays in (like
   "OPUS · 163 kbps") and warns when it is below the chosen quality; click it to change the audio quality. By
-  [@deDannyHH](https://github.com/deDannyHH) ([#30](https://github.com/shadesofdeath/ShadeTube/pull/30)).
+  [@deDannyHH](https://github.com/deDannyHH) ([#30](https://github.com/SugarSV11/FadeMusic-Desktop/pull/30)).
 - **New: a straight seek bar** — turn off **Settings → Appearance → Wavy progress bar**. The wave also stands still
-  when the system's animations are off. By [@deDannyHH](https://github.com/deDannyHH) ([#40](https://github.com/shadesofdeath/ShadeTube/pull/40), [#36](https://github.com/shadesofdeath/ShadeTube/issues/36)).
+  when the system's animations are off. By [@deDannyHH](https://github.com/deDannyHH) ([#40](https://github.com/SugarSV11/FadeMusic-Desktop/pull/40), [#36](https://github.com/SugarSV11/FadeMusic-Desktop/issues/36)).
 - **Linux and macOS:** a stream URL refused over IPv6 or IPv4 is retried over the other. By
-  [@bastiman85](https://github.com/bastiman85) ([#34](https://github.com/shadesofdeath/ShadeTube/pull/34)).
-- **macOS download:** `ShadeTube-0.16.0-arm64.dmg` for Apple Silicon Macs on macOS 26 or newer, built and checked in
+  [@bastiman85](https://github.com/bastiman85) ([#34](https://github.com/SugarSV11/FadeMusic-Desktop/pull/34)).
+- **macOS download:** `FadeMusic-0.16.0-arm64.dmg` for Apple Silicon Macs on macOS 26 or newer, built and checked in
   CI. It isn't signed with an Apple Developer ID yet, so allow it once in **System Settings → Privacy & Security →
-  Open Anyway** (see [macOS](https://github.com/shadesofdeath/ShadeTube#macos)). By [@bastiman85](https://github.com/bastiman85) ([#35](https://github.com/shadesofdeath/ShadeTube/pull/35),
-  [#37](https://github.com/shadesofdeath/ShadeTube/pull/37), [#38](https://github.com/shadesofdeath/ShadeTube/pull/38)).
+  Open Anyway** (see [macOS](https://github.com/SugarSV11/FadeMusic-Desktop#macos)). By [@bastiman85](https://github.com/bastiman85) ([#35](https://github.com/SugarSV11/FadeMusic-Desktop/pull/35),
+  [#37](https://github.com/SugarSV11/FadeMusic-Desktop/pull/37), [#38](https://github.com/SugarSV11/FadeMusic-Desktop/pull/38)).
 
 ## 0.15.0 — 2026-12-04
 
@@ -126,40 +126,40 @@ All notable changes to ShadeTube, newest first.
   sign-in window, the session can be pasted from your browser. With several channels on one Google account, the
   plays go to the one chosen at sign-in, and Settings names it. Checked on a real account by
   [@deDannyHH](https://github.com/deDannyHH). Requested by [@seizasdf](https://github.com/seizasdf) in
-  [#3](https://github.com/shadesofdeath/ShadeTube/issues/3).
+  [#3](https://github.com/SugarSV11/FadeMusic-Desktop/issues/3).
 - **New: "Wrong match?" searches YouTube or takes a link.** Besides the suggestions, type any search or paste a
   YouTube video link and pick the result; the choice is remembered as before
-  (requested by [@justiriser](https://github.com/justiriser) in [#25](https://github.com/shadesofdeath/ShadeTube/issues/25)).
+  (requested by [@justiriser](https://github.com/justiriser) in [#25](https://github.com/SugarSV11/FadeMusic-Desktop/issues/25)).
 - **New: sign in to Spotify with a cookie from your browser**, for countries and networks where the sign-in window
   can't reach Spotify: paste the `sp_dc` cookie in **Settings → Spotify account → Or sign in with a cookie**. It is
   checked with Spotify and stored encrypted, like the window's. The connect screen links to it
-  (requested by [@PepsiFrog](https://github.com/PepsiFrog) in [#31](https://github.com/shadesofdeath/ShadeTube/issues/31)).
+  (requested by [@PepsiFrog](https://github.com/PepsiFrog) in [#31](https://github.com/SugarSV11/FadeMusic-Desktop/issues/31)).
 - **Better matches for film songs:** when the album or title names a language (Hindi, Tamil, Telugu, Malayalam,
   Kannada, Bengali, Marathi, Punjabi, Gujarati, Bhojpuri, Odia), the YouTube video in that language wins over the
-  dubbed versions (reported by [@MoulendraBalaji](https://github.com/MoulendraBalaji) in [#22](https://github.com/shadesofdeath/ShadeTube/issues/22)).
+  dubbed versions (reported by [@MoulendraBalaji](https://github.com/MoulendraBalaji) in [#22](https://github.com/SugarSV11/FadeMusic-Desktop/issues/22)).
 - **macOS (build it yourself), by [@bastiman85](https://github.com/bastiman85):** the app itself (sign-in, Core Audio,
-  Now Playing, the menu bar, the window buttons) ([#16](https://github.com/shadesofdeath/ShadeTube/pull/16)); song-change notifications
-  ([#18](https://github.com/shadesofdeath/ShadeTube/pull/18)); ⌘ works as Ctrl and shortcuts show as ⌥⇧⌘ ([#19](https://github.com/shadesofdeath/ShadeTube/pull/19)); song recognition from the
-  microphone ([#24](https://github.com/shadesofdeath/ShadeTube/pull/24)) and, on macOS 14.2+, from the system sound ([#32](https://github.com/shadesofdeath/ShadeTube/pull/32)); pausing when
-  headphones or a Bluetooth device go away ([#26](https://github.com/shadesofdeath/ShadeTube/pull/26), [#33](https://github.com/shadesofdeath/ShadeTube/pull/33)); start at login
-  ([#28](https://github.com/shadesofdeath/ShadeTube/pull/28)); a self-contained `ShadeTube.app` from `packaging/macos/bundle-app.sh`
-  ([#27](https://github.com/shadesofdeath/ShadeTube/pull/27)); builds before macOS 27 ([#29](https://github.com/shadesofdeath/ShadeTube/pull/29)). There is no macOS download yet.
+  Now Playing, the menu bar, the window buttons) ([#16](https://github.com/SugarSV11/FadeMusic-Desktop/pull/16)); song-change notifications
+  ([#18](https://github.com/SugarSV11/FadeMusic-Desktop/pull/18)); ⌘ works as Ctrl and shortcuts show as ⌥⇧⌘ ([#19](https://github.com/SugarSV11/FadeMusic-Desktop/pull/19)); song recognition from the
+  microphone ([#24](https://github.com/SugarSV11/FadeMusic-Desktop/pull/24)) and, on macOS 14.2+, from the system sound ([#32](https://github.com/SugarSV11/FadeMusic-Desktop/pull/32)); pausing when
+  headphones or a Bluetooth device go away ([#26](https://github.com/SugarSV11/FadeMusic-Desktop/pull/26), [#33](https://github.com/SugarSV11/FadeMusic-Desktop/pull/33)); start at login
+  ([#28](https://github.com/SugarSV11/FadeMusic-Desktop/pull/28)); a self-contained `FadeMusic.app` from `packaging/macos/bundle-app.sh`
+  ([#27](https://github.com/SugarSV11/FadeMusic-Desktop/pull/27)); builds before macOS 27 ([#29](https://github.com/SugarSV11/FadeMusic-Desktop/pull/29)). There is no macOS download yet.
 
 ## 0.14.5 — 2026-12-03
 
 - **New: smart shuffle plays Spotify's own picks on Spotify playlists and Liked Songs** (signed in). Turning smart
-  shuffle on asks Spotify for a fresh set of its Smart Shuffle recommendations for the list. ShadeTube mixes them in
+  shuffle on asks Spotify for a fresh set of its Smart Shuffle recommendations for the list. FadeMusic mixes them in
   as before, after every 3-4 of the list's own songs. Everywhere else (YouTube Music, local lists, albums, not
   signed in, or when Spotify doesn't answer) the recommendations come from the same sources as before. A recommended
   song in the queue or its menu now has **"Bu şarkıyı önerme"**: it leaves the queue at once and Spotify is told, so
   it stays out. Both change the list's Smart Shuffle picks in your Spotify account too, so the Spotify apps see the
   same set. By [@BlackSoul1337](https://github.com/BlackSoul1337) in
-  [#15](https://github.com/shadesofdeath/ShadeTube/pull/15) ([#10](https://github.com/shadesofdeath/ShadeTube/issues/10)).
+  [#15](https://github.com/SugarSV11/FadeMusic-Desktop/pull/15) ([#10](https://github.com/SugarSV11/FadeMusic-Desktop/issues/10)).
 - **Fixed on Linux: songs that stopped at YouTube's "Sign in to confirm you're not a bot".** On some networks YouTube
-  flags the IPv6 address and not the IPv4 one, or the other way round. ShadeTube now tries the other one and keeps
+  flags the IPv6 address and not the IPv4 one, or the other way round. FadeMusic now tries the other one and keeps
   the one that works for the session (not through a proxy: the proxy decides the route). Windows is unchanged. By
-  [@bastiman85](https://github.com/bastiman85) in [#13](https://github.com/shadesofdeath/ShadeTube/pull/13).
-- For contributors: a [contributing guide](https://github.com/shadesofdeath/ShadeTube/blob/main/CONTRIBUTING.md), a pull request template and bug report / feature request
+  [@bastiman85](https://github.com/bastiman85) in [#13](https://github.com/SugarSV11/FadeMusic-Desktop/pull/13).
+- For contributors: a [contributing guide](https://github.com/SugarSV11/FadeMusic-Desktop/blob/main/CONTRIBUTING.md), a pull request template and bug report / feature request
   forms.
 
 ## 0.14.4 — 2026-12-03
@@ -168,48 +168,48 @@ All notable changes to ShadeTube, newest first.
   Songs, a playlist, a Blend, a smart or rule-based list) the button paused it, and on a paused one it resumed in the
   old order. Shuffle never turned on. Now it turns shuffle on and starts the list again from a random song; the play
   button works as before. Fixed by [@BlackSoul1337](https://github.com/BlackSoul1337) in
-  [#9](https://github.com/shadesofdeath/ShadeTube/pull/9).
+  [#9](https://github.com/SugarSV11/FadeMusic-Desktop/pull/9).
 - **For developers: the groundwork for macOS.** The modules now build on macOS on top of the Linux sources, with
   Homebrew's libraries (`build-mac.sh`, docs/DEVELOPMENT.md). The app itself is not on macOS yet. Windows and Linux
   are unchanged. By [@bastiman85](https://github.com/bastiman85) in
-  [#14](https://github.com/shadesofdeath/ShadeTube/pull/14).
+  [#14](https://github.com/SugarSV11/FadeMusic-Desktop/pull/14).
 - The README thanks the people who contributed code.
 
 ## 0.14.3 — 2026-12-03
 
 - **Fixed on Linux: the Spotify sign-in window could stay open** and the account was never saved
-  ([#7](https://github.com/shadesofdeath/ShadeTube/issues/7)). When two checks of the login cookie answered at once,
+  ([#7](https://github.com/SugarSV11/FadeMusic-Desktop/issues/7)). When two checks of the login cookie answered at once,
   the window was not closed. Fixed by [@andrsrjld](https://github.com/andrsrjld) in
-  [#8](https://github.com/shadesofdeath/ShadeTube/pull/8).
+  [#8](https://github.com/SugarSV11/FadeMusic-Desktop/pull/8).
 - **Fixed on Linux: the AppImage did not start on Arch and other distributions with libjpeg-turbo 3**
-  ([#7](https://github.com/shadesofdeath/ShadeTube/issues/7)). It carried a libjpeg of its own, which the system's
-  GTK and libtiff then used too. ShadeTube's JPEG decoder is now built into the app, so the system's libraries keep
+  ([#7](https://github.com/SugarSV11/FadeMusic-Desktop/issues/7)). It carried a libjpeg of its own, which the system's
+  GTK and libtiff then used too. FadeMusic's JPEG decoder is now built into the app, so the system's libraries keep
   their own. The AppImage's system requirements (GTK 4, WebKitGTK 6.0) are listed in the README for Ubuntu, Arch and
   Fedora.
 
 ## 0.14.2 — 2026-12-03
 
-- **Fixed: Windows' own window buttons over ShadeTube's, with Windhawk** ([#6](https://github.com/shadesofdeath/ShadeTube/issues/6)).
+- **Fixed: Windows' own window buttons over FadeMusic's, with Windhawk** ([#6](https://github.com/SugarSV11/FadeMusic-Desktop/issues/6)).
   Theming mods that work from inside every app (Windhawk's Translucent Windows) keep the window's frame extended,
   which 0.14.1 could not undo, so with Mica on Windows' minimize, maximize and close buttons still showed next to
-  ShadeTube's. ShadeTube now notices this and uses Windows' buttons in place of its own: one set of buttons that
+  FadeMusic's. FadeMusic now notices this and uses Windows' buttons in place of its own: one set of buttons that
   work as on any window (snap layouts included). Without such a mod nothing changes.
 
 ## 0.14.1 — 2026-12-03
 
-- **Fixed: Windows' own window buttons over ShadeTube's** ([#4](https://github.com/shadesofdeath/ShadeTube/issues/4)).
+- **Fixed: Windows' own window buttons over FadeMusic's** ([#4](https://github.com/SugarSV11/FadeMusic-Desktop/issues/4)).
   With Mica on, theming tools that change every window (Mica For Everyone and the like) made Windows draw its
-  minimize, maximize and close buttons behind ShadeTube's translucent title bar, where they showed next to ShadeTube's
-  own. ShadeTube now keeps its window's frame as it set it, so only its own buttons show.
-- **One-color tray icon** ([#5](https://github.com/shadesofdeath/ShadeTube/issues/5)): *Settings → Window and system*
-  can show the ShadeTube icon in the notification area in white like Windows' own icons (dark on a light taskbar, and
+  minimize, maximize and close buttons behind FadeMusic's translucent title bar, where they showed next to FadeMusic's
+  own. FadeMusic now keeps its window's frame as it set it, so only its own buttons show.
+- **One-color tray icon** ([#5](https://github.com/SugarSV11/FadeMusic-Desktop/issues/5)): *Settings → Window and system*
+  can show the FadeMusic icon in the notification area in white like Windows' own icons (dark on a light taskbar, and
   it follows when Windows switches).
 
 ## 0.14.0 — 2026-12-03
 
-- **ShadeTube for Linux**: ShadeTube now runs on Linux (x86_64) too, from the releases page: a Flatpak for any
+- **FadeMusic for Linux**: FadeMusic now runs on Linux (x86_64) too, from the releases page: a Flatpak for any
   distribution, an AppImage, and a .deb for Ubuntu 24.04 / 26.04 and the distributions based on them. It is
-  the same app as on Windows: the same screens, fonts, themes and animations in a GTK 4 window with ShadeTube's own
+  the same app as on Windows: the same screens, fonts, themes and animations in a GTK 4 window with FadeMusic's own
   title bar, and the same player (gapless playback, crossfade and AutoMix, the equalizer, headphone correction,
   loudness normalization, speed, the podcast tools, live radio, downloads, local files and the tag editor, song
   recognition, video mode, casting, the phone remote and Listen Together). It plays through PipeWire, PulseAudio or
@@ -217,15 +217,15 @@ All notable changes to ShadeTube, newest first.
 - **At home on the Linux desktop**: the playing song shows in the desktop's media controls with its cover (GNOME's
   media card and lock screen, KDE, the media keys, playerctl), which can pause, skip, seek, change the volume, shuffle
   and repeat. Song notifications have "Next" and "Like"; the tray icon appears where the desktop shows tray icons
-  (KDE, Cinnamon, XFCE; GNOME with the AppIndicator extension); ShadeTube can start at sign-in; Spotify sign-in opens
-  in its own window and the session is kept in the system keyring; `shadetube:` links open in the running ShadeTube;
+  (KDE, Cinnamon, XFCE; GNOME with the AppIndicator extension); FadeMusic can start at sign-in; Spotify sign-in opens
+  in its own window and the session is kept in the system keyring; `fademusic:` links open in the running FadeMusic;
   Discord shows what you listen to. The "Sistem" theme follows the desktop's light / dark setting, and Settings
   describes what Linux does (the desktop's language, scale, proxy and Super key, your Music folder).
 - **Light on Linux too**: about 0 % CPU while nothing moves, roughly 150 MB of memory, only the player bar redrawn
   while a song plays, and sharp text and icons on HiDPI screens.
 - **One music folder for both systems**: downloads get the same file names on Windows and Linux, so a library on a
   USB drive (exFAT, NTFS, FAT) or a network share works on both; playlists exported on Windows import on Linux.
-- **Not on Linux yet**: installing updates from inside the app (ShadeTube tells you when a new version is out; install
+- **Not on Linux yet**: installing updates from inside the app (FadeMusic tells you when a new version is out; install
   the new package), exclusive-mode audio, taskbar buttons and jump lists, global hotkeys (the media keys work through
   the desktop), and keeping the mini player or the video window on top.
 - **Windows**: quitting right after start no longer waits for covers that are still loading, and a crash report now
@@ -236,15 +236,15 @@ All notable changes to ShadeTube, newest first.
 - **Cast to a device**: play your music on a Chromecast, a Google / Nest speaker or an Android TV, a DLNA smart TV, AV
   receiver or network speaker, or a Sonos speaker. The new cast button next to the volume (or "Play on a device…" in
   the command palette) lists the devices on your network, the last one used first; pick one and the song carries on
-  there from the same second. ShadeTube stays the remote: the queue, next / previous, seeking, likes, lyrics and Now
+  there from the same second. FadeMusic stays the remote: the queue, next / previous, seeking, likes, lyrics and Now
   Playing follow the device, the volume knob sets the device's volume, the phone remote and media keys keep working,
   and DLNA / Sonos devices that support it go from song to song without a gap. The device gets the original stream when
   it plays that format, otherwise a decoded version (the equalizer and loudness normalization don't apply there).
   "This computer" in the same list brings playback back at the same position; if the device goes away, playback comes
-  back here paused, and closing ShadeTube stops the device. The first time, Windows Firewall asks: allow private
+  back here paused, and closing FadeMusic stops the device. The first time, Windows Firewall asks: allow private
   networks so the device can fetch the music.
 - **AutoMix**: songs can now flow into each other like a DJ mixes them. Pick "AutoMix" under Settings › Sound ›
-  Song transitions (next to Off, Crossfade and Smart, each explained in one line). ShadeTube listens to the end of the
+  Song transitions (next to Off, Crossfade and Smart, each explained in one line). FadeMusic listens to the end of the
   playing song and the start of the next one, finds their beats, bars and phrases, and starts the next song on a
   downbeat at the start of a phrase — past a silent, spoken or beatless intro — while the current one leaves at the
   start of one of its last phrases, before a fade-out. The next song's tempo is matched to the current one's (up to
@@ -275,7 +275,7 @@ All notable changes to ShadeTube, newest first.
   where it was left; while paused it is just shown, ready to play. "Kuyruğu yeni sıraya taşı" moves everything after
   the current song into a new queue. Queues can be renamed and deleted, and all of them come back after a restart.
   When you host a listen-together session, your guests follow your active queue.
-- **Ton (musical key)**: ShadeTube now knows the key of your songs: from the file's tag when it has one, else from the
+- **Ton (musical key)**: FadeMusic now knows the key of your songs: from the file's tag when it has one, else from the
   same analysis that finds the tempo. A new *Ton* column (in any list, from the column header's menu) shows it as a
   Camelot code ("8A") or by name ("A min"), sorts by it, and rule lists get a *Ton* field ("is", "goes well with") and
   sorts. Downloads carry the key in their tags and the tag editor can change it.
@@ -284,7 +284,7 @@ All notable changes to ShadeTube, newest first.
   with keys, tempos, how many transitions fit and the energy curves; apply it and undo it from the toast. Songs not
   analysed yet can be analysed on the spot ("Analiz et"), also by fetching their audio (about 4 MB a song, shown
   before you start); songs still unknown go to the end in their old order. Rule lists can sort this way too.
-- **Content filters** (Settings › Content filters): **AI-generated music** can be left out of everything ShadeTube
+- **Content filters** (Settings › Content filters): **AI-generated music** can be left out of everything FadeMusic
   picks for you — radio, autoplay, smart shuffle and Enhance, Made for you lists, Home shelves and new releases —
   using a community list of about 11 000 AI artists (CennoxX/spotify-ai-blocker with loved.music and Zoundhub),
   refreshed weekly and kept for offline use. *Mark* adds an "AI" label to their songs, in search and on artist pages;
@@ -299,7 +299,7 @@ All notable changes to ShadeTube, newest first.
 - **Headphone correction (AutoEq)**: Settings › Sound › "Kulaklık düzeltmesi" corrects your headphones' sound with
   a measured profile. Search the AutoEq project's ~8800 headphones and earphones by name (every measurement source is
   listed and credited), pick one and it applies at once, or import a ParametricEQ.txt / Equalizer APO file. Each output
-  device keeps its own profile and ShadeTube switches with the device: plug in your earphones and their correction is
+  device keeps its own profile and FadeMusic switches with the device: plug in your earphones and their correction is
   on, go back to the speakers and it's off. A small curve shows what the profile does; it never clips, works on top of
   the 10-band equalizer and follows any sample rate, exclusive mode included.
 - **Podcast chapters**: episodes with chapters (from the feed or the audio file's own tags) show them as marks on the
@@ -309,7 +309,7 @@ All notable changes to ShadeTube, newest first.
   episode's words in sync like lyrics, with the speakers' names; click a line to jump to it.
 - **Shorter silences and clearer voices for podcasts**: "Sessizliği kısalt" cuts long pauses down without speeding
   up anyone's voice, and "Ses netleştirme" makes speech clearer and evens out quiet and loud voices. Both are in
-  Settings › Sound, and each show can have its own setting from its page's menu. ShadeTube tells you how much time
+  Settings › Sound, and each show can have its own setting from its page's menu. FadeMusic tells you how much time
   the silence trimming saved you, overall and per show.
 - **Concerts**: artist pages now list the artist's upcoming concerts — date, time, venue and city, festivals marked —
   and opening one takes you to its tickets (a choice when several sellers have them, sold-out ones marked). Home gets
@@ -332,7 +332,7 @@ All notable changes to ShadeTube, newest first.
 - **Pause when headphones disconnect**: unplugging headphones, a Bluetooth headset going away or the playing device
   disappearing now pauses the music instead of blasting it from the speakers. Optionally it plays on when the same
   device comes back within 30 minutes. For calls in Teams, Zoom or Discord you can choose to do nothing, lower the
-  volume or pause — and it plays again after the call, if ShadeTube was the one that paused it.
+  volume or pause — and it plays again after the call, if FadeMusic was the one that paused it.
 - **Snooze a song for 30 days**: tired of a song for now? "30 gün ertele" in its menu keeps it out of playlist and album
   playback, shuffle, radio and autoplay for a month, without blocking it. Snoozed songs are dimmed with an "Ertelendi ·
   12 gün" badge, a click still plays them, and they come back by themselves. Settings › Blocklist lists them, each
@@ -341,14 +341,14 @@ All notable changes to ShadeTube, newest first.
   play is recorded — no history, stats, recommendations, Blend, Last.fm / ListenBrainz scrobbles or Discord status.
   A chip in the title bar shows it is on. It ends by itself after 6 hours, or when you close the app if you prefer
   (Settings › Connections). Listen together keeps working.
-- **Proxy**: Settings › Connections › Proxy now chooses how ShadeTube reaches the internet: System (the Windows proxy
+- **Proxy**: Settings › Connections › Proxy now chooses how FadeMusic reaches the internet: System (the Windows proxy
   setting, as before), Off (always direct), or your own HTTP(S) or SOCKS5 proxy with an optional user name and password
   (stored encrypted on this PC) and "Bypass local addresses". Everything goes through it — search, playback, video,
   covers, lyrics, podcasts, radio, the Spotify sign-in window, listen together and Blend, updates — and with SOCKS5 even
-  the name lookups happen on the proxy. If the proxy is down, ShadeTube says so instead of quietly connecting without
+  the name lookups happen on the proxy. If the proxy is down, FadeMusic says so instead of quietly connecting without
   it. "Test connection" checks the setting against YouTube. Changes apply at once, no restart needed (an open Spotify
   sign-in window uses them once it is opened again).
-- **Support ShadeTube**: a small, closable card on Home — and "Destek ol" in Settings › About, the command palette and
+- **Support FadeMusic**: a small, closable card on Home — and "Destek ol" in Settings › About, the command palette and
   the tray menu — lets you buy the developer a coffee (buymeacoffee.com/berkayay). Closing the card hides it for 60 days.
 
 **Fixes**:
@@ -359,7 +359,7 @@ All notable changes to ShadeTube, newest first.
   connection, YouTube refusing its stream, a jump to the end of a song): it is retried or skipped like any song that
   fails.
 - When the audio device can't be used — another app holding it exclusively, no output device, headphones unplugged
-  before Windows switches to the speakers — ShadeTube no longer skips through your queue, deletes songs from the song
+  before Windows switches to the speakers — FadeMusic no longer skips through your queue, deletes songs from the song
   cache or shows a song "playing" frozen at 0:00. It says once that the device couldn't be opened, waits on the same
   song at the same spot and plays on as soon as the device is back.
 - Seeking while a song or a podcast episode is still loading now starts it there instead of jumping back to 0:00 (this
@@ -373,7 +373,7 @@ All notable changes to ShadeTube, newest first.
   Windows reports the connection is back. Requests Spotify answers with "not authorized" get a fresh token
   automatically, and many of them at once share a single renewal.
 - **Spotify sign-in that ended elsewhere**: when Spotify no longer accepts the saved login (signed out on another
-  device, expired), ShadeTube says so with a small notice, "Spotify oturumu sona erdi", whose "Tekrar bağlan" opens
+  device, expired), FadeMusic says so with a small notice, "Spotify oturumu sona erdi", whose "Tekrar bağlan" opens
   the login; the title bar, the account menu and Settings show it until then, and it stops asking Spotify with the dead
   login.
 - **Starting without a connection**: a start while offline no longer leaves Spotify logged out for the whole run. The
@@ -386,15 +386,15 @@ All notable changes to ShadeTube, newest first.
   "Beyonce" finds "Beyoncé".
 - **Covers and podcasts can't be redirected into your network**: a cover or podcast address from the internet that
   redirects to a device on your local network is refused at every step of the redirect, not only at the first address.
-- **Closing ShadeTube during a download or a sync could leave it running without a window.** A download, a
+- **Closing FadeMusic during a download or a sync could leave it running without a window.** A download, a
   sync listing or a playlist import that was still working kept going after the window closed and could use parts of
-  the app that were already shut down. Closing now stops them first and waits for them, so ShadeTube ends promptly
-  (an interrupted download is downloaded again at the next start). Starting ShadeTube again while it is still closing
+  the app that were already shut down. Closing now stops them first and waits for them, so FadeMusic ends promptly
+  (an interrupted download is downloaded again at the next start). Starting FadeMusic again while it is still closing
   now waits for it to finish and then opens, instead of doing nothing or running twice.
 - **A power cut could empty or damage your library, settings, downloads list and other saved data.** Every file
   that holds your data (library, settings, downloads, playlists' rules, smart lists, podcasts, radio favorites,
   accounts, blends, lyrics timing, tempo, matches, the queue...) is now written to the disk completely before it
-  replaces the old one, and the previous copy is kept. If a file is damaged anyway, ShadeTube loads the last good copy,
+  replaces the old one, and the previous copy is kept. If a file is damaged anyway, FadeMusic loads the last good copy,
   keeps the damaged file next to it instead of overwriting it, and tells you once.
 - **Some downloads could not be found again or ended up in the wrong folder.** Long names cut in the middle of
   an emoji, names that ended in a space or a dot at the length limit and Windows' reserved names (such as "CON" or
@@ -403,9 +403,9 @@ All notable changes to ShadeTube, newest first.
 - **Removing a download could delete the file another copy of the same song was playing from.** When the same
   song is downloaded from two catalogs, they now share one file, and it is deleted only when the last of them is
   removed.
-- **Songs you queued for download were forgotten when ShadeTube closed.** They are now kept and continue at the
+- **Songs you queued for download were forgotten when FadeMusic closed.** They are now kept and continue at the
   next start, like synced downloads already did.
-- A graphics driver update, reset or crash no longer closes ShadeTube: the window recovers wherever the GPU loss
+- A graphics driver update, reset or crash no longer closes FadeMusic: the window recovers wherever the GPU loss
   shows up (resizing, starting a frame, presenting), and a frame that still fails is drawn again a moment later.
 - Less battery while nobody looks: no drawing (the playing wave, glides, the blinking caret) while the PC is locked,
   the display is off, the window is on another virtual desktop or completely covered by other windows. Measured
@@ -427,12 +427,12 @@ All notable changes to ShadeTube, newest first.
 ## 0.12.0 — 2026-11-27
 
 - **Two editions: portable and setup**: every release now comes as the portable zip, as before, and as
-  `ShadeTube-<version>-setup.exe`, a setup with its own window drawn in ShadeTube's style (dark or light like the app,
+  `FadeMusic-<version>-setup.exe`, a setup with its own window drawn in FadeMusic's style (dark or light like the app,
   the same fonts, buttons and switches, the record spinning while it works). It installs for your user only, without
-  admin rights, into `%LOCALAPPDATA%\Programs\ShadeTube` or a folder you pick, with a Start menu shortcut, an optional
-  desktop shortcut, "Start with Windows" and "Open ShadeTube when done". Run it again to update, repair or uninstall
-  (with "Keep my settings and library"); a ShadeTube that is open is closed first, saving everything. It checks the
-  copy of ShadeTube it carries before installing anything, and package managers can run it silently (`/S`, `/D=`).
+  admin rights, into `%LOCALAPPDATA%\Programs\FadeMusic` or a folder you pick, with a Start menu shortcut, an optional
+  desktop shortcut, "Start with Windows" and "Open FadeMusic when done". Run it again to update, repair or uninstall
+  (with "Keep my settings and library"); a FadeMusic that is open is closed first, saving everything. It checks the
+  copy of FadeMusic it carries before installing anything, and package managers can run it silently (`/S`, `/D=`).
   Settings › About no longer offers "Install on this PC"; an installed copy keeps its "Uninstall" there and in
   Windows' Installed apps, and both editions keep updating themselves.
 - **Lyrics synchronizer**: lyrics that are only plain text, missing or badly timed can now be timed by hand. Open it
@@ -447,14 +447,14 @@ All notable changes to ShadeTube, newest first.
   catalog (Spotify, YouTube Music or MusicBrainz). The command palette's "Find a song by its lyrics" opens it directly.
 - **Şarkıyı tanı (recognize a song)**: what's that song in a video, a game, a stream or on the radio in the room?
   Click the new button next to the search field (or use the command palette, or give it a key, even a global one):
-  ShadeTube listens for a few seconds to what your PC is playing, or to the microphone, and names the song with its
+  FadeMusic listens for a few seconds to what your PC is playing, or to the microphone, and names the song with its
   cover, album and year. Play it, like it, add it to a playlist or start its radio right from the card; "Yanlış mı?"
-  listens again. ShadeTube never listens to its own playback, a live wave shows that it is hearing something, and it
+  listens again. FadeMusic never listens to its own playback, a live wave shows that it is hearing something, and it
   says so plainly when nothing is playing, the microphone is off or another app holds the speakers. Your recent finds
   stay in a short list you can clear. No account needed; the audio never leaves your PC, only a fingerprint of it is
   sent for the lookup.
 - **Import from Deezer, Apple Music and TIDAL**: paste a public playlist link from any of them (in Search, or Ctrl+V
-  anywhere), or pick "Deezer'dan / Apple Music'ten / TIDAL'dan içe aktar…" under "İçe aktar", and ShadeTube reads the
+  anywhere), or pick "Deezer'dan / Apple Music'ten / TIDAL'dan içe aktar…" under "İçe aktar", and FadeMusic reads the
   whole list — long ones included — without an account, finds every song in the catalog you use (Spotify, YouTube
   Music or MusicBrainz; with Spotify and MusicBrainz exactly by the song's ISRC code where the service gives one) and
   makes a local playlist with the list's name, description and cover. A progress window shows how far it got and can
@@ -488,11 +488,11 @@ All notable changes to ShadeTube, newest first.
   counts, first / last played, date added and liked, liked / downloaded / local file / explicit, in or not in a
   playlist and the source catalog, with "all" or "any" and one level of rule groups, any sort order (or a random
   order that changes daily) and a limit in songs or minutes. The editor shows the matching songs live while you type.
-  The songs come from what ShadeTube knows on this PC: your liked songs, your playlists (Spotify's too), saved albums,
+  The songs come from what FadeMusic knows on this PC: your liked songs, your playlists (Spotify's too), saved albums,
   local files, downloads and your listening history, each song once. The list sits with your playlists in the sidebar
   and the Library, plays, shuffles, downloads, exports and queues like any playlist, updates itself when its sources
   change, and "Save as playlist" freezes it. Rules can be exported and imported as a file.
-- **BPM for your songs**: ShadeTube now knows the tempo of songs. It reads BPM tags of local files and measures the
+- **BPM for your songs**: FadeMusic now knows the tempo of songs. It reads BPM tags of local files and measures the
   rest itself, quietly in the background — local files, downloads and songs in the song cache, a few a minute without
   slowing playback (Settings › Local music turns it off). Add a "BPM" column to any song list from the column header's
   menu, sort by it, keep only a tempo range (presets for calm, walking, upbeat and running, or type `bpm:150-175` in a
@@ -510,7 +510,7 @@ All notable changes to ShadeTube, newest first.
   going. Likes, local playlists, downloads, offline sync, credits, Blend and stats work as before; a YouTube Music
   playlist can be copied into a local one, and pasted music.youtube.com album and artist links open their pages.
 - **Video mode shows the official music video**: when a song plays from an audio-only upload (an Art Track, the usual
-  case), video mode now finds the artist's official music video and plays its picture against ShadeTube's audio. It
+  case), video mode now finds the artist's official music video and plays its picture against FadeMusic's audio. It
   listens to both to line them up, so a video with a spoken intro, a pause or a different edit still runs in sync, and
   parts the video doesn't have briefly show the cover instead. Lyric videos, live versions, covers and videos that
   aren't the same recording are never shown. The right click on the video button (or the "…" on the video) opens a
@@ -547,7 +547,7 @@ All notable changes to ShadeTube, newest first.
 - **Wrong lyrics? Pick the right ones**: when the lyrics shown don't belong to the song, "Wrong lyrics?" in Now
   Playing (or the search button in full-screen lyrics) lists what LRCLIB has for it, with each version's length
   against the song's, synced or plain, and a preview, under a search you can edit. Or use Spotify's lyrics, load your
-  own .lrc / .txt file, or turn lyrics off for that song. ShadeTube remembers your pick for the song, and you can go
+  own .lrc / .txt file, or turn lyrics off for that song. FadeMusic remembers your pick for the song, and you can go
   back to the automatic choice at any time.
 - **Redesigned song lists**: hovering a song slides in "add to queue" and "more" next to the heart without moving
   anything; click a column header to sort (the sort menu follows), right-click it to show or hide the album, date added
@@ -584,27 +584,27 @@ All notable changes to ShadeTube, newest first.
   never signs the others out, and "Log out" leaves only that account (another one takes over). Your current account
   moves over on its own, with all its history.
 - **Song notifications**: turn on Settings › Window and system › "Notify when the song changes" to get a Windows
-  notification with the cover, title and artist, plus Next and Like buttons, when a new song starts while ShadeTube is
+  notification with the cover, title and artist, plus Next and Like buttons, when a new song starts while FadeMusic is
   out of sight. Each song replaces the last one; nothing shows while the mini player is on screen, when you skip with
   the media keys (Windows shows the song itself) or in full-screen apps.
 - **Blend**: one shared playlist made from your taste and a friend's (or several friends'), like Spotify's Blend but
   with no accounts and no server. Create a Blend from "Made for you", send the invite link, and when your friend opens
-  it in ShadeTube you both get the same list: the songs you both love first, then one pick from each of you in turn,
+  it in FadeMusic you both get the same list: the songs you both love first, then one pick from each of you in turn,
   every song marked with whose taste it is, plus a taste match percentage. You see exactly which songs and artists
   will be shared before anything is sent (your top 50 songs and 30 artists of the last six months, nothing else), and
   it is end-to-end encrypted. You don't need to be online at the same time. Refresh it, save it as a playlist or leave
   it whenever you like.
 - **Listen together with podcasts and radio**: podcast episodes (at the host's speed) and internet radio stations are
-  now shared with your guests, not just songs. Guests on ShadeTube 0.10.0 keep working; they just sit out podcasts
+  now shared with your guests, not just songs. Guests on FadeMusic 0.10.0 keep working; they just sit out podcasts
   and radio.
-- **Listen together survives a restart**: if the host closes or restarts ShadeTube (an update, a crash), the session
+- **Listen together survives a restart**: if the host closes or restarts FadeMusic (an update, a crash), the session
   continues when the app is back within 10 minutes; guests wait and follow again by themselves. A guest whose app
   restarts rejoins on its own too.
-- **Opus and Ogg everywhere**: ShadeTube now decodes Opus and Vorbis itself, so YouTube's best audio (Opus, about
+- **Opus and Ogg everywhere**: FadeMusic now decodes Opus and Vorbis itself, so YouTube's best audio (Opus, about
   160 kbps) plays on every Windows, with no codec extension needed. Your `.ogg`, `.oga` and `.opus` files show up in
   Local files with their tags, covers and exact lengths, and Ogg Vorbis radio stations play too. Seeking, gapless
   playback, crossfade, volume normalization (including R128 / ReplayGain tags) and speed all work with them.
-- **Exclusive mode**: Settings › Sound › "Exclusive mode (WASAPI)" gives ShadeTube the output device to itself: songs
+- **Exclusive mode**: Settings › Sound › "Exclusive mode (WASAPI)" gives FadeMusic the output device to itself: songs
   play at their own sample rate without the Windows mixer, and the settings show the format the device runs at (or
   why it fell back to shared mode). Other apps are silent while it plays; pausing frees the device.
 - **Search finds playlists, podcasts and profiles**: with Spotify connected, the new search also has Playlists,
@@ -614,18 +614,18 @@ All notable changes to ShadeTube, newest first.
 - **Your Spotify podcasts in Podcasts**: the shows you follow on Spotify appear on the Podcasts page, each matched to
   its public RSS feed by name and publisher. "Import Spotify podcasts" lists them all: the matches to subscribe to
   (you pick which), the ones you already follow, and the ones with no public feed. Spotify exclusives can't play in
-  ShadeTube, so they are shown as "Only on Spotify" with a link to open them there instead of quietly disappearing. A
+  FadeMusic, so they are shown as "Only on Spotify" with a link to open them there instead of quietly disappearing. A
   wrong match can be undone from the show's menu ("Wrong podcast?").
 - **Last.fm and ListenBrainz history in Stats**: next to "Spotify geçmişini getir", bring in years of scrobbles from
   Last.fm (any public profile by user name, with the API key from Settings › Connections, or a lastfm-to-csv /
   lastfmstats / Ghan export file) and ListenBrainz (any profile by user name, or the export ZIP). Big histories come in
   the background with progress and a stop button; whatever was fetched stays, and the next import picks up where the
-  last one stopped and only fetches what is new. A play that ShadeTube scrobbled, that is in your Spotify history and
+  last one stopped and only fetches what is new. A play that FadeMusic scrobbled, that is in your Spotify history and
   that is also on Last.fm and ListenBrainz counts once, and imported songs join the same songs, artists and albums in
   the top lists, the year in review and smart lists. Each source can be removed on its own, and with several Spotify
   accounts every account keeps its own imports (an import running when you switch stops and continues when you're
   back on that account).
-- **Lighter again**: ShadeTube uses noticeably less memory after you have been using it for a while. Covers are kept
+- **Lighter again**: FadeMusic uses noticeably less memory after you have been using it for a while. Covers are kept
   at the size they are shown, covers of pages you have left behind are let go, the graphics driver is asked to give
   back what it no longer needs, the main window's drawing buffers are freed while it sits in the tray or behind the
   mini player, and large libraries and imported listening histories take less room. After browsing a dozen pages it
@@ -648,7 +648,7 @@ All notable changes to ShadeTube, newest first.
   them. Lyrics, the queue and a new About tab (album and artist details, similar artists, episode notes, station
   details) sit beside the cover on wide windows and stack on narrow ones. It uses about half the CPU and GPU it did.
 - **Video mode**: the new video button (or Ctrl+Shift+V) shows the song's music video in Now Playing, or in its own
-  resizable window with always-on-top and full screen. The video is silent and follows ShadeTube's own audio, so the
+  resizable window with always-on-top and full screen. The video is silent and follows FadeMusic's own audio, so the
   equalizer, crossfade, speed, SponsorBlock and listen together keep working. Songs that are only a still picture on
   YouTube show their cover instead. Quality (480p / 720p / 1080p) is in Settings › Playback.
 - **Song preview**: press and hold any song, album, playlist or artist to hear about 20 seconds of it. What's playing
@@ -690,7 +690,7 @@ All notable changes to ShadeTube, newest first.
   its top edge was off screen and it could not be moved. It now fits the screen, and a saved position on a monitor
   that is no longer connected is brought back too. Windows on a monitor left of or above the main one now reopen there.
 - **Mica**: after turning it on, Settings shows a "Restart" button right below it (Mica needs a new start of
-  ShadeTube; closing the window alone may not be enough).
+  FadeMusic; closing the window alone may not be enough).
 
 ## 0.9.0 — 2026-11-11
 
@@ -736,10 +736,10 @@ All notable changes to ShadeTube, newest first.
 
 ## 0.7.0 — 2026-10-06
 
-- **YouTube playback recovers by itself**: when YouTube suddenly refuses its own stream links (HTTP 403), ShadeTube
+- **YouTube playback recovers by itself**: when YouTube suddenly refuses its own stream links (HTTP 403), FadeMusic
   now notices before playing, starts a fresh YouTube session and tries again, instead of failing song after song until
   a restart.
-- **Smarter backup source**: Piped and Invidious servers are tried together; ShadeTube remembers which ones work and
+- **Smarter backup source**: Piped and Invidious servers are tried together; FadeMusic remembers which ones work and
   skips dead ones for a while. SoundCloud can serve as a last resort (Settings › Playback), playing only full-length
   uploads whose length matches.
 - **Friend Activity**: see what the people you follow on Spotify are listening to, in a side panel (title bar button,
@@ -763,13 +763,13 @@ All notable changes to ShadeTube, newest first.
 
 ## 0.6.1 — 2026-09-29
 
-- **Much less memory in the background**: once no ShadeTube window has been on screen for 30 seconds (minimized, in
+- **Much less memory in the background**: once no FadeMusic window has been on screen for 30 seconds (minimized, in
   the tray), the whole graphics stack is handed back to Windows and rebuilt on the first frame when you come back.
   Measured on an Intel laptop: about 13 MB instead of 63 MB.
 - **Less memory on screen too**: the graphics driver runs without its worker threads, songs are buffered in temporary
   files Windows manages instead of the app's own memory, and the artwork cache is smaller (64 MB): about 45 MB instead
   of 63 MB when idle.
-- **Low memory**: when Windows reports low memory, ShadeTube frees its caches at once.
+- **Low memory**: when Windows reports low memory, FadeMusic frees its caches at once.
 
 ## 0.6.0 — 2026-09-29
 
@@ -784,14 +784,14 @@ All notable changes to ShadeTube, newest first.
   off takes the ones that haven't played out of the queue.
 - **Enhance**: an "Enhance" button on playlists and Liked Songs mixes recommended songs into the list itself. Add one
   to the list for real with "+", hide it with "×"; playing the list plays them in order. It is remembered per list.
-- **Playlist import**: turn an M3U / M3U8, XSPF, ShadeTube JSON or CSV file (from Exportify, TuneMyMusic, Soundiiz or
+- **Playlist import**: turn an M3U / M3U8, XSPF, FadeMusic JSON or CSV file (from Exportify, TuneMyMusic, Soundiiz or
   a plain "Artist - Title" list) into a local playlist: "İçe aktar" in the Library, the sidebar "+", the command
   palette, or drop the file on the window. A preview shows what was found and which rows couldn't be read; logged in,
   you can create it on Spotify too.
 - **YouTube playlists**: paste a YouTube or YouTube Music playlist link (or use "YouTube listesinden içe aktar…") and
   it becomes a local playlist that plays exactly those videos.
 - **Playlist export**: save Liked Songs, any playlist, an album or the queue as M3U8 (VLC, foobar2000, Winamp…), a
-  CSV table that opens in Excel as is, XSPF, or ShadeTube's own JSON. "Dışa aktar…" in the list's menu, the sidebar,
+  CSV table that opens in Excel as is, XSPF, or FadeMusic's own JSON. "Dışa aktar…" in the list's menu, the sidebar,
   Library cards and the queue. Downloaded songs and local files are written with their files.
 - **Exclude from sync**: take a song out of an offline collection ("Senkrondan çıkar" in its menu, or cancel its sync
   download) and it stays out, even after the next sync. "İndirileni sil" deletes a downloaded song and keeps it from
@@ -831,7 +831,7 @@ All notable changes to ShadeTube, newest first.
 - **Lyrics in downloads**: MP3 downloads get the lyrics in their tags (synced and plain), and synced lyrics are saved
   as a `.lrc` next to the file (Settings › Downloads).
 - **Offline sync**: make Liked Songs, a playlist or an album available offline (the download button in its header, or
-  its context menu) and ShadeTube downloads it in the background and keeps it up to date as songs are added. Synced
+  its context menu) and FadeMusic downloads it in the background and keeps it up to date as songs are added. Synced
   collections show their progress in Downloads, with sync now, pause and retry. Settings add a storage limit, waiting
   on metered connections and an option to delete songs that left every synced list; your own downloads are never
   touched.
@@ -849,7 +849,7 @@ All notable changes to ShadeTube, newest first.
   the keys), taken combinations move over, and each one or all can be reset. New defaults: Shift+←/→ skip 15 s,
   Ctrl+M mutes, Alt+Home goes home, Ctrl+, opens Settings, Ctrl+Shift+M the mini player; the mini player follows your
   bindings too. The volume keys now also move the volume knob.
-- **Global shortcuts**: play / pause, next, previous, volume, mute, like, the mini player and show / hide ShadeTube
+- **Global shortcuts**: play / pause, next, previous, volume, mute, like, the mini player and show / hide FadeMusic
   can also get system-wide keys that work while the app is in the background or in the tray (off by default).
 - **Start with Windows**, optionally hidden in the tray with your queue loaded but paused. Uninstalling removes it.
 - **Spotify playlist folders**: the sidebar shows your Spotify folders (nested ones too) as groups you can open and
@@ -863,15 +863,15 @@ All notable changes to ShadeTube, newest first.
 - **Taskbar and jump list**: previous / play-pause / next buttons on the taskbar thumbnail, the playing song's
   progress on the taskbar button (green, yellow when paused, red after an error; Settings › Window can turn it off),
   jump list tasks, and the app's own name and icon in the Windows media flyout.
-- **winget and Scoop**: install with `scoop bucket add shadetube https://github.com/shadesofdeath/ShadeTube` and
-  `scoop install shadetube/shadetube` (winget once the package is accepted).
+- **winget and Scoop**: install with `scoop bucket add fademusic https://github.com/SugarSV11/FadeMusic-Desktop` and
+  `scoop install fademusic/fademusic` (winget once the package is accepted).
 - Downloads and local files are prepared ahead from disk too, for gapless playback. YouTube's "stable volume"
   streams (squashed dynamics) are only used when there is nothing else.
 
 ## 0.4.0 — 2026-09-28
 
 - **11 UI languages**: Turkish, English, German, Spanish, French, Portuguese (Brazil), Russian, Ukrainian,
-  Indonesian, Japanese and Korean. ShadeTube follows the Windows display language; change it in Settings.
+  Indonesian, Japanese and Korean. FadeMusic follows the Windows display language; change it in Settings.
 - **Radio and autoplay**: start a Spotify radio from a song, album, artist or playlist; with autoplay on, similar
   songs keep playing when the queue ends.
 - **Blocklist**: block songs or artists; they are skipped in the queue, shuffle, radio and autoplay, and can be
@@ -884,7 +884,7 @@ All notable changes to ShadeTube, newest first.
 - **Install and auto-update**: *Install on this PC* (per user, no admin rights, uninstall from Windows Settings) and
   a daily update check that downloads, verifies and installs new versions while keeping your queue.
 - **Crash reports**: crash dumps are saved locally (never uploaded) and the next launch tells you about them.
-- **Spotify query self-healing**: when Spotify changes its internal query IDs, ShadeTube picks up the new ones by
+- **Spotify query self-healing**: when Spotify changes its internal query IDs, FadeMusic picks up the new ones by
   itself, without an app update.
 - Now Playing frees its artwork backdrop and lyrics when closed, lowering memory use.
 - Save the queue as a playlist.
@@ -925,4 +925,4 @@ All notable changes to ShadeTube, newest first.
 - Browse your **library**, playlists, albums and artists, and search.
 - **YouTube playback**: each track is matched to a YouTube video, with gapless preloading and a *Wrong match?* picker.
 - Synced **lyrics** from LRCLIB.
-- **MusicBrainz mode**: use ShadeTube without a Spotify account by browsing the open MusicBrainz catalog.
+- **MusicBrainz mode**: use FadeMusic without a Spotify account by browsing the open MusicBrainz catalog.

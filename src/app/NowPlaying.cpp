@@ -85,9 +85,9 @@ bool catalogId(const std::string& id) {
     return true;
 }
 
-// Dev: SHADETUBE_NP_LOG=1 logs the view's frame and backdrop numbers every 5 s while it is open.
+// Dev: FADEMUSIC_NP_LOG=1 logs the view's frame and backdrop numbers every 5 s while it is open.
 bool devLog() {
-    static const bool on = GetEnvironmentVariableW(L"SHADETUBE_NP_LOG", nullptr, 0) > 0;
+    static const bool on = GetEnvironmentVariableW(L"FADEMUSIC_NP_LOG", nullptr, 0) > 0;
     return on;
 }
 
@@ -376,9 +376,9 @@ NowPlayingView::NowPlayingView()
         fetchLyrics();
     });
 
-    // Dev: SHADETUBE_NP_TAB=lyrics|queue|about|chapters opens on that tab (screenshots).
+    // Dev: FADEMUSIC_NP_TAB=lyrics|queue|about|chapters opens on that tab (screenshots).
     wchar_t dev[16] = {};
-    if (GetEnvironmentVariableW(L"SHADETUBE_NP_TAB", dev, 16) > 0) {
+    if (GetEnvironmentVariableW(L"FADEMUSIC_NP_TAB", dev, 16) > 0) {
         const std::wstring_view v(dev);
         chosen_ = v == L"queue" ? Tab::Queue : v == L"about" ? Tab::About : v == L"chapters" ? Tab::Chapters : Tab::Lyrics;
     }

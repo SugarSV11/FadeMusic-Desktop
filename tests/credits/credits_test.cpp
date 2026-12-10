@@ -8,7 +8,7 @@
 //               isn't cached when nobody is known, the cache answers without asking), memory + disk, an older version's
 //               Spotify entry ignored, requestFor, the summary list
 //
-// Offline (fixtures in tests/credits/fixtures). Everything runs in a temp folder (SHADETUBE_DATA_DIR points there).
+// Offline (fixtures in tests/credits/fixtures). Everything runs in a temp folder (FADEMUSIC_DATA_DIR points there).
 //
 //   credits_test live ["Artist" "Title" [seconds]] : MusicBrainz for real (search, then the recording's credits;
 //                                                    read-only), then the app's chain and its cache
@@ -338,11 +338,11 @@ static void testLive() {
 
 int main(int argc, char** argv) {
     testenv::utf8Console();
-    g_dir = testenv::tempDir() / (L"shadetube_credits_test_" + std::to_wstring(testenv::pid()));
+    g_dir = testenv::tempDir() / (L"fademusic_credits_test_" + std::to_wstring(testenv::pid()));
     std::error_code ec;
     fs::remove_all(g_dir, ec);
     fs::create_directories(g_dir, ec);
-    testenv::setEnv("SHADETUBE_DATA_DIR", g_dir);   // before anything asks paths::appData()
+    testenv::setEnv("FADEMUSIC_DATA_DIR", g_dir);   // before anything asks paths::appData()
 
     testModel();
     testMusicBrainz();

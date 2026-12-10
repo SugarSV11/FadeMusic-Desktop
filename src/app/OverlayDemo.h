@@ -1,5 +1,5 @@
 #pragma once
-// Dev: SHADETUBE_OVERLAY_DEMO drives the overlay family (menus, submenus, dialogs, toasts, the command palette) at
+// Dev: FADEMUSIC_OVERLAY_DEMO drives the overlay family (menus, submenus, dialogs, toasts, the command palette) at
 // set times after startup, for --screenshot checks of their looks and animations (DEVELOPMENT.md 5.4). Steps are
 // `<action>@<ms>[=<arg>]`, separated by ';':
 //   menu=x,y      the track menu (the playing song, else a sample one) at window DIPs x,y

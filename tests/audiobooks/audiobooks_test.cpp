@@ -540,7 +540,7 @@ static void testClient() {
     std::printf("client\n");
     FakeServer server;
     CHECK(server.start());
-    const std::string ua = "ShadeTube/9.9.9 (+https://example.invalid/shadetube)";
+    const std::string ua = "FadeMusic/9.9.9 (+https://example.invalid/fademusic)";
     ab::Client client;
     client.setBaseUrls(server.base(), server.base());
     client.setUserAgent(ua);
@@ -616,11 +616,11 @@ int main() {
 #ifndef _WIN32
     setvbuf(stdout, nullptr, _IOLBF, 0);
 #endif
-    g_dir = testenv::tempDir() / std::format("shadetube_audiobooks_test_{}", testenv::pid());
+    g_dir = testenv::tempDir() / std::format("fademusic_audiobooks_test_{}", testenv::pid());
     std::error_code ec;
     fs::remove_all(g_dir, ec);
     fs::create_directories(g_dir);
-    testenv::setEnv("SHADETUBE_DATA_DIR", g_dir / "data");
+    testenv::setEnv("FADEMUSIC_DATA_DIR", g_dir / "data");
 
     testParse();
     testLanguage();

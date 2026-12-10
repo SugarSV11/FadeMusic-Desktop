@@ -1,6 +1,6 @@
 // mb_test: offline parsing tests against captured fixtures + a live run against MusicBrainz / ListenBrainz /
 // Wikidata (cold vs warm cache timings).
-//   mb_test              offline + live (clears %LOCALAPPDATA%\ShadeTube\cache\mb first to measure a cold run)
+//   mb_test              offline + live (clears %LOCALAPPDATA%\FadeMusic\cache\mb first to measure a cold run)
 //   mb_test --offline    fixtures only
 //   mb_test --keep-cache live run without clearing the disk cache
 #include "core/Paths.h"

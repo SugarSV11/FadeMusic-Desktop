@@ -100,7 +100,7 @@ int wmain(int argc, wchar_t** argv) {
     const bool keep = argc > 1 && std::wstring(argv[1]) == L"--keep";
 
     const fs::path dir =
-        fs::temp_directory_path() / (L"shadetube_downloads_test_" + std::to_wstring(GetCurrentProcessId()));
+        fs::temp_directory_path() / (L"fademusic_downloads_test_" + std::to_wstring(GetCurrentProcessId()));
     std::error_code ec;
     fs::create_directories(dir, ec);
     const fs::path largeSrc = dir / L"large.src";

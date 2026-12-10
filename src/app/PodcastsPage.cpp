@@ -1679,7 +1679,7 @@ void devPlayEpisode(const std::string& spec) {
 
 void initPodcasts() {
     auto& client = podcast::Client::shared();
-    client.setUserAgent("ShadeTube/" + updater::currentVersion() + " (+https://github.com/shadesofdeath/ShadeTube)");
+    client.setUserAgent("FadeMusic/" + updater::currentVersion() + " (+https://github.com/SugarSV11/FadeMusic-Desktop)");
     client.setCacheDir(paths::cacheDir() / L"podcasts");
     podcast::store().load(paths::appData() / L"podcasts.json");
     refreshState().startedMs = steadyMs();
@@ -1754,10 +1754,10 @@ void initPodcasts() {
     podcast::store().subscribe(owner, [] { Dispatcher::post([] { repaint(); }); });
     // Chapters, transcripts and the speech settings of the playing episode (app/PodcastExtras).
     podcast::initPodcastExtras();
-    // Dev: SHADETUBE_PLAY_EPISODE=<feed url>[|<n>] plays the feed's n-th episode (newest first, default 0) at startup
+    // Dev: FADEMUSIC_PLAY_EPISODE=<feed url>[|<n>] plays the feed's n-th episode (newest first, default 0) at startup
     // (screenshots of an episode's chapters / transcript; a public feed, as from the pages).
     wchar_t dev[2048] = {};
-    if (GetEnvironmentVariableW(L"SHADETUBE_PLAY_EPISODE", dev, 2048) > 0) {
+    if (GetEnvironmentVariableW(L"FADEMUSIC_PLAY_EPISODE", dev, 2048) > 0) {
         std::string v = toUtf8(dev);
         size_t n = 0;
         if (const size_t bar = v.rfind('|'); bar != std::string::npos) {
@@ -1768,7 +1768,7 @@ void initPodcasts() {
         async(Priority::High, devLife.ref(), [v] { return podcast::Client::shared().feed(v, false, false); },
               [n](Result<Show> r) {
                   if (!r || r->episodes.empty()) {
-                      ST_LOG_WARN("podcasts", "SHADETUBE_PLAY_EPISODE: no feed ({})", r ? std::string("empty") : r.errorMessage());
+                      ST_LOG_WARN("podcasts", "FADEMUSIC_PLAY_EPISODE: no feed ({})", r ? std::string("empty") : r.errorMessage());
                       return;
                   }
                   podcast::store().remember(r->episodes);

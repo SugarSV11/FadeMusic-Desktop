@@ -75,7 +75,7 @@ void addPinnedShelf(ui::Column* c, const std::function<std::optional<Item>(const
 // ---- Support ----------------------------------------------------------------------------------------------------------
 inline constexpr const wchar_t* kSupportUrl = L"https://buymeacoffee.com/berkayay";
 inline constexpr int64_t kSupportSnoozeDays = 60;   // the card's × hides it this long
-// Opens the support page in the default browser (SHADETUBE_NO_BROWSER: only logged, docs 5.4).
+// Opens the support page in the default browser (FADEMUSIC_NO_BROWSER: only logged, docs 5.4).
 void openSupportPage();
 // The Home's support card; nothing while the user's × keeps it away (Settings::supportCardHiddenAt).
 void addSupportCard(ui::Column* c);

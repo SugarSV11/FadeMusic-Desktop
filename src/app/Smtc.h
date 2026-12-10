@@ -55,7 +55,7 @@ public:
     std::function<void(Button)> onButton;          // UI thread
     std::function<void(int64_t positionMs)> onSeek;  // UI thread; the flyout's seek bar (Windows 11), MPRIS Seek / SetPosition
     // Linux (MPRIS) only, UI thread: the desktop changed the volume / shuffle / repeat, asked to show the app (Raise),
-    // to quit it (Quit) or to open a URI (OpenUri: a shadetube: / Spotify link).
+    // to quit it (Quit) or to open a URI (OpenUri: a fademusic: / Spotify link).
     std::function<void(double volume)> onVolume;
     std::function<void(bool on)> onShuffle;
     std::function<void(Loop loop)> onLoop;

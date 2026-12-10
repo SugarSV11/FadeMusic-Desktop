@@ -1055,7 +1055,7 @@ private:
 MiniPlayer::MiniPlayer(HWND anchor) {
     auto& s = Settings::get();
     mode_ = mini::parseMode(s.miniMode).value_or(Mode::Wide);
-    if (wchar_t v[16] = {}; GetEnvironmentVariableW(L"SHADETUBE_MINI_MODE", v, 16) > 0)   // dev: this run's mode
+    if (wchar_t v[16] = {}; GetEnvironmentVariableW(L"FADEMUSIC_MINI_MODE", v, 16) > 0)   // dev: this run's mode
         if (const auto m = mini::parseMode(toUtf8(v))) mode_ = *m;
     if (auto it = s.miniPlaces.find(mini::modeId(Mode::Square)); it != s.miniPlaces.end())
         if (const auto place = mini::parsePlace(it->second)) squareSide_ = mini::clampSquare(place->w);
@@ -1064,7 +1064,7 @@ MiniPlayer::MiniPlayer(HWND anchor) {
     const float zoom = static_cast<float>(display::zoom()) / 100.f;
     const auto size = mini::sizeFor(mode_, squareSide_);
     ui::WindowOptions wo;
-    wo.title = L"ShadeTube Mini";   // the main window keeps the exact title "ShadeTube" (single-instance lookup)
+    wo.title = L"FadeMusic Mini";   // the main window keeps the exact title "FadeMusic" (single-instance lookup)
     wo.width = static_cast<int>(std::lround(size.w * zoom));   // ui::Window scales them by the DPI
     wo.height = static_cast<int>(std::lround(size.h * zoom));
     wo.minWidth = 100;   // below every mode: SetWindowPos never meets the minimum track size
@@ -1524,7 +1524,7 @@ MiniPlayer::MiniPlayer(ui::Window* anchor) {
     (void)anchor;
     auto& s = Settings::get();
     mode_ = mini::parseMode(s.miniMode).value_or(Mode::Wide);
-    if (wchar_t v[16] = {}; GetEnvironmentVariableW(L"SHADETUBE_MINI_MODE", v, 16) > 0)   // dev: this run's mode
+    if (wchar_t v[16] = {}; GetEnvironmentVariableW(L"FADEMUSIC_MINI_MODE", v, 16) > 0)   // dev: this run's mode
         if (const auto m = mini::parseMode(toUtf8(v))) mode_ = *m;
     if (auto it = s.miniPlaces.find(mini::modeId(Mode::Square)); it != s.miniPlaces.end())
         if (const auto place = mini::parsePlace(it->second)) squareSide_ = mini::clampSquare(place->w);
@@ -1532,7 +1532,7 @@ MiniPlayer::MiniPlayer(ui::Window* anchor) {
     const float zoom = static_cast<float>(display::zoom()) / 100.f;
     const auto size = mini::sizeFor(mode_, squareSide_);
     ui::WindowOptions wo;
-    wo.title = L"ShadeTube Mini";
+    wo.title = L"FadeMusic Mini";
     wo.width = static_cast<int>(std::lround(size.w * zoom));   // logical pixels: DIPs at the zoom
     wo.height = static_cast<int>(std::lround(size.h * zoom));
     wo.minWidth = 100;
@@ -1763,13 +1763,13 @@ void MiniPlayer::runMenu(POINT at) {
 }
 #endif
 
-// Dev (docs/DEVELOPMENT.md 5.4): SHADETUBE_MINI_DEMO="<action>@<ms>[=<arg>];…", run <ms> after the mini player opened:
+// Dev (docs/DEVELOPMENT.md 5.4): FADEMUSIC_MINI_DEMO="<action>@<ms>[=<arg>];…", run <ms> after the mini player opened:
 // mode=<strip|square|wide>, hover[=x,y] (the pointer inside: the controls show; with x,y also the hover look of what
 // is there), leave, focus (Tab: keyboard focus on the first control), wheel=<notches>, size=<DIP> (the square's side),
 // ontop=<0|1>, key=<combo> (a key press through the mini player's shortcuts, e.g. Ctrl+1), toast=<text>.
 void MiniPlayer::scheduleDemo() {
     wchar_t buf[1024] = {};
-    if (GetEnvironmentVariableW(L"SHADETUBE_MINI_DEMO", buf, 1024) == 0) return;
+    if (GetEnvironmentVariableW(L"FADEMUSIC_MINI_DEMO", buf, 1024) == 0) return;
     const std::string spec = toUtf8(buf);
     size_t start = 0;
     while (start < spec.size()) {

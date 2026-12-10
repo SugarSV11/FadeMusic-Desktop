@@ -99,7 +99,7 @@ private:
 
 namespace {
 
-// The simulated outage (simulateOutage / SHADETUBE_AUDIO_OUTAGE).
+// The simulated outage (simulateOutage / FADEMUSIC_AUDIO_OUTAGE).
 std::atomic<bool> g_outage{false};
 
 struct OutageWindow {
@@ -111,7 +111,7 @@ const OutageWindow& outageWindow() {
         OutageWindow r;
         wchar_t v[64] = {};
         unsigned long long from = 0, to = 0;
-        if (GetEnvironmentVariableW(L"SHADETUBE_AUDIO_OUTAGE", v, 64) > 0 && swscanf_s(v, L"%llu-%llu", &from, &to) == 2 &&
+        if (GetEnvironmentVariableW(L"FADEMUSIC_AUDIO_OUTAGE", v, 64) > 0 && swscanf_s(v, L"%llu-%llu", &from, &to) == 2 &&
             to > from) {
             r = {GetTickCount64(), from, to};
             ST_LOG_INFO("audio", "simulated device outage {}-{} ms after startup", from, to);

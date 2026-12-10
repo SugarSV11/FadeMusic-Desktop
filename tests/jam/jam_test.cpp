@@ -18,13 +18,13 @@
 //                 data), the state's feature level / speed / away (a 0.10.0 state reads as level 1), the envelope still
 //                 at version 1, episodes at the host's speed, a station followed live (no seeks)
 //   saved host  : the host's room kept across a restart (JSON round trip, the resume window, broken files), DPAPI
-//   blend invite: shadetube://blend/ links and topics (neither kind of link opens as the other)
-//   protocol    : the shadetube: URL protocol in a test key (SHADETUBE_PROTOCOL_KEY)
+//   blend invite: fademusic://blend/ links and topics (neither kind of link opens as the other)
+//   protocol    : the fademusic: URL protocol in a test key (FADEMUSIC_PROTOCOL_KEY)
 //   live        : (`jam_test live [wss://broker...]`) two clients per broker through the real public broker: retained
 //                 encrypted state to a late subscriber, a guest request back, clock pings, the last will, clearing the
 //                 retained state; prints the connect time and round trips
 //
-// Runs in a per-process temp profile (SHADETUBE_DATA_DIR) and a per-process test registry key. Linux: the same checks
+// Runs in a per-process temp profile (FADEMUSIC_DATA_DIR) and a per-process test registry key. Linux: the same checks
 // but the URL protocol (the desktop file's job there); DPAPI's part is the profile's own data key (JamCrypto_linux.cpp).
 #include "app/JamCrypto.h"
 #include "app/JamInvite.h"
@@ -126,7 +126,7 @@ static void testPackets() {
     // CONNECT with a will (retained), user name and password.
     co.clientId = "st-0123456789abcdef";
     co.keepAliveSec = 20;
-    co.will = mq::Will{"shadetube/jam/v1/x/g", Bytes{1, 2, 3, 0, 255}, true};
+    co.will = mq::Will{"fademusic/jam/v1/x/g", Bytes{1, 2, 3, 0, 255}, true};
     co.username = "user";
     co.password = "pw";
     const Bytes connect = mq::encodeConnect(co);
@@ -241,7 +241,7 @@ static void testDecoder() {
     CHECK(!mq::parseConnect(onePacket(hex("100d00044d5154540302001e000161"))));   // protocol level 3
     CHECK(!mq::parseConnect(onePacket(hex("100d00044d5154540403001e000161"))));   // reserved connect flag
     CHECK(!mq::parseSubscribe(onePacket(hex("82020001"))));   // no filters
-    CHECK(mq::validTopic("shadetube/jam/v1/abc/state"));
+    CHECK(mq::validTopic("fademusic/jam/v1/abc/state"));
     CHECK(!mq::validTopic("a/+/b") && !mq::validTopic("a/#") && !mq::validTopic(""));
 }
 
@@ -294,7 +294,7 @@ static void testCrypto() {
     const auto katPlain = open(zeroKey, kat, {});
     CHECK(katPlain && *katPlain == Bytes(16, 0));
 
-    const Bytes key = randomBytes(32), aad = bytesOf("shadetube/jam/v1/x/state");
+    const Bytes key = randomBytes(32), aad = bytesOf("fademusic/jam/v1/x/state");
     const Bytes msg = bytesOf("{\"t\":\"state\",\"pos\":123456}");
     const Bytes sealed = seal(key, msg, aad);
     CHECK(sealed.size() == msg.size() + kNonceBytes + kTagBytes);
@@ -305,7 +305,7 @@ static void testCrypto() {
         t[at] ^= 0x01;
         CHECK(!open(key, t, aad));
     }
-    CHECK(!open(key, sealed, bytesOf("shadetube/jam/v1/x/g")));   // another topic
+    CHECK(!open(key, sealed, bytesOf("fademusic/jam/v1/x/g")));   // another topic
     CHECK(!open(randomBytes(32), sealed, aad));                  // another key
     CHECK(!open(key, std::span(sealed).first(20), aad));         // truncated
     const Bytes empty = seal(key, {}, aad);
@@ -395,7 +395,7 @@ static void testInvite() {
     const Invite inv = newInvite("wss://broker.emqx.io:8084/mqtt");
     CHECK(inv.roomId.size() == 16 && inv.key.size() == 32);
     const std::string link = formatInvite(inv);
-    CHECK(link.rfind("shadetube://jam/", 0) == 0);
+    CHECK(link.rfind("fademusic://jam/", 0) == 0);
     CHECK(link.size() < 130);
     CHECK(link.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_:/") == std::string::npos);
     CHECK(parseInvite(link) == inv);
@@ -409,26 +409,26 @@ static void testInvite() {
     const Invite lan = newInvite("ws://192.168.1.5:9001/mqtt");
     CHECK(parseInvite(formatInvite(lan)) == lan);
     // Garbage: wrong version, cut short, bad characters, a bad broker, extra flags.
-    CHECK(!parseInvite("shadetube://jam/"));
+    CHECK(!parseInvite("fademusic://jam/"));
     CHECK(!parseInvite(link.substr(0, link.size() - 30)));
     CHECK(!parseInvite(link + "$"));
-    CHECK(!parseInvite("shadetube://other/" + link.substr(16)));
+    CHECK(!parseInvite("fademusic://other/" + link.substr(16)));
     auto payload = *fromBase64url(link.substr(16));
     payload[0] = 2;
-    CHECK(!parseInvite("shadetube://jam/" + base64url(payload)));
+    CHECK(!parseInvite("fademusic://jam/" + base64url(payload)));
     payload[0] = 1;
     payload[1] = 0x80;
-    CHECK(!parseInvite("shadetube://jam/" + base64url(payload)));
+    CHECK(!parseInvite("fademusic://jam/" + base64url(payload)));
     payload[1] = 0;
     payload.back() = ' ';
-    CHECK(!parseInvite("shadetube://jam/" + base64url(payload)));
+    CHECK(!parseInvite("fademusic://jam/" + base64url(payload)));
     CHECK(formatInvite(newInvite("https://x/y")).empty());
     Invite shortKey = inv;
     shortKey.key.resize(16);
     CHECK(formatInvite(shortKey).empty());
 
     const std::string base = topicBase(inv.roomId);
-    CHECK(base.rfind("shadetube/jam/v1/", 0) == 0 && base.size() == 17 + 64);
+    CHECK(base.rfind("fademusic/jam/v1/", 0) == 0 && base.size() == 17 + 64);
     CHECK(base.find(toHex(inv.roomId)) == std::string::npos);   // the room id itself never shows
     const Topics t = topicsFor(inv.roomId);
     CHECK(t.state == base + "/state" && t.host == base + "/h" && t.guest == base + "/g" && t.all == base + "/#");
@@ -1004,14 +1004,14 @@ static void testBlendInvite() {
     std::printf("blend invite\n");
     const Invite inv = newInvite("wss://test.mosquitto.org:8081/mqtt");
     const std::string link = formatBlendInvite(inv);
-    CHECK(link.rfind("shadetube://blend/", 0) == 0 && link.size() < 140);
+    CHECK(link.rfind("fademusic://blend/", 0) == 0 && link.size() < 140);
     CHECK(parseBlendInvite(link) == inv);
     CHECK(parseBlendInvite(" <" + link + "> ") == inv && parseBlendInvite(link + "/") == inv);
     // Neither kind opens as the other.
     CHECK(!parseInvite(link) && !parseBlendInvite(formatInvite(inv)));
     CHECK(looksLikeBlendInvite(link) && !looksLikeInvite(link) && !looksLikeBlendInvite(formatInvite(inv)));
     const std::string base = blendTopicBase(inv.roomId);
-    CHECK(base.rfind("shadetube/blend/v1/", 0) == 0 && base.size() == 19 + 64 && base.substr(19) == topicBase(inv.roomId).substr(17));
+    CHECK(base.rfind("fademusic/blend/v1/", 0) == 0 && base.size() == 19 + 64 && base.substr(19) == topicBase(inv.roomId).substr(17));
 }
 
 // ---- URL protocol -----------------------------------------------------------------------------------------------------
@@ -1021,13 +1021,13 @@ static void testProtocol() {
     std::printf("protocol\n");
     CHECK(protocolKeyOverridden());
     const std::wstring key = protocolKeyPath();
-    CHECK(key.find(L"ShadeTubeTest") != std::wstring::npos);
-    const std::filesystem::path exe = L"C:\\Program Files\\Test Ş\\ShadeTube.exe";
-    CHECK(protocolCommand(exe) == L"\"C:\\Program Files\\Test Ş\\ShadeTube.exe\" --open-link \"%1\"");
+    CHECK(key.find(L"FadeMusicTest") != std::wstring::npos);
+    const std::filesystem::path exe = L"C:\\Program Files\\Test Ş\\FadeMusic.exe";
+    CHECK(protocolCommand(exe) == L"\"C:\\Program Files\\Test Ş\\FadeMusic.exe\" --open-link \"%1\"");
     CHECK(registerUrlProtocol(exe, key));
     CHECK(!registerUrlProtocol(exe, key));   // unchanged: nothing written
     CHECK(registeredCommand(key) == protocolCommand(exe));
-    CHECK(registerUrlProtocol(L"C:\\Other\\ShadeTube.exe", key));   // a moved exe is rewritten
+    CHECK(registerUrlProtocol(L"C:\\Other\\FadeMusic.exe", key));   // a moved exe is rewritten
     CHECK(unregisterUrlProtocol(key) && registeredCommand(key).empty());
     CHECK(unregisterUrlProtocol(key));   // already gone
 }
@@ -1249,16 +1249,16 @@ int main(int argc, char** argv) {
     // A per-process temp profile and registry key: nothing of the user's is touched.
     wchar_t tmp[MAX_PATH];
     GetTempPathW(MAX_PATH, tmp);
-    const std::filesystem::path dir = std::filesystem::path(tmp) / (L"shadetube-jam-test-" + std::to_wstring(GetCurrentProcessId()));
+    const std::filesystem::path dir = std::filesystem::path(tmp) / (L"fademusic-jam-test-" + std::to_wstring(GetCurrentProcessId()));
     std::filesystem::create_directories(dir);
-    SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", dir.c_str());
-    const std::wstring key = L"Software\\ShadeTubeTest\\jam_test_" + std::to_wstring(GetCurrentProcessId());
-    SetEnvironmentVariableW(L"SHADETUBE_PROTOCOL_KEY", (L"HKCU\\" + key).c_str());
+    SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", dir.c_str());
+    const std::wstring key = L"Software\\FadeMusicTest\\jam_test_" + std::to_wstring(GetCurrentProcessId());
+    SetEnvironmentVariableW(L"FADEMUSIC_PROTOCOL_KEY", (L"HKCU\\" + key).c_str());
 #else
     // A per-process temp profile: nothing of the user's is touched (nor the keyring: the profile's own data key).
-    const std::filesystem::path dir = std::filesystem::temp_directory_path() / ("shadetube-jam-test-" + std::to_string(getpid()));
+    const std::filesystem::path dir = std::filesystem::temp_directory_path() / ("fademusic-jam-test-" + std::to_string(getpid()));
     std::filesystem::create_directories(dir);
-    setenv("SHADETUBE_DATA_DIR", dir.c_str(), 1);
+    setenv("FADEMUSIC_DATA_DIR", dir.c_str(), 1);
 #endif
     st::log::init();
 
@@ -1286,7 +1286,7 @@ int main(int argc, char** argv) {
     }
 #ifdef _WIN32
     RegDeleteTreeW(HKEY_CURRENT_USER, key.c_str());
-    RegDeleteKeyW(HKEY_CURRENT_USER, L"Software\\ShadeTubeTest");   // only when empty
+    RegDeleteKeyW(HKEY_CURRENT_USER, L"Software\\FadeMusicTest");   // only when empty
 #endif
     st::log::shutdown();
     std::error_code ec;

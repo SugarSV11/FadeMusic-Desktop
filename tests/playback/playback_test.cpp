@@ -21,7 +21,7 @@
 //      item at the same position (Buffering, also for an item started meanwhile, never "playing" at 0:00), no skip,
 //      and plays on once the device is back.
 //   playback_test [<audio dir>]
-// Runs in a temporary profile (SHADETUBE_DATA_DIR) and needs an audio output device for parts 4 and 5.
+// Runs in a temporary profile (FADEMUSIC_DATA_DIR) and needs an audio output device for parts 4 and 5.
 // Linux: the same, decoding with FFmpeg, the output on miniaudio (the null backend will do; its simulated outage), and
 // a write lease (F_SETLEASE) holding the file in part 5 where Windows takes an oplock.
 #include "app/Blacklist.h"
@@ -750,11 +750,11 @@ void testPlayer(const fs::path& tmp) {
 
 int wmain(int argc, wchar_t** argv) {
     // Per process: parallel runs (several checkouts) must not delete each other's files.
-    const fs::path tmp = fs::temp_directory_path() / (L"shadetube_playback_test_" + std::to_wstring(GetCurrentProcessId()));
+    const fs::path tmp = fs::temp_directory_path() / (L"fademusic_playback_test_" + std::to_wstring(GetCurrentProcessId()));
     std::error_code ec;
     fs::remove_all(tmp, ec);
     fs::create_directories(tmp);
-    SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", (tmp / L"profile").c_str());   // never the user's profile
+    SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", (tmp / L"profile").c_str());   // never the user's profile
     testBlacklist(tmp);
     testMime();
     testDecode(tmp, argc > 1 ? fs::path(argv[1]) : fs::path{});

@@ -40,7 +40,7 @@ public:
     static void toggle();          // opens over the main window, or closes it
     static bool isOpen();
     static void trackChanged();    // a new track started (trackChangedHooks)
-    static Mode savedMode();       // Settings::visualizerMode (SHADETUBE_VIZ_MODE overrides it for a run)
+    static Mode savedMode();       // Settings::visualizerMode (FADEMUSIC_VIZ_MODE overrides it for a run)
     static const char* modeId(Mode m);
 
     Visualizer();
@@ -132,7 +132,7 @@ private:
     Rect contentRect_{}, lyricRect_{}, cornerRect_{};
 
     CoverBackdrop backdrop_;
-    // SHADETUBE_VIZ_LOG: frames and costs every 5 s.
+    // FADEMUSIC_VIZ_LOG: frames and costs every 5 s.
     double statsAt_ = 0, paintMsSum_ = 0, paintMsMax_ = 0;
     int frames_ = 0, analysesAt_ = 0;
     gfx::DeviceHook deviceHook_{[this] { curtains_.Reset(); }};   // idle release: must not keep the device alive

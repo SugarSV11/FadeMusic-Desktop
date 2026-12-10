@@ -102,11 +102,11 @@ int64_t today() {
     return listen::dayNumber(s.clock(nowUnix()));
 }
 
-// Dev (SHADETUBE_DAYLIST_SHIFT=<hours>, docs 5.4): the daylist's clock runs that many hours ahead (negative: behind),
+// Dev (FADEMUSIC_DAYLIST_SHIFT=<hours>, docs 5.4): the daylist's clock runs that many hours ahead (negative: behind),
 // so another part of the day can be looked at.
 int64_t daylistShift() {
     static const int64_t shift = [] {
-        const std::string v = envVar("SHADETUBE_DAYLIST_SHIFT");
+        const std::string v = envVar("FADEMUSIC_DAYLIST_SHIFT");
         const long h = v.empty() ? 0 : std::strtol(v.c_str(), nullptr, 10);
         return static_cast<int64_t>(std::clamp<long>(h, -24 * 14, 24 * 14)) * 3600;
     }();
@@ -1017,7 +1017,7 @@ protected:
                                        : toUpperTr(tr(L"Senin için")) + L" · " + toUpperTr(tr(L"Otomatik liste"));
         c.text(label, type::monoLabel, {tx, r.y + labelY_, tw, 14}, col.fgSecondary);
         if (!why_.empty()) c.text(why_, {tx, r.y + whyY_, whyW_, whyH_}, col.fgSecondary);
-        std::wstring meta = L"ShadeTube · " + i18n::plural(L"{} şarkı", static_cast<int64_t>(list_.tracks.size()));
+        std::wstring meta = L"FadeMusic · " + i18n::plural(L"{} şarkı", static_cast<int64_t>(list_.tracks.size()));
         if (totalMs_ > 0) meta += L" · " + totalDuration(totalMs_);
         c.text(meta, type::secondary, {tx, r.y + metaY_ + 2, tw, 20}, col.fgSecondary);
     }

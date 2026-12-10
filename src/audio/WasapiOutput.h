@@ -95,7 +95,7 @@ public:
 
     // Dev / test seam, a simulated outage: while it lasts, open() fails with AUDCLNT_E_DEVICE_IN_USE (as when another
     // app holds the device exclusively) and an open stream's padding() with AUDCLNT_E_DEVICE_INVALIDATED (as when it is
-    // unplugged). Tests switch it with simulateOutage() (any thread); SHADETUBE_AUDIO_OUTAGE=<from ms>-<to ms> sets one
+    // unplugged). Tests switch it with simulateOutage() (any thread); FADEMUSIC_AUDIO_OUTAGE=<from ms>-<to ms> sets one
     // window, counted from the first output's creation (the app's startup).
     static void simulateOutage(bool on);
 

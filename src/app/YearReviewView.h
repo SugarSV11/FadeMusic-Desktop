@@ -36,7 +36,7 @@ void open(int year = -1);
 void addBanner(ui::Column* c, int year);
 } // namespace review
 
-// Feature start (initFeatures): the dev hooks of the share cards (SHADETUBE_LYRICS_SHARE, SHADETUBE_REVIEW).
+// Feature start (initFeatures): the dev hooks of the share cards (FADEMUSIC_LYRICS_SHARE, FADEMUSIC_REVIEW).
 void initShareFeatures();
 
 // Defined in app/StatsPage.cpp, which owns those caches: covers for top songs / albums that have none and the artists'

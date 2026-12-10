@@ -1,8 +1,8 @@
-# ShadeTubeSetup.exe: the per-user setup with its own window on st_ui, carrying the app as a compressed, sealed payload
+# FadeMusicSetup.exe: the per-user setup with its own window on st_ui, carrying the app as a compressed, sealed payload
 # (docs/DEVELOPMENT.md "Setup").
 #   st_setup_core   payload format, command line, the install / uninstall work (shared with setup_test)
 #   setup_pack      build-host tool: packs the app's build output into payload.bin, trims the translations
-#   ShadeTubeSetup  the setup itself (bin\ShadeTubeSetup.exe; tools/package.ps1 ships it as ShadeTube-<ver>-setup.exe)
+#   FadeMusicSetup  the setup itself (bin\FadeMusicSetup.exe; tools/package.ps1 ships it as FadeMusic-<ver>-setup.exe)
 add_library(st_setup_core STATIC
     Payload.cpp Payload.h
     SetupArgs.cpp SetupArgs.h
@@ -13,18 +13,18 @@ target_link_libraries(st_setup_core PUBLIC st_install PRIVATE cabinet bcrypt)
 add_executable(setup_pack Pack.cpp)
 target_link_libraries(setup_pack PRIVATE st_setup_core version)
 
-# ---- The payload: ShadeTube.exe of this build tree and the licenses that travel with it ----------------------------
+# ---- The payload: FadeMusic.exe of this build tree and the licenses that travel with it ----------------------------
 # LZMS (Windows' best ratio, fast to unpack) for release builds; XPRESS_HUFF keeps Debug builds quick to pack.
 set(_payload ${CMAKE_CURRENT_BINARY_DIR}/payload.bin)
 add_custom_command(OUTPUT ${_payload}
     COMMAND setup_pack payload ${_payload} ${PROJECT_VERSION} $<IF:$<CONFIG:Debug>,xpress-huff,lzms>
-            ShadeTube.exe=$<TARGET_FILE:ShadeTube>
+            FadeMusic.exe=$<TARGET_FILE:FadeMusic>
             LICENSE.txt=${CMAKE_SOURCE_DIR}/LICENSE
             THIRD_PARTY_NOTICES.md=${CMAKE_SOURCE_DIR}/THIRD_PARTY_NOTICES.md
             OFL.txt=${CMAKE_SOURCE_DIR}/assets/fonts/OFL.txt
-    DEPENDS setup_pack ShadeTube ${CMAKE_SOURCE_DIR}/LICENSE ${CMAKE_SOURCE_DIR}/THIRD_PARTY_NOTICES.md
+    DEPENDS setup_pack FadeMusic ${CMAKE_SOURCE_DIR}/LICENSE ${CMAKE_SOURCE_DIR}/THIRD_PARTY_NOTICES.md
             ${CMAKE_SOURCE_DIR}/assets/fonts/OFL.txt
-    COMMENT "Packing ShadeTube.exe into the setup's payload"
+    COMMENT "Packing FadeMusic.exe into the setup's payload"
     VERBATIM)
 
 # ---- Translations: only the texts the setup uses (its sources + what it links that calls tr()) ----------------------
@@ -67,18 +67,18 @@ foreach(_out ${_i18n_outputs})
     string(APPEND _rc "\"i18n/${_n}\" RCDATA \"${_out}\"\n")
 endforeach()
 string(APPEND _rc "\"payload\" RCDATA \"${_payload}\"\n")
-# ProductName is "ShadeTube Setup", never "ShadeTube": the updater's verifyExe() must never take the setup for the app.
+# ProductName is "FadeMusic Setup", never "FadeMusic": the updater's verifyExe() must never take the setup for the app.
 string(APPEND _rc
     "1 VERSIONINFO\n"
     "FILEVERSION ${PROJECT_VERSION_MAJOR},${PROJECT_VERSION_MINOR},${PROJECT_VERSION_PATCH},0\n"
     "PRODUCTVERSION ${PROJECT_VERSION_MAJOR},${PROJECT_VERSION_MINOR},${PROJECT_VERSION_PATCH},0\n"
     "FILEOS 0x40004\nFILETYPE 0x1\nBEGIN\n"
     "  BLOCK \"StringFileInfo\"\n  BEGIN\n    BLOCK \"040904B0\"\n    BEGIN\n"
-    "      VALUE \"CompanyName\", \"ShadeTube\"\n"
-    "      VALUE \"FileDescription\", \"ShadeTube Setup\"\n"
-    "      VALUE \"ProductName\", \"ShadeTube Setup\"\n"
-    "      VALUE \"InternalName\", \"ShadeTubeSetup\"\n"
-    "      VALUE \"OriginalFilename\", \"ShadeTubeSetup.exe\"\n"
+    "      VALUE \"CompanyName\", \"FadeMusic\"\n"
+    "      VALUE \"FileDescription\", \"FadeMusic Setup\"\n"
+    "      VALUE \"ProductName\", \"FadeMusic Setup\"\n"
+    "      VALUE \"InternalName\", \"FadeMusicSetup\"\n"
+    "      VALUE \"OriginalFilename\", \"FadeMusicSetup.exe\"\n"
     "      VALUE \"FileVersion\", \"${PROJECT_VERSION}\"\n"
     "      VALUE \"ProductVersion\", \"${PROJECT_VERSION}\"\n"
     "    END\n  END\n"
@@ -86,13 +86,13 @@ string(APPEND _rc
 file(GENERATE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/setup.rc CONTENT "${_rc}")
 set_source_files_properties(${CMAKE_CURRENT_BINARY_DIR}/setup.rc PROPERTIES OBJECT_DEPENDS "${_rc_deps};${_payload};${_i18n_outputs}")
 
-add_executable(ShadeTubeSetup WIN32
+add_executable(FadeMusicSetup WIN32
     main.cpp
     SetupUi.cpp SetupUi.h
-    ShadeTubeSetup.manifest
+    FadeMusicSetup.manifest
     ${CMAKE_CURRENT_BINARY_DIR}/setup.rc
     ${_payload} ${_i18n_outputs}   # generated before the resources are compiled
 )
 set_source_files_properties(${_payload} ${_i18n_outputs} PROPERTIES HEADER_FILE_ONLY TRUE)
-target_link_libraries(ShadeTubeSetup PRIVATE st_setup_core st_ui st_install st_core)
-set_target_properties(ShadeTubeSetup PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+target_link_libraries(FadeMusicSetup PRIVATE st_setup_core st_ui st_install st_core)
+set_target_properties(FadeMusicSetup PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)

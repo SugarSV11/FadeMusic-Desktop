@@ -131,11 +131,11 @@ static void testXml() {
     CHECK(has(x, L"launch=\"open\""));
 
     c.likeButton = true;
-    c.image = L"C:\\Users\\a b\\AppData\\Local\\ShadeTube\\shell\\now-playing-1.png";
+    c.image = L"C:\\Users\\a b\\AppData\\Local\\FadeMusic\\shell\\now-playing-1.png";
     x = toastXml(c);
     CHECK(parses(x));
     CHECK(has(x, L"arguments=\"like\"") && has(x, L"content=\"Beğen\""));
-    CHECK(has(x, L"placement=\"appLogoOverride\" src=\"file:///C:/Users/a%20b/AppData/Local/ShadeTube/shell/now-playing-1.png\""));
+    CHECK(has(x, L"placement=\"appLogoOverride\" src=\"file:///C:/Users/a%20b/AppData/Local/FadeMusic/shell/now-playing-1.png\""));
 
     // Hostile tags: markup, quotes, ampersands, a control character, no artist / album.
     Content h;

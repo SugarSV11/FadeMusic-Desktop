@@ -229,7 +229,7 @@ public:
     // Shift+F10 open its menu. The Window draws the focus ring around the cursor's row.
     bool onKeyDown(const ui::KeyEvent& e) override;
     Rect focusRect() const override;
-    // Several queues: the picker's menu under the picker (also SHADETUBE_OVERLAY_DEMO's "queuemenu").
+    // Several queues: the picker's menu under the picker (also FADEMUSIC_OVERLAY_DEMO's "queuemenu").
     void openQueueMenu();
 
 private:
@@ -353,7 +353,7 @@ private:
     float sideDragFromW_ = 240;   // sideW_ when the current drag began (restored when it ends in the rail)
     float sideMaxW_ = 420;        // the widest the window allows now (layout)
     bool sideCollapsed_ = false;
-    bool sideDevOverride_ = false;   // SHADETUBE_SIDEBAR_W: this run's width, never saved
+    bool sideDevOverride_ = false;   // FADEMUSIC_SIDEBAR_W: this run's width, never saved
     ui::Anim railAnim_;           // 0 = expanded .. 1 = rail
     bool nowPlaying_ = false, queueOpen_ = false, connectMode_ = false;
     bool jamOpen_ = false;

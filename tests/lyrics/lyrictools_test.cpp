@@ -14,7 +14,7 @@
 //               matches dropped, duplicates, the snippet line(s) and their highlights, hostile JSON; the request URL
 //   fold      : titles folded for comparing songs across sources
 //
-// Offline; everything runs in a per-process temp folder (SHADETUBE_DATA_DIR points there).
+// Offline; everything runs in a per-process temp folder (FADEMUSIC_DATA_DIR points there).
 //
 //   lyrictools_test live : also asks Genius for a few fragments (read-only) and requests a real LRCLIB challenge and
 //                          solves it. It never publishes anything.
@@ -320,7 +320,7 @@ static void testPow() {
     std::printf("  any nonce %llu in %.0f ms (all threads)\n", m ? static_cast<unsigned long long>(*m) : 0ull, msN);
     // Easier targets with known smallest answers (Python reference).
     CHECK(lr::solve({c->prefix, "0000FFFF" + std::string(56, '0')}, {}, 1) == 10706u);
-    CHECK(lr::solve({"ShadeTubeTestPrefix0123456789abc", "00FF" + std::string(60, '0')}, {}, 1) == 171u);
+    CHECK(lr::solve({"FadeMusicTestPrefix0123456789abc", "00FF" + std::string(60, '0')}, {}, 1) == 195u);
     // A long prefix (two blocks per hash) agrees with the plain hash.
     const lr::Challenge longOne{std::string(70, 'p'), "0FFF" + std::string(60, 'F')};
     const auto ln = lr::solve(longOne, {}, 1);
@@ -342,7 +342,7 @@ static void testPow() {
 struct FakeLrclib {
     std::vector<YoutubeExplode::Http::HttpRequest> seen;
     int challengeStatus = 200;
-    std::string challengeBody = "{\"prefix\":\"FakePrefixForShadeTubeTests000001\",\"target\":\"00FF" + std::string(60, '0') + "\"}";
+    std::string challengeBody = "{\"prefix\":\"FakePrefixForFadeMusicTests000001\",\"target\":\"00FF" + std::string(60, '0') + "\"}";
     int publishStatus = 201;
     std::string publishBody;
     bool throwOnPublish = false;
@@ -406,13 +406,13 @@ static void testPublish() {
     CHECK(fake.seen.size() == 2);
     if (fake.seen.size() == 2) {
         CHECK(fake.seen[0].method == "POST" && fake.seen[0].url == "https://lrclib.net/api/request-challenge");
-        CHECK(fake.seen[0].header("User-Agent").value_or("").rfind("ShadeTube/", 0) == 0);
+        CHECK(fake.seen[0].header("User-Agent").value_or("").rfind("FadeMusic/", 0) == 0);
         const auto& p = fake.seen[1];
         CHECK(p.method == "POST" && p.url == "https://lrclib.net/api/publish");
         CHECK(p.header("Content-Type").value_or("") == "application/json");
         const std::string token = p.header("X-Publish-Token").value_or("");
         const auto colon = token.find(':');
-        CHECK(colon != std::string::npos && token.substr(0, colon) == "FakePrefixForShadeTubeTests000001");
+        CHECK(colon != std::string::npos && token.substr(0, colon) == "FakePrefixForFadeMusicTests000001");
         lr::Hash t{};
         lr::parseTarget("00FF" + std::string(60, '0'), t);
         if (colon != std::string::npos) CHECK(lr::meetsTarget(lr::sha256(token.substr(0, colon) + token.substr(colon + 1)), t));
@@ -658,7 +658,7 @@ int main(int argc, char** argv) {
     g_dir = fs::temp_directory_path() / ("st-lyrictools-" + std::to_string(testenv::pid()));
     std::error_code ec;
     fs::create_directories(g_dir, ec);
-    testenv::setEnv("SHADETUBE_DATA_DIR", g_dir);
+    testenv::setEnv("FADEMUSIC_DATA_DIR", g_dir);
     const bool live = argc > 1 && std::string(argv[1]) == "live";
     testSync();
     testLrc();

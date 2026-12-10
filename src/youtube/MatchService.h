@@ -102,7 +102,7 @@ struct StreamRefusedError : std::runtime_error {
 
 class MatchService {
 public:
-    // Reads the backup source from Settings (construct on the UI thread) and SHADETUBE_FORCE_ALT.
+    // Reads the backup source from Settings (construct on the UI thread) and FADEMUSIC_FORCE_ALT.
     explicit MatchService(YoutubeExplode::YoutubeClient client);
     ~MatchService();
 
@@ -192,7 +192,7 @@ public:
     const PremiumSession* premium() const { return premium_.get(); }
     void setSoundCloud(bool on) { soundCloudOn_ = on; }   // Settings::altSoundCloud (only with the backup source on)
     alt::AltSource& altSource() { return alt_; }
-    // Test switch (also env SHADETUBE_FORCE_ALT=1): skip YoutubeExplode entirely while a backup source is set, so the
+    // Test switch (also env FADEMUSIC_FORCE_ALT=1): skip YoutubeExplode entirely while a backup source is set, so the
     // fallback path runs. Off by default.
     void forceAltSource(bool on) { forceAlt_ = on; }
     // Test hook (set before use): replaces the check of a YouTube stream URL; (url, content length) -> HTTP status, 0 =

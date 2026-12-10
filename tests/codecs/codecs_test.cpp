@@ -1154,7 +1154,7 @@ bool encodeChirp(const fs::path& out, const char* muxer, AVCodecID id, int bitRa
 // within `tolerance` frames), the chirp at lag 0 (gapless start), and seeks landing on their sample.
 void testFfmpegFormats() {
     std::printf("FFmpeg path: generated M4A / MP3 / FLAC / ALAC / WAV\n");
-    const fs::path work = fs::temp_directory_path() / std::format("ShadeTube-codecs-ffmpeg-{}", GetCurrentProcessId());
+    const fs::path work = fs::temp_directory_path() / std::format("FadeMusic-codecs-ffmpeg-{}", GetCurrentProcessId());
     fs::create_directories(work);
     struct Case {
         const char* file;
@@ -1210,7 +1210,7 @@ void testEditList() {
 #else
     std::printf("FFmpeg path: a fragmented MP4 (AAC) with an edit list\n");
 #endif
-    const fs::path work = fs::temp_directory_path() / std::format("ShadeTube-codecs-test-{}", GetCurrentProcessId());
+    const fs::path work = fs::temp_directory_path() / std::format("FadeMusic-codecs-test-{}", GetCurrentProcessId());
     fs::create_directories(work);
     const fs::path plain = work / "frag.m4a", edited = work / "frag-edit.m4a";
     if (!writeFragmentedAac(plain, 4.0)) {

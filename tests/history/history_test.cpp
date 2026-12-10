@@ -13,9 +13,9 @@
 //   memory/timing : 100 000-record JSON / CSV files read as streams, 100 000 scrobbles through runJob (printed)
 //
 // Modes: default = everything offline; `live lb <user> [<max>]`, `live lastfm <user> [<max>]` (Last.fm needs an API
-// key in SHADETUBE_LASTFM_KEY): a real import into a temp store, timed, with peak memory.
+// key in FADEMUSIC_LASTFM_KEY): a real import into a temp store, timed, with peak memory.
 //
-// Everything runs in a temp folder (SHADETUBE_DATA_DIR is pointed there too): the user's profile is never touched.
+// Everything runs in a temp folder (FADEMUSIC_DATA_DIR is pointed there too): the user's profile is never touched.
 #include "app/HistoryImport.h"
 #include "app/ListenStats.h"
 #include "app/ScrobbleImport.h"
@@ -488,7 +488,7 @@ static void testFetchLastfm() {
         CHECK(server.requests[0].params["page"] == "1" && server.requests[1].params["page"] == "7" && server.requests[6].params["page"] == "2");
         CHECK(server.requests[3].params["limit"] == "200" && server.requests[3].params["to"] == std::to_string(now) &&
               !server.requests[3].params.count("from") && server.requests[3].params["user"] == "tester");
-        CHECK(header(server.requests[2], "User-Agent").find("ShadeTube") == 0);
+        CHECK(header(server.requests[2], "User-Agent").find("FadeMusic") == 0);
     }
     // Polite: a pause before every request after the first, at most the minimum gap.
     CHECK(sleeps.size() == 6 && std::all_of(sleeps.begin(), sleeps.end(), [](int64_t s) { return s > 0 && s <= sc::kMinGapMs; }));
@@ -661,7 +661,7 @@ static void testMerge() {
     const auto D = ctrack(bohemian, "Bohemian Rhapsody - Remastered 2011", {{queen, "Queen"}}, "A Night at the Opera",
                           "bbbbbbbb-0000-4000-8000-0000000000d2", 354'000);
     const auto F = ctrack("ffffffff-0000-4000-8000-0000000000f2", "Bir Pazar Kahvaltısı", {{mfo, "MFÖ"}}, "Ele Güne Karşı", "", 200'000);
-    // Heard here (each also scrobbled by ShadeTube a few seconds after it started).
+    // Heard here (each also scrobbled by FadeMusic a few seconds after it started).
     s.addPlay(A, utc(2024, 1, 3, 21), 240'000);
     s.addPlay(C, utc(2024, 1, 4, 10), 248'000);
     s.addPlay(D, utc(2024, 1, 5, 8), 354'000);
@@ -1063,16 +1063,16 @@ static int live(int argc, char** argv) {
     const sc::Service svc = which == "lastfm" ? sc::Service::LastFm : sc::Service::ListenBrainz;
     char key[256] = {};
 #ifdef _WIN32
-    const auto readKey = [&key] { return GetEnvironmentVariableA("SHADETUBE_LASTFM_KEY", key, sizeof key) != 0; };
+    const auto readKey = [&key] { return GetEnvironmentVariableA("FADEMUSIC_LASTFM_KEY", key, sizeof key) != 0; };
 #else
     const auto readKey = [&key] {
-        const char* v = std::getenv("SHADETUBE_LASTFM_KEY");
+        const char* v = std::getenv("FADEMUSIC_LASTFM_KEY");
         if (v) std::snprintf(key, sizeof key, "%s", v);
         return key[0] != 0;
     };
 #endif
     if (svc == sc::Service::LastFm && !readKey()) {
-        std::printf("Last.fm needs an API key: set SHADETUBE_LASTFM_KEY (never printed)\n");
+        std::printf("Last.fm needs an API key: set FADEMUSIC_LASTFM_KEY (never printed)\n");
         return 2;
     }
     const auto file = g_dir / L"live.json";
@@ -1137,11 +1137,11 @@ static int live(int argc, char** argv) {
 int main(int argc, char** argv) {
     st::testenv::utf8Console();
     setvbuf(stdout, nullptr, _IONBF, 0);
-    g_dir = st::testenv::tempDir() / (L"shadetube_history_test_" + std::to_wstring(st::testenv::pid()));
+    g_dir = st::testenv::tempDir() / (L"fademusic_history_test_" + std::to_wstring(st::testenv::pid()));
     std::error_code ec;
     fs::remove_all(g_dir, ec);
     fs::create_directories(g_dir, ec);
-    st::testenv::setEnv("SHADETUBE_DATA_DIR", g_dir);
+    st::testenv::setEnv("FADEMUSIC_DATA_DIR", g_dir);
     ThreadPool pool(2);
     ThreadPool::setShared(&pool);
     Dispatcher::init();

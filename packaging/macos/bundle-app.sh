@@ -1,6 +1,6 @@
 #!/bin/sh
-# Turns a macOS build into a self-contained ShadeTube.app that runs without Homebrew:
-#   packaging/macos/bundle-app.sh build/mac-release   ->   build/mac-release/ShadeTube.app
+# Turns a macOS build into a self-contained FadeMusic.app that runs without Homebrew:
+#   packaging/macos/bundle-app.sh build/mac-release   ->   build/mac-release/FadeMusic.app
 # - every non-system library the app needs (transitively, the gdk-pixbuf loaders' too) is copied into
 #   Contents/Frameworks, and every reference is rewritten to @rpath/<name> (the app: @executable_path/../Frameworks);
 # - GTK's runtime data goes into Contents/Resources: the gdk-pixbuf loaders (Contents/PlugIns/gdk-pixbuf) and their
@@ -22,7 +22,7 @@ RES="$C/Resources"
 mkdir -p "$FW" "$PLUG"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-EXE_DIR=$(dirname "$(realpath "$BUILD/bin/shadetube")")
+EXE_DIR=$(dirname "$(realpath "$BUILD/bin/fademusic")")
 
 # The LC_RPATH entries of a Mach-O file, @loader_path / @executable_path resolved against its original location.
 rpaths() {
@@ -34,7 +34,7 @@ rpaths() {
 resolve() {
     case $2 in
     @rpath/*)
-        for r in $(rpaths "$1") $(rpaths "$EXE_DIR/shadetube") "$BREW/lib"; do
+        for r in $(rpaths "$1") $(rpaths "$EXE_DIR/fademusic") "$BREW/lib"; do
             [ -e "$r/${2#@rpath/}" ] && { realpath "$r/${2#@rpath/}"; return; }
         done ;;
     @loader_path/*) realpath "$(dirname "$1")/${2#@loader_path/}"; return ;;
@@ -52,7 +52,7 @@ quiet() {
 
 # Queue of Mach-O files to fix: "<bundle copy> <original> <kind>" (kind: exe, lib, plugin).
 QUEUE="$WORK/queue"
-printf '%s\t%s\t%s\n' "$C/MacOS/shadetube" "$(realpath "$BUILD/bin/shadetube")" exe > "$QUEUE"
+printf '%s\t%s\t%s\n' "$C/MacOS/fademusic" "$(realpath "$BUILD/bin/fademusic")" exe > "$QUEUE"
 
 # The gdk-pixbuf loaders (the PNG / JPEG ones are built into gdk-pixbuf) and their cache, written by Homebrew's
 # gdk-pixbuf-query-loaders from the originals and then pointed at PlugIns/gdk-pixbuf relative to Contents.

@@ -1,12 +1,12 @@
 #pragma once
-// ShadeTubeSetup.exe's window: a borderless 800 × 560 DIP ui::Window drawn with the app's own gfx / ui libraries
+// FadeMusicSetup.exe's window: a borderless 800 × 560 DIP ui::Window drawn with the app's own gfx / ui libraries
 // (fonts, tokens, buttons, toggles, focus ring, motion). Left: the record (the logo mark inside a ring of dial ticks
 // that light up with the progress; it spins while the files are written); right: one page at a time.
 //   welcome      fresh install: folder ("Değiştir…"), options, "Kur"
 //   maintenance  an installed copy: update / repair / downgrade, "Kaldır…"
 //   uninstall    "Ayarlarımı ve kitaplığımı sakla", "Kaldır"
 //   progress     percentage, the player bar's wave line as the progress bar, the steps ticking off
-//   done         "ShadeTube'u aç" / "Kapat" (or the app opens by itself when "Bitince ShadeTube'u aç" was on)
+//   done         "FadeMusic'u aç" / "Kapat" (or the app opens by itself when "Bitince FadeMusic'u aç" was on)
 //   error        the reason, "Tekrar dene"
 // Enter = the page's main action, Esc = back / close, Tab / Shift+Tab move the focus (ring after keyboard use); the
 // whole window drags by its empty areas. The work runs on a worker thread (SetupEngine::run).

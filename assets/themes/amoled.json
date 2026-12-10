@@ -1,5 +1,5 @@
 {
-  "$schema": "shadetube-theme/1",
+  "$schema": "fademusic-theme/1",
   "name": "AMOLED",
   "base": "dark",
   "note": "True black for OLED screens: surfaces only a few steps above #000, hairlines a little stronger.",

@@ -147,7 +147,7 @@ private:
 float snap(const Canvas& c, float v);
 float ceilPx(const Canvas& c, float v);
 
-// Shapes built this frame / in total (SHADETUBE_NP_LOG).
+// Shapes built this frame / in total (FADEMUSIC_NP_LOG).
 int buildsThisFrame();
 
 } // namespace st::app::lyricsview

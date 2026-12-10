@@ -1,4 +1,4 @@
-// ShadeTubeSetup.exe's command line. See SetupArgs.h.
+// FadeMusicSetup.exe's command line. See SetupArgs.h.
 #include "setup/SetupArgs.h"
 
 #include "core/Utf.h"

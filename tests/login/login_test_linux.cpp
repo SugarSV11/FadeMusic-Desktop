@@ -84,7 +84,7 @@ struct FakeServer {
                 body = R"(<!doctype html><html><head><meta charset="utf-8"><title>Fake login</title>
 <style>body{font:16px sans-serif;background:#121212;color:#fff;display:flex;flex-direction:column;align-items:center;
 justify-content:center;height:90vh;margin:0}.b{background:#1ed760;color:#000;border-radius:24px;padding:12px 32px;
-font-weight:bold}</style></head><body><h2>ShadeTube login test</h2><p>A local fake page &mdash; it signs in nowhere.</p>
+font-weight:bold}</style></head><body><h2>FadeMusic login test</h2><p>A local fake page &mdash; it signs in nowhere.</p>
 <p>Türkçe: ğüşiöç ĞÜŞİÖÇ</p><div class="b">Sign in (fake)</div></body></html>)";
             } else if (path == "/other") {
                 extra = "Set-Cookie: not_session=other; Path=/\r\n";
@@ -125,8 +125,8 @@ st::app::LoginSpec sessionSpec(const FakeServer& server) {
     s.cookieUrl = server.url("/");
     s.required = {"session"};
     s.logTag = "login_test";
-    s.startUrlEnv = "SHADETUBE_LOGIN_TEST_URL";
-    s.cookieUrlEnv = "SHADETUBE_LOGIN_TEST_COOKIE_URL";
+    s.startUrlEnv = "FADEMUSIC_LOGIN_TEST_URL";
+    s.cookieUrlEnv = "FADEMUSIC_LOGIN_TEST_COOKIE_URL";
     return s;
 }
 
@@ -198,9 +198,9 @@ int main(int argc, char** argv) {
     for (int i = 1; i + 1 < argc; ++i)
         if (std::strcmp(argv[i], "--shot") == 0) shot = argv[i + 1];
 
-    const std::filesystem::path dir = std::filesystem::temp_directory_path() / ("shadetube-login-test-" + std::to_string(getpid()));
+    const std::filesystem::path dir = std::filesystem::temp_directory_path() / ("fademusic-login-test-" + std::to_string(getpid()));
     std::filesystem::create_directories(dir);
-    setenv("SHADETUBE_DATA_DIR", dir.c_str(), 1);
+    setenv("FADEMUSIC_DATA_DIR", dir.c_str(), 1);
     if (!gtk_init_check()) {
         std::printf("no display\n");
         return 1;
@@ -215,8 +215,8 @@ int main(int argc, char** argv) {
         std::printf("server failed\n");
         return 1;
     }
-    setenv("SHADETUBE_LOGIN_TEST_URL", server.url("/login").c_str(), 1);
-    setenv("SHADETUBE_LOGIN_TEST_COOKIE_URL", server.url("/").c_str(), 1);
+    setenv("FADEMUSIC_LOGIN_TEST_URL", server.url("/login").c_str(), 1);
+    setenv("FADEMUSIC_LOGIN_TEST_COOKIE_URL", server.url("/").c_str(), 1);
 
     std::printf("sign-in:\n");
     {

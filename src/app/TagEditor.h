@@ -25,7 +25,7 @@ std::wstring fileFor(const catalog::Track& t);
 std::optional<ui::MenuItem> menuItem(const std::vector<catalog::Track>& tracks);
 // Reads the files' tags on a worker, then opens the dialog (UI thread).
 void open(const std::vector<catalog::Track>& tracks);
-// Dev: SHADETUBE_TAG_EDITOR=<n> (or <first>,<n>) opens the editor for n Yerel dosyalar songs (from index first) once
+// Dev: FADEMUSIC_TAG_EDITOR=<n> (or <first>,<n>) opens the editor for n Yerel dosyalar songs (from index first) once
 // the library has loaded (screenshots). Called from initLocalLibrary().
 void initDevHook();
 

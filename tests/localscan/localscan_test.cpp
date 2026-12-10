@@ -207,7 +207,7 @@ int main(int argc, char** argv) {
     for (int i = 1; i < argc; ++i)
         if (std::strcmp(argv[i], "--offline") == 0 && i + 1 < argc) offline = argv[++i];
 
-    const fs::path work = fs::temp_directory_path() / ("ShadeTube-localscan-test-" + std::to_string(::getpid()));
+    const fs::path work = fs::temp_directory_path() / ("FadeMusic-localscan-test-" + std::to_string(::getpid()));
     fs::remove_all(work);
     fs::create_directories(work);
     testExactPaths(work);

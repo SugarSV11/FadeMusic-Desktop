@@ -2,7 +2,7 @@
 // Linux audio output (internal to st_audio): miniaudio's playback device behind the same interface as WasapiOutput, so
 // the engine drives both the same way (AudioEngine.cpp `Output`).
 //
-// Backends: PulseAudio (also PipeWire's pulse server) first, then ALSA. SHADETUBE_AUDIO_BACKEND picks one: "null"
+// Backends: PulseAudio (also PipeWire's pulse server) first, then ALSA. FADEMUSIC_AUDIO_BACKEND picks one: "null"
 // (miniaudio's null device: nothing is heard, the clock still runs; every test uses it), "pulse" or "alsa".
 //
 // Like WASAPI's shared mode: the device runs at its own rate (mixRate(); tracks decode to it, so handoffs stay gapless)

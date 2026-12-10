@@ -107,7 +107,7 @@ struct Watcher::Impl {
     std::map<AudioObjectID, Known> devices;   // the output devices, as last seen
     AudioObjectID defaultDevice = kAudioObjectUnknown;
     std::atomic<bool> running{false};   // false: a listener that still runs does nothing
-    dispatch_queue_t queue = dispatch_queue_create("io.github.shadesofdeath.ShadeTube.audiofocus", DISPATCH_QUEUE_SERIAL);
+    dispatch_queue_t queue = dispatch_queue_create("io.github.sugarsv11.FadeMusic.audiofocus", DISPATCH_QUEUE_SERIAL);
     AudioObjectPropertyListenerBlock onDevices = nullptr, onDefault = nullptr;
     // One block per device: a listener block isn't told which object changed.
     std::map<AudioObjectID, AudioObjectPropertyListenerBlock> onDataSource;

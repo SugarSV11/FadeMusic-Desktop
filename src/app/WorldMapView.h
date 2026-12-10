@@ -73,7 +73,7 @@ private:
     const worldmap::Country* pressed_ = nullptr;
     gfx::Point hotAt_;
     int keyIndex_ = -1;                           // keyboard: the index in data_.countries
-    std::string devHover_;                        // SHADETUBE_STATS_HOVER (screenshots)
+    std::string devHover_;                        // FADEMUSIC_STATS_HOVER (screenshots)
     gfx::Text cardName_, cardTime_, cardTop_, readout_, note_, legendLow_, legendHigh_;
 };
 

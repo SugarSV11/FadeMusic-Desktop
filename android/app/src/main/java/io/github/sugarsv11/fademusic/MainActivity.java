@@ -1,6 +1,6 @@
-package io.github.shadesofdeath.shadetube;
+package io.github.sugarsv11.fademusic;
 
-// The Android shell around libshadetube.so (src/app/main_android.cpp): one activity whose SurfaceView shows the app's
+// The Android shell around libfademusic.so (src/app/main_android.cpp): one activity whose SurfaceView shows the app's
 // frames, inside the system bars and above the soft keyboard. It forwards the surface, touches, keys, typed text, the
 // back gesture and opened links to the native code, and does what only Java can for it: the soft keyboard, the
 // clipboard, links, haptics, the bar colors and the sign-in window (a WebView whose cookies are handed back).
@@ -55,7 +55,7 @@ import java.util.Locale;
 
 public class MainActivity extends Activity implements SurfaceHolder.Callback {
     static {
-        System.loadLibrary("shadetube");
+        System.loadLibrary("fademusic");
     }
 
     // ---- into the native code (main_android.cpp, LoginWindow_android.cpp)
@@ -244,7 +244,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     public void setClipboard(String text) {
         ui.post(() -> {
             ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-            cm.setPrimaryClip(ClipData.newPlainText("ShadeTube", text));
+            cm.setPrimaryClip(ClipData.newPlainText("FadeMusic", text));
         });
     }
 
@@ -261,13 +261,13 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } catch (Exception e) {
-                android.util.Log.w("ShadeTube", "no app opens " + url);
+                android.util.Log.w("FadeMusic", "no app opens " + url);
             }
         });
     }
 
     // ---- the in-app update (app/Updater.cpp): the release APK into a package-installer session. The system asks the
-    // user ("Update this app?"; the first time it asks to allow installs from ShadeTube), checks the signature against
+    // user ("Update this app?"; the first time it asks to allow installs from FadeMusic), checks the signature against
     // the installed app's and replaces the app. Its answers go to InstallReceiver (not exported). Called on a native
     // worker thread; returns "" or the error.
 
@@ -294,7 +294,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
             return "";
         } catch (Exception e) {
             if (id >= 0) installer.abandonSession(id);
-            android.util.Log.w("ShadeTube", "update install", e);
+            android.util.Log.w("FadeMusic", "update install", e);
             return e.getMessage() != null ? e.getMessage() : e.toString();
         }
     }

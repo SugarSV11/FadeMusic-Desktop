@@ -47,9 +47,9 @@ jobs:
       - name: Bundle (bundle-app.sh)
         run: packaging/macos/bundle-app.sh build/mac-release
       - name: Check the files (check-bundle.sh)
-        run: packaging/macos/check-bundle.sh build/mac-release/ShadeTube.app
+        run: packaging/macos/check-bundle.sh build/mac-release/FadeMusic.app
       - name: .dmg (make-dmg.sh)
-        run: packaging/macos/make-dmg.sh build/mac-release/ShadeTube.app dist
+        run: packaging/macos/make-dmg.sh build/mac-release/FadeMusic.app dist
       - name: Move Homebrew away
         run: sudo mv /opt/homebrew /opt/homebrew-away && ! test -e /opt/homebrew
       - name: Start the app from the .dmg (check-bundle.sh --launch)
@@ -57,13 +57,13 @@ jobs:
           MNT=$(mktemp -d)
           hdiutil attach -quiet -readonly -nobrowse -mountpoint "$MNT" dist/*.dmg
           code=0
-          packaging/macos/check-bundle.sh --launch "$MNT/ShadeTube.app" || code=$?
+          packaging/macos/check-bundle.sh --launch "$MNT/FadeMusic.app" || code=$?
           hdiutil detach -quiet "$MNT"
           exit "$code"
       - name: Summary
         run: |
           # the newest minimum macOS of all the Mach-O files in the app (the binary and every bundled library)
-          minos=$(find build/mac-release/ShadeTube.app -type f -exec vtool -show-build {} \; 2>/dev/null |
+          minos=$(find build/mac-release/FadeMusic.app -type f -exec vtool -show-build {} \; 2>/dev/null |
             awk '$1 == "minos" { print $2 }' | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1)
           {
             for f in dist/*.dmg; do
@@ -74,6 +74,6 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: shadetube-macos-arm64
+          name: fademusic-macos-arm64
           path: dist/*
           if-no-files-found: error

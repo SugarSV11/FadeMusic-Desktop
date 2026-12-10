@@ -50,7 +50,7 @@ namespace fs = std::filesystem;
 
 namespace {
 
-constexpr char kLatestUrl[] = "https://api.github.com/repos/shadesofdeath/ShadeTube/releases/latest";
+constexpr char kLatestUrl[] = "https://api.github.com/repos/SugarSV11/FadeMusic-Desktop/releases/latest";
 
 std::string lower(std::string_view s) {
     std::string out(s);
@@ -259,7 +259,7 @@ std::string fileProductVersion(const fs::path& exe) {
 }
 std::string fileProductName(const fs::path& exe) {
     std::error_code ec;
-    return fs::equivalent(exe, currentExe(), ec) ? std::string("ShadeTube") : std::string{};
+    return fs::equivalent(exe, currentExe(), ec) ? std::string("FadeMusic") : std::string{};
 }
 #endif
 
@@ -282,7 +282,7 @@ fs::path currentExe() { return paths::executable(); }
 
 const std::string& currentVersion() {
     static const std::string version = [] {
-        if (std::string o = env(L"SHADETUBE_VERSION_OVERRIDE"); !o.empty()) return normalizeVersion(o);
+        if (std::string o = env(L"FADEMUSIC_VERSION_OVERRIDE"); !o.empty()) return normalizeVersion(o);
 #ifdef _WIN32
         const std::string v = fileProductVersion(currentExe());
 #else
@@ -353,19 +353,19 @@ Release parseRelease(std::string_view json) {
 
 const Asset* pickAsset(const Release& r) {
 #ifdef __ANDROID__
-    // Android: the release's APK, ShadeTube-<ver>-android.apk (.github/workflows/android.yml), and nothing else.
-    const std::string apk = "shadetube-" + lower(r.version) + "-android.apk";
+    // Android: the release's APK, FadeMusic-<ver>-android.apk (.github/workflows/android.yml), and nothing else.
+    const std::string apk = "fademusic-" + lower(r.version) + "-android.apk";
     for (const auto& a : r.assets)
         if (lower(a.name) == apk) return &a;
     return nullptr;
 #endif
-    const std::string exact = "shadetube-" + lower(r.version) + "-win64.zip";
+    const std::string exact = "fademusic-" + lower(r.version) + "-win64.zip";
     const Asset *zip = nullptr, *exe = nullptr;
     for (const auto& a : r.assets) {
         const std::string n = lower(a.name);
         if (n == exact) return &a;
-        if (n.find("shadetube") == std::string::npos || n.find("arm64") != std::string::npos) continue;
-        // The setup (ShadeTube-<ver>-setup.exe) installs, it is not the app: an installed and a portable copy both
+        if (n.find("fademusic") == std::string::npos || n.find("arm64") != std::string::npos) continue;
+        // The setup (FadeMusic-<ver>-setup.exe) installs, it is not the app: an installed and a portable copy both
         // update from the portable package (the exe swapped in place).
         if (n.find("setup") != std::string::npos || n.find("installer") != std::string::npos) continue;
         if (endsWith(n, ".zip") && (!zip || (n.find("win64") != std::string::npos && lower(zip->name).find("win64") == std::string::npos)))
@@ -377,11 +377,11 @@ const Asset* pickAsset(const Release& r) {
 }
 
 std::string updateUrl() {
-    std::string url = env(L"SHADETUBE_UPDATE_URL");
+    std::string url = env(L"FADEMUSIC_UPDATE_URL");
     return url.empty() ? std::string(kLatestUrl) : url;
 }
 
-std::string userAgent() { return "ShadeTube/" + currentVersion() + " (+https://github.com/shadesofdeath/ShadeTube)"; }
+std::string userAgent() { return "FadeMusic/" + currentVersion() + " (+https://github.com/SugarSV11/FadeMusic-Desktop)"; }
 
 CheckResult check(std::string_view runningVersion) {
     const std::string url = updateUrl();
@@ -630,9 +630,9 @@ void verifyExe(const fs::path& exe, std::string_view expectedVersion) {
              !(nt.FileHeader.Characteristics & IMAGE_FILE_DLL) && nt.OptionalHeader.Subsystem == IMAGE_SUBSYSTEM_WINDOWS_GUI;
     }
     if (!ok) fail(tr(L"İndirilen dosya 64 bit bir Windows uygulaması değil."));
-    if (const std::string name = fileProductName(exe); name != "ShadeTube")
-        fail(name.empty() ? std::wstring(tr(L"İndirilen dosya ShadeTube değil (ürün adı yok)."))
-                          : i18n::format(tr(L"İndirilen dosya ShadeTube değil ({})."), {toWide(name)}));
+    if (const std::string name = fileProductName(exe); name != "FadeMusic")
+        fail(name.empty() ? std::wstring(tr(L"İndirilen dosya FadeMusic değil (ürün adı yok)."))
+                          : i18n::format(tr(L"İndirilen dosya FadeMusic değil ({})."), {toWide(name)}));
     const std::string version = fileProductVersion(exe);
     if (version.empty() || normalizeVersion(version) != normalizeVersion(expectedVersion)) {
         const std::wstring expected = toWide(normalizeVersion(expectedVersion));
@@ -728,18 +728,18 @@ std::vector<fs::path> recordedLeftovers() {
 
 bool isUpdaterFileName(const fs::path& name) {
     const std::wstring n = name.filename().wstring();
-    return iequalsW(n, L"ShadeTube.old.exe") || numbered(n, L"ShadeTube.old-", L".exe", false) ||
-           numbered(n, L"ShadeTube.new-", L".exe", true) || numbered(n, L"ShadeTube.update-", L".zip", true);
+    return iequalsW(n, L"FadeMusic.old.exe") || numbered(n, L"FadeMusic.old-", L".exe", false) ||
+           numbered(n, L"FadeMusic.new-", L".exe", true) || numbered(n, L"FadeMusic.update-", L".zip", true);
 }
 
 #ifdef _WIN32
 fs::path swapExe(const fs::path& target, const fs::path& replacement) {
-    // The previous exe is parked under the first free name; existing files (a user's own ShadeTube.old.exe, a leftover
+    // The previous exe is parked under the first free name; existing files (a user's own FadeMusic.old.exe, a leftover
     // still in use) are never deleted or overwritten here.
     const fs::path dir = target.parent_path();
     fs::path old;
     for (int n = 1; n < 1000 && old.empty(); ++n) {
-        const fs::path candidate = dir / (n == 1 ? std::wstring(L"ShadeTube.old.exe") : std::format(L"ShadeTube.old-{}.exe", n));
+        const fs::path candidate = dir / (n == 1 ? std::wstring(L"FadeMusic.old.exe") : std::format(L"FadeMusic.old-{}.exe", n));
         std::error_code ec;
         if (!fs::exists(candidate, ec) && !ec) old = candidate;
     }
@@ -748,7 +748,7 @@ fs::path swapExe(const fs::path& target, const fs::path& replacement) {
     if (!moveRetry(target, old)) {
         const DWORD err = GetLastError();
         forgetLeftover(old);
-        fail(i18n::format(tr(L"ShadeTube.exe yeniden adlandırılamadı ({})."), {winError(err)}));
+        fail(i18n::format(tr(L"FadeMusic.exe yeniden adlandırılamadı ({})."), {winError(err)}));
     }
     if (!moveRetry(replacement, target)) {
         const DWORD err = GetLastError();
@@ -776,8 +776,8 @@ void downloadAndInstall(const Release& release, const fs::path& target, const Pr
     // Everything is written next to the target (the final rename stays on one volume: atomic, no copy), under unique
     // names created here with CREATE_NEW: a file someone keeps next to the exe is never overwritten or deleted.
     const std::wstring tag = std::format(L"{}-{}", GetCurrentProcessId(), GetTickCount64());
-    const fs::path fresh = dir / (L"ShadeTube.new-" + tag + L".exe");
-    const fs::path downloaded = zip ? dir / (L"ShadeTube.update-" + tag + L".zip") : fresh;
+    const fs::path fresh = dir / (L"FadeMusic.new-" + tag + L".exe");
+    const fs::path downloaded = zip ? dir / (L"FadeMusic.update-" + tag + L".zip") : fresh;
     std::vector<fs::path> created;
     auto removeTemp = [&] {
         for (const auto& p : created) {
@@ -791,7 +791,7 @@ void downloadAndInstall(const Release& release, const fs::path& target, const Pr
         const HANDLE h = CreateFileW(p.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
         if (h == INVALID_HANDLE_VALUE) {
             forgetLeftover(p);
-            fail(i18n::format(tr(L"ShadeTube'un klasörüne yazılamıyor ({}). Yeni sürümü GitHub'dan elle indirebilirsin."),
+            fail(i18n::format(tr(L"FadeMusic'un klasörüne yazılamıyor ({}). Yeni sürümü GitHub'dan elle indirebilirsin."),
                               {dir.wstring()}));
         }
         CloseHandle(h);
@@ -808,7 +808,7 @@ void downloadAndInstall(const Release& release, const fs::path& target, const Pr
             fail(tr(L"İndirilen dosyanın SHA-256 özeti sürüm notlarındakiyle tutmuyor."));
         if (cancel.isCancellationRequested()) throw Cancelled();
         if (zip) {
-            extractZipEntry(downloaded, "ShadeTube.exe", fresh);
+            extractZipEntry(downloaded, "FadeMusic.exe", fresh);
             std::error_code ec;
             if (fs::remove(downloaded, ec)) {
                 forgetLeftover(downloaded);

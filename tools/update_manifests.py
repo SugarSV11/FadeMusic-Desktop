@@ -1,6 +1,6 @@
 """Writes the winget and Scoop manifests for the packaged release.
 
-    python tools\\update_manifests.py                  # version from CMakeLists.txt, dist\\ShadeTube-<ver>-win64.zip
+    python tools\\update_manifests.py                  # version from CMakeLists.txt, dist\\FadeMusic-<ver>-win64.zip
     python tools\\update_manifests.py --zip <path>     # another copy of the package (e.g. a downloaded release asset)
     python tools\\update_manifests.py --date 2026-10-01 --keep-old
 
@@ -8,14 +8,14 @@ Run it after tools\\package.ps1 (release process, docs/DEVELOPMENT.md section 6)
 CMakeLists.txt and the SHA-256 from the package's .sha256 file (checked against the zip when both exist; computed
 from the zip when there is no .sha256), then writes
 
-    packaging/winget/shadesofdeath.ShadeTube/<version>/   the multi-file winget manifest (version, installer,
+    packaging/winget/sugarsv11.FadeMusic/<version>/   the multi-file winget manifest (version, installer,
                                                            en-US default locale, tr-TR locale) for winget-pkgs;
                                                            older version folders are removed unless --keep-old
-    bucket/shadetube.json                                  the Scoop manifest; bucket/ makes the repository itself a
-                                                           Scoop bucket (scoop bucket add shadetube <repo url>)
+    bucket/fademusic.json                                  the Scoop manifest; bucket/ makes the repository itself a
+                                                           Scoop bucket (scoop bucket add fademusic <repo url>)
 
 The manifests point at the GitHub release asset
-https://github.com/shadesofdeath/ShadeTube/releases/download/v<version>/ShadeTube-<version>-win64.zip, so the zip that
+https://github.com/SugarSV11/FadeMusic-Desktop/releases/download/v<version>/FadeMusic-<version>-win64.zip, so the zip that
 is hashed must be the one uploaded to the release. The files are validated (YAML with PyYAML when it is installed,
 JSON always); exit code 1 on any problem.
 """
@@ -29,14 +29,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PACKAGE_ID = "shadesofdeath.ShadeTube"
-REPO = "https://github.com/shadesofdeath/ShadeTube"
+PACKAGE_ID = "sugarsv11.FadeMusic"
+REPO = "https://github.com/SugarSV11/FadeMusic-Desktop"
 MANIFEST_VERSION = "1.10.0"
 SCHEMA = "https://aka.ms/winget-manifest.{kind}.{version}.schema.json"
 
 SHORT_EN = "The YouTube Music catalog and your own library, in a fast native Windows app."
 DESCRIPTION_EN = (
-    "ShadeTube is a native Windows music player. Browse YouTube Music or the open MusicBrainz catalog without an "
+    "FadeMusic is a native Windows music player. Browse YouTube Music or the open MusicBrainz catalog without an "
     "account, keep your library on your PC and bring your Spotify library along from Spotify's data export; every "
     "song plays from its matching YouTube recording. It also plays internet radio, podcasts, local files and offline "
     "downloads, shows synced lyrics and listening stats, and scrobbles to Last.fm and ListenBrainz. A single "
@@ -44,7 +44,7 @@ DESCRIPTION_EN = (
 )
 SHORT_TR = "YouTube Music kataloğu ve kendi kitaplığın — hızlı, yerel bir Windows uygulamasında."
 DESCRIPTION_TR = (
-    "ShadeTube yerel bir Windows müzik çalardır. YouTube Music'i ya da açık MusicBrainz kataloğunu hesapsız gezersin; "
+    "FadeMusic yerel bir Windows müzik çalardır. YouTube Music'i ya da açık MusicBrainz kataloğunu hesapsız gezersin; "
     "kitaplığın bilgisayarında durur, Spotify kitaplığını da Spotify'ın veri dışa aktarımından getirirsin. Her şarkı "
     "eşleşen YouTube kaydından çalar. İnternet radyosu, podcastler, yerel dosyalar ve çevrimdışı indirmeler, senkron "
     "şarkı sözleri, dinleme istatistikleri ve Last.fm / ListenBrainz scrobble da var. Direct2D ile çizilen tek bir "
@@ -53,8 +53,8 @@ DESCRIPTION_TR = (
 TAGS = ["music", "music-player", "spotify", "youtube", "youtube-music", "lyrics", "internet-radio", "mp3",
         "scrobbler", "last-fm", "listenbrainz", "musicbrainz", "native"]
 SCOOP_NOTES = [
-    "Settings, library, downloads and caches live in %LOCALAPPDATA%\\ShadeTube (kept across updates and uninstall).",
-    "Update with 'scoop update shadetube'.",
+    "Settings, library, downloads and caches live in %LOCALAPPDATA%\\FadeMusic (kept across updates and uninstall).",
+    "Update with 'scoop update fademusic'.",
 ]
 
 
@@ -74,7 +74,7 @@ def block(text: str, indent: str = "  ") -> str:
 
 def read_version() -> str:
     text = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
-    m = re.search(r"project\(ShadeTube VERSION ([0-9]+\.[0-9]+\.[0-9]+)", text)
+    m = re.search(r"project\(FadeMusic VERSION ([0-9]+\.[0-9]+\.[0-9]+)", text)
     if not m:
         sys.exit("version not found in CMakeLists.txt")
     return m.group(1)
@@ -107,7 +107,7 @@ def package_hash(zip_path: Path) -> str:
 
 
 def winget_files(version: str, sha: str, date: str) -> dict:
-    url = f"{REPO}/releases/download/v{version}/ShadeTube-{version}-win64.zip"
+    url = f"{REPO}/releases/download/v{version}/FadeMusic-{version}-win64.zip"
     notes = f"{REPO}/releases/tag/v{version}"
     ident = f"PackageIdentifier: {PACKAGE_ID}\nPackageVersion: {version}\n"
     tail = lambda kind: f"ManifestType: {kind}\nManifestVersion: {MANIFEST_VERSION}\n"
@@ -119,8 +119,8 @@ def winget_files(version: str, sha: str, date: str) -> dict:
         "InstallerType: zip\n"
         "NestedInstallerType: portable\n"
         "NestedInstallerFiles:\n"
-        "- RelativeFilePath: ShadeTube.exe\n"
-        "  PortableCommandAlias: shadetube\n"
+        "- RelativeFilePath: FadeMusic.exe\n"
+        "  PortableCommandAlias: fademusic\n"
         f"ReleaseDate: {date}\n"
         "Installers:\n"
         "- Architecture: x64\n"
@@ -130,26 +130,26 @@ def winget_files(version: str, sha: str, date: str) -> dict:
     files[f"{PACKAGE_ID}.locale.en-US.yaml"] = (
         header("defaultLocale") + ident +
         "PackageLocale: en-US\n"
-        "Publisher: shadesofdeath\n"
-        "PublisherUrl: https://github.com/shadesofdeath\n"
+        "Publisher: SugarSV11\n"
+        "PublisherUrl: https://github.com/SugarSV11\n"
         f"PublisherSupportUrl: {REPO}/issues\n"
-        "Author: shadesofdeath\n"
-        "PackageName: ShadeTube\n"
+        "Author: SugarSV11\n"
+        "PackageName: FadeMusic\n"
         f"PackageUrl: {REPO}\n"
         "License: BSD-4-Clause\n"
         f"LicenseUrl: {REPO}/blob/main/LICENSE\n"
-        f"Copyright: {q('Copyright (c) 2026, shadesofdeath')}\n"
+        f"Copyright: {q('Copyright (c) 2026, shadesofdeath; 2026, SugarSV11')}\n"
         f"ShortDescription: {q(SHORT_EN)}\n"
         "Description: |-\n" + block(DESCRIPTION_EN) + "\n"
-        "Moniker: shadetube\n"
+        "Moniker: fademusic\n"
         "Tags:\n" + "".join(f"- {t}\n" for t in TAGS) +
         f"ReleaseNotesUrl: {notes}\n" +
         tail("defaultLocale"))
     files[f"{PACKAGE_ID}.locale.tr-TR.yaml"] = (
         header("locale") + ident +
         "PackageLocale: tr-TR\n"
-        "Publisher: shadesofdeath\n"
-        "PackageName: ShadeTube\n"
+        "Publisher: SugarSV11\n"
+        "PackageName: FadeMusic\n"
         "License: BSD-4-Clause\n"
         f"ShortDescription: {q(SHORT_TR)}\n"
         "Description: |-\n" + block(DESCRIPTION_TR) + "\n"
@@ -167,16 +167,16 @@ def scoop_manifest(version: str, sha: str) -> dict:
         "notes": SCOOP_NOTES,
         "architecture": {
             "64bit": {
-                "url": f"{REPO}/releases/download/v{version}/ShadeTube-{version}-win64.zip",
+                "url": f"{REPO}/releases/download/v{version}/FadeMusic-{version}-win64.zip",
                 "hash": sha,
             }
         },
-        "bin": "ShadeTube.exe",
-        "shortcuts": [["ShadeTube.exe", "ShadeTube"]],
+        "bin": "FadeMusic.exe",
+        "shortcuts": [["FadeMusic.exe", "FadeMusic"]],
         "checkver": "github",
         "autoupdate": {
             "architecture": {
-                "64bit": {"url": f"{REPO}/releases/download/v$version/ShadeTube-$version-win64.zip"}
+                "64bit": {"url": f"{REPO}/releases/download/v$version/FadeMusic-$version-win64.zip"}
             },
             "hash": {"url": "$url.sha256"},
         },
@@ -219,13 +219,13 @@ def validate(winget_dir: Path, scoop_path: Path, version: str, sha: str) -> list
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--zip", type=Path, help="package to hash (default dist\\ShadeTube-<version>-win64.zip)")
+    ap.add_argument("--zip", type=Path, help="package to hash (default dist\\FadeMusic-<version>-win64.zip)")
     ap.add_argument("--date", default=datetime.date.today().isoformat(), help="ReleaseDate (YYYY-MM-DD)")
     ap.add_argument("--keep-old", action="store_true", help="keep winget folders of other versions")
     args = ap.parse_args()
 
     version = read_version()
-    zip_path = args.zip or ROOT / "dist" / f"ShadeTube-{version}-win64.zip"
+    zip_path = args.zip or ROOT / "dist" / f"FadeMusic-{version}-win64.zip"
     sha = package_hash(zip_path)
 
     base = ROOT / "packaging" / "winget" / PACKAGE_ID
@@ -238,13 +238,13 @@ def main():
     for name, text in winget_files(version, sha, args.date).items():
         (winget_dir / name).write_text(text, encoding="utf-8", newline="\n")
 
-    scoop_path = ROOT / "bucket" / "shadetube.json"
+    scoop_path = ROOT / "bucket" / "fademusic.json"
     scoop_path.parent.mkdir(exist_ok=True)
     scoop_path.write_text(json.dumps(scoop_manifest(version, sha), indent=4, ensure_ascii=False) + "\n",
                           encoding="utf-8", newline="\n")
 
     problems = validate(winget_dir, scoop_path, version, sha)
-    print(f"ShadeTube {version}  sha256 {sha}")
+    print(f"FadeMusic {version}  sha256 {sha}")
     print(f"  winget: {winget_dir.relative_to(ROOT)}")
     print(f"  scoop:  {scoop_path.relative_to(ROOT)}")
     for p in problems:

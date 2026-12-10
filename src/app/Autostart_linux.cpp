@@ -1,5 +1,5 @@
 // "Oturum açınca başlat" on Linux (Autostart.h's API): an XDG autostart entry,
-// $XDG_CONFIG_HOME/autostart/io.github.shadesofdeath.ShadeTube.desktop with Exec="<exe>" --autostart. The desktop's own
+// $XDG_CONFIG_HOME/autostart/io.github.sugarsv11.FadeMusic.desktop with Exec="<exe>" --autostart. The desktop's own
 // switch for it (GNOME Tweaks › Startup Applications, KDE's Autostart) sets Hidden=true / X-GNOME-Autostart-enabled=false
 // in that file: disabledByWindows() reads it, and turning the option on in Ayarlar writes the entry fresh (enabled).
 //
@@ -8,12 +8,12 @@
 // <data>/autostart-portal and only a change is sent.
 //
 // macOS: the same with a launchd agent instead of the desktop entry: ~/Library/LaunchAgents/
-// io.github.shadesofdeath.ShadeTube.plist with ProgramArguments ["<exe>", "--autostart"] and RunAtLoad, loaded at the
+// io.github.sugarsv11.FadeMusic.plist with ProgramArguments ["<exe>", "--autostart"] and RunAtLoad, loaded at the
 // next login. Its switch is System Settings › General › Login Items › Allow in the Background, which leaves the file as
 // it is: disabledByWindows() asks Service Management for it (Autostart_mac.mm), and only the user can turn it back on
 // there.
 //
-// Sandbox: a profile under SHADETUBE_DATA_DIR never touches the real entry unless SHADETUBE_AUTOSTART_DIR names a test
+// Sandbox: a profile under FADEMUSIC_DATA_DIR never touches the real entry unless FADEMUSIC_AUTOSTART_DIR names a test
 // folder for it. The exe: an AppImage's own file ($APPIMAGE), else /proc/self/exe (Commands' autostartExe()).
 #include "app/Autostart.h"
 
@@ -40,9 +40,9 @@ namespace {
 
 constexpr const char* kTag = "autostart";
 #ifdef __APPLE__
-constexpr const char* kFileName = "io.github.shadesofdeath.ShadeTube.plist";
+constexpr const char* kFileName = "io.github.sugarsv11.FadeMusic.plist";
 #else
-constexpr const char* kFileName = "io.github.shadesofdeath.ShadeTube.desktop";
+constexpr const char* kFileName = "io.github.sugarsv11.FadeMusic.desktop";
 #endif
 
 std::string env(const char* name) {
@@ -56,7 +56,7 @@ bool flatpak() {
 }
 
 std::filesystem::path autostartDir() {
-    if (const std::string t = env("SHADETUBE_AUTOSTART_DIR"); !t.empty()) return t;
+    if (const std::string t = env("FADEMUSIC_AUTOSTART_DIR"); !t.empty()) return t;
 #ifdef __APPLE__
     return std::filesystem::path(env("HOME")) / "Library" / "LaunchAgents";
 #endif
@@ -173,7 +173,7 @@ void requestBackground(bool enable, const std::filesystem::path& exe) {
     if (!bus) return;
     GVariantBuilder opts;
     g_variant_builder_init(&opts, G_VARIANT_TYPE("a{sv}"));
-    g_variant_builder_add(&opts, "{sv}", "reason", g_variant_new_string("ShadeTube starts when you sign in"));
+    g_variant_builder_add(&opts, "{sv}", "reason", g_variant_new_string("FadeMusic starts when you sign in"));
     g_variant_builder_add(&opts, "{sv}", "autostart", g_variant_new_boolean(enable));
     const std::string cmd = exe.string();
     const char* argv[] = {cmd.c_str(), "--autostart", nullptr};
@@ -199,8 +199,8 @@ void requestBackground(bool enable, const std::filesystem::path& exe) {
 } // namespace
 
 bool allowed() {
-    if (!env("SHADETUBE_AUTOSTART_DIR").empty()) return true;
-    return env("SHADETUBE_DATA_DIR").empty();
+    if (!env("FADEMUSIC_AUTOSTART_DIR").empty()) return true;
+    return env("FADEMUSIC_DATA_DIR").empty();
 }
 
 std::wstring runKey() { return entryFile().wstring(); }
@@ -258,7 +258,7 @@ bool write(const std::filesystem::path& exe) {
     o << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
       << "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n"
       << "<plist version=\"1.0\">\n<dict>\n"
-      << "    <key>Label</key><string>io.github.shadesofdeath.ShadeTube</string>\n"
+      << "    <key>Label</key><string>io.github.sugarsv11.FadeMusic</string>\n"
       << "    <key>ProgramArguments</key>\n    <array>\n"
       << "        <string>" << xmlText(exe.string()) << "</string>\n"
       << "        <string>" << toUtf8(kFlag) << "</string>\n"
@@ -269,10 +269,10 @@ bool write(const std::filesystem::path& exe) {
 #else
     o << "[Desktop Entry]\n"
       << "Type=Application\n"
-      << "Name=ShadeTube\n"
+      << "Name=FadeMusic\n"
       << "Comment=Music player\n"
       << "Exec=" << quoteExec(exe.string()) << " " << toUtf8(kFlag) << "\n"
-      << "Icon=io.github.shadesofdeath.ShadeTube\n"
+      << "Icon=io.github.sugarsv11.FadeMusic\n"
       << "Terminal=false\n"
       << "X-GNOME-Autostart-enabled=true\n";
 #endif

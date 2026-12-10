@@ -1,4 +1,4 @@
-package io.github.shadesofdeath.shadetube;
+package io.github.sugarsv11.fademusic;
 
 // The media notification's buttons on Android 10-12 (Media.java; 13+ uses the session's own controls).
 

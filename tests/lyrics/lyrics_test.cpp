@@ -13,7 +13,7 @@
 //               stored choices (persisted, files deleted when unused, unsafe names and unknown kinds refused) and
 //               fetch() with each pick
 //
-// Offline. Everything runs in a temp folder (SHADETUBE_DATA_DIR points there too): the user's profile is never touched.
+// Offline. Everything runs in a temp folder (FADEMUSIC_DATA_DIR points there too): the user's profile is never touched.
 //
 //   lyrics_test search ["text" [seconds]] : LRCLIB's free-text search as the picker sends it (read-only), ranked for a
 //                                           song of that length, and the first record fetched back by its id.
@@ -176,7 +176,7 @@ static void testLrc() {
 
     // toLrc round trip (with words and metadata).
     const std::string lrc = lyrics::toLrc(w, "T", "A", "Al");
-    CHECK(lrc.find("[ti:T]") != std::string::npos && lrc.find("[by:ShadeTube]") != std::string::npos);
+    CHECK(lrc.find("[ti:T]") != std::string::npos && lrc.find("[by:FadeMusic]") != std::string::npos);
     auto back = lyrics::parseLrc(lrc);
     CHECK(back.synced && back.lines.size() == w.lines.size());
     for (size_t i = 0; i < std::min(back.lines.size(), w.lines.size()); ++i) {
@@ -631,11 +631,11 @@ static void testPicker() {
 int main(int argc, char** argv) {
     st::testenv::utf8Console();
     // runs may overlap
-    g_dir = st::testenv::tempDir() / ("shadetube_lyrics_test_" + std::to_string(st::testenv::pid()));
+    g_dir = st::testenv::tempDir() / ("fademusic_lyrics_test_" + std::to_string(st::testenv::pid()));
     std::error_code ec;
     fs::remove_all(g_dir, ec);
     fs::create_directories(g_dir, ec);
-    st::testenv::setEnv("SHADETUBE_DATA_DIR", g_dir);   // before anything asks paths::appData()
+    st::testenv::setEnv("FADEMUSIC_DATA_DIR", g_dir);   // before anything asks paths::appData()
     // Offline: a request of the lyrics sources is refused here (and counted).
     lyrics::setTransport([](const std::string&, const YoutubeExplode::Http::Headers&, const YoutubeExplode::CancellationToken&) {
         ++g_requests;

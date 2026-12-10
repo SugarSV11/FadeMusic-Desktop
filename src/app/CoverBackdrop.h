@@ -49,7 +49,7 @@ public:
         double renderMs = 0;   // CPU time of the renders (field + upload)
         int texelsW = 0, texelsH = 0;
     };
-    Stats takeStats();   // since the last call (SHADETUBE_NP_LOG)
+    Stats takeStats();   // since the last call (FADEMUSIC_NP_LOG)
 
 private:
     void setPalette(const cover::Palette& p);

@@ -340,21 +340,21 @@ void init(std::string_view code) {
     setCaseLocale(g_lang->locale);
     if (isSource()) return;
     const std::wstring file = toWide(g_lang->code) + L".json";
-    // Dev / translators: SHADETUBE_I18N_DIR=<folder with <code>.json> is read instead of the embedded copy, so a
+    // Dev / translators: FADEMUSIC_I18N_DIR=<folder with <code>.json> is read instead of the embedded copy, so a
     // translation can be checked in the app without rebuilding.
     std::string disk;
 #ifdef _WIN32
     wchar_t dir[MAX_PATH];
-    if (const DWORD n = GetEnvironmentVariableW(L"SHADETUBE_I18N_DIR", dir, MAX_PATH); n > 0 && n < MAX_PATH) {
+    if (const DWORD n = GetEnvironmentVariableW(L"FADEMUSIC_I18N_DIR", dir, MAX_PATH); n > 0 && n < MAX_PATH) {
         if (FILE* f = _wfopen((std::wstring(dir) + L"\\" + file).c_str(), L"rb")) {
 #else
-    if (const char* dir = std::getenv("SHADETUBE_I18N_DIR"); dir && *dir) {
+    if (const char* dir = std::getenv("FADEMUSIC_I18N_DIR"); dir && *dir) {
         if (FILE* f = std::fopen((std::string(dir) + "/" + toUtf8(file)).c_str(), "rb")) {
 #endif
             char buf[65536];
             for (size_t got; (got = fread(buf, 1, sizeof buf, f)) > 0;) disk.append(buf, got);
             fclose(f);
-            ST_LOG_INFO("i18n", "{} read from SHADETUBE_I18N_DIR", toUtf8(file));
+            ST_LOG_INFO("i18n", "{} read from FADEMUSIC_I18N_DIR", toUtf8(file));
         }
     }
     const std::string_view raw = disk.empty() ? res::load(L"i18n/" + file) : std::string_view(disk);

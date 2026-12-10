@@ -219,7 +219,7 @@ int main(int argc, char** argv) {
     std::error_code ec;
     fs::remove_all(g_dir, ec);
     fs::create_directories(g_dir);
-    SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", g_dir.wstring().c_str());
+    SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", g_dir.wstring().c_str());
     const bool live = argc > 1 && std::string(argv[1]) == "live";
 
     testIndex();

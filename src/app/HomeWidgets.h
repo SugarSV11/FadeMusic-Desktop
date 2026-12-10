@@ -142,7 +142,7 @@ public:
     void onMouseEnter() override;
     void onMouseLeave() override;
     Widget* hitTest(gfx::Point p) override;   // the track and the arrows reach kBleed into the gutters
-    void scrollPages(int pages);   // dev (SHADETUBE_HOME_DEMO): glides like the arrow buttons
+    void scrollPages(int pages);   // dev (FADEMUSIC_HOME_DEMO): glides like the arrow buttons
     bool scrollable() const;
 
     static constexpr float kPadTop = 12, kPadBottom = 4;   // room for the cards' hover shadow above / below

@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in ShadeTube doesn't work as it should
+description: Something in FadeMusic doesn't work as it should
 labels: [bug]
 body:
   - type: markdown
@@ -10,7 +10,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: ShadeTube version
+      label: FadeMusic version
       description: Settings › About
       placeholder: "0.14.4"
     validations:
@@ -61,5 +61,5 @@ body:
     attributes:
       label: Log (optional)
       description: |
-        `shadetube.log` from `%LOCALAPPDATA%\ShadeTube\logs` (Windows), `~/.local/state/ShadeTube/logs` (Linux .deb / AppImage) or `~/.var/app/io.github.shadesofdeath.ShadeTube/.local/state/ShadeTube/logs` (Flatpak). Paste the lines around the problem.
+        `fademusic.log` from `%LOCALAPPDATA%\FadeMusic\logs` (Windows), `~/.local/state/FadeMusic/logs` (Linux .deb / AppImage) or `~/.var/app/io.github.sugarsv11.FadeMusic/.local/state/FadeMusic/logs` (Flatpak). Paste the lines around the problem.
       render: text

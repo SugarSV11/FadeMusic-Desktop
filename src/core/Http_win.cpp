@@ -42,9 +42,9 @@ struct Handle {
     operator HINTERNET() const { return h; }
 };
 
-// SHADETUBE_OFFLINE: a proxy whose name never resolves (".invalid", RFC 6761), so every request fails the way it does
+// FADEMUSIC_OFFLINE: a proxy whose name never resolves (".invalid", RFC 6761), so every request fails the way it does
 // on a PC without a connection: at the name lookup.
-constexpr char kDeadProxy[] = "http://shadetube-offline.invalid:9";
+constexpr char kDeadProxy[] = "http://fademusic-offline.invalid:9";
 
 // The app-wide proxy (core/Proxy): a session per kind, the one for the setting now.
 HINTERNET limitedSession() {
@@ -101,8 +101,8 @@ std::wstring queryHeader(HINTERNET req, DWORD info) {
 bool simulatedOffline() {
     static const bool offline = [] {
         wchar_t v[8] = {};
-        const bool on = GetEnvironmentVariableW(L"SHADETUBE_OFFLINE", v, 8) > 0 && v[0] == L'1';
-        if (on) ST_LOG_WARN("http", "SHADETUBE_OFFLINE: every request of the shared transport fails as if offline");
+        const bool on = GetEnvironmentVariableW(L"FADEMUSIC_OFFLINE", v, 8) > 0 && v[0] == L'1';
+        if (on) ST_LOG_WARN("http", "FADEMUSIC_OFFLINE: every request of the shared transport fails as if offline");
         return on;
     }();
     return offline;
@@ -188,7 +188,7 @@ HttpResponse getLimited(const std::string& firstUrl, const Limits& limits, const
             return host.size() >= s.size() && _wcsicmp(host.c_str() + host.size() - s.size(), s.data()) == 0;
         };
         if (endsWith(L"wikimedia.org") || endsWith(L"wikipedia.org") || endsWith(L"wikidata.org"))
-            WinHttpAddRequestHeaders(req, L"User-Agent: ShadeTube/0.11 ( https://github.com/shadesofdeath/ShadeTube )", static_cast<DWORD>(-1),
+            WinHttpAddRequestHeaders(req, L"User-Agent: FadeMusic/0.11 ( https://github.com/SugarSV11/FadeMusic-Desktop )", static_cast<DWORD>(-1),
                                      WINHTTP_ADDREQ_FLAG_REPLACE | WINHTTP_ADDREQ_FLAG_ADD);
         if (quitting()) throw OperationCanceledException();
         if (!WinHttpSendRequest(req, WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_NO_REQUEST_DATA, 0, 0, 0)) throw failed("send");

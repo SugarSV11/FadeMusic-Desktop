@@ -414,8 +414,8 @@ int main() {
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     wchar_t tmp[MAX_PATH];
     GetTempPathW(MAX_PATH, tmp);
-    SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR",
-                            (std::wstring(tmp) + L"shadetube_lyricsview_test_" + std::to_wstring(GetCurrentProcessId())).c_str());
+    SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR",
+                            (std::wstring(tmp) + L"fademusic_lyricsview_test_" + std::to_wstring(GetCurrentProcessId())).c_str());
     gfx::Device::get().init();
     gfx::Fonts::init();   // no embedded fonts here: Segoe UI Variable stands in
 

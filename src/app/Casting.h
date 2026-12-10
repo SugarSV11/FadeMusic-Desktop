@@ -1,6 +1,6 @@
 #pragma once
 // Cast to device: the songs play on a Chromecast / Google or Nest speaker / Android TV (CASTV2), a DLNA media renderer
-// (smart TVs, AV receivers, network speakers) or a Sonos speaker (UPnP), while ShadeTube stays the controller: the
+// (smart TVs, AV receivers, network speakers) or a Sonos speaker (UPnP), while FadeMusic stays the controller: the
 // queue, next / previous, seeking, the volume (the device's own), likes, lyrics and Now Playing follow the device's
 // position. The standalone core is app/Cast* (discovery, protocols, the renderers, the media server); this is the app
 // side: the device list and the picker (player bar, Now Playing, the command palette), the connection, the
@@ -17,9 +17,9 @@
 // is remembered and listed first. A device that stops answering (or another app taking it over) hands playback back
 // to this PC, paused where it was, with a toast. Leaving the app stops the device.
 //
-// Dev: SHADETUBE_CAST_DEVICES="dlna:<description URL>;cast:<ip>[:port][=Name]" replaces discovery with those devices
-// (mock renderers in tests: nothing real on the network is touched); SHADETUBE_CAST_BIND=<ip> is the address the media
-// server listens on and announces (127.0.0.1: no firewall prompt); SHADETUBE_CAST_DEMO="<step>@<ms>[=<arg>];..." runs
+// Dev: FADEMUSIC_CAST_DEVICES="dlna:<description URL>;cast:<ip>[:port][=Name]" replaces discovery with those devices
+// (mock renderers in tests: nothing real on the network is touched); FADEMUSIC_CAST_BIND=<ip> is the address the media
+// server listens on and announces (127.0.0.1: no firewall prompt); FADEMUSIC_CAST_DEMO="<step>@<ms>[=<arg>];..." runs
 // steps at times after startup: picker, scan, connect=<index or name>, local, play, pause, next, seek=<ms>,
 // volume=<0..100>, status (logs the player's state), quit.
 #include "core/Async.h"

@@ -102,7 +102,7 @@ def main():
 
     jan = [
         listen(1704106800, "Daft Punk, Pharrell Williams", "Get Lucky", "Random Access Memories",
-               {"duration_ms": 248000, "submission_client": "ShadeTube"},
+               {"duration_ms": 248000, "submission_client": "FadeMusic"},
                {"recording_mbid": "aaaaaaaa-0000-4000-8000-000000000003", "recording_name": "Get Lucky",
                 "release_mbid": "bbbbbbbb-0000-4000-8000-000000000003", "caa_id": 12345, "caa_release_mbid":
                 "bbbbbbbb-0000-4000-8000-000000000003", "artist_mbids": ["cccccccc-0000-4000-8000-000000000001",

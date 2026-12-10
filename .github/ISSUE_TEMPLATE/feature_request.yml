@@ -1,12 +1,12 @@
 name: Feature request
-description: An idea for ShadeTube
+description: An idea for FadeMusic
 labels: [enhancement]
 body:
   - type: textarea
     id: idea
     attributes:
       label: The idea
-      description: What you'd like ShadeTube to do.
+      description: What you'd like FadeMusic to do.
     validations:
       required: true
   - type: textarea

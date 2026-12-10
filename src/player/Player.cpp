@@ -574,9 +574,9 @@ void Player::applyAudioSettings() {
     engine_->setEqualizer(eq);
     engine_->setCrossfeed(audio::crossfeedFromId(s.crossfeed));
     engine_->setOutputDevice(toWide(s.outputDeviceId));
-    // SHADETUBE_EXCLUSIVE=1 / 0 overrides the setting (the player test programs and a sandboxed app in exclusive mode).
+    // FADEMUSIC_EXCLUSIVE=1 / 0 overrides the setting (the player test programs and a sandboxed app in exclusive mode).
     static const int forced = [] {
-        const std::string v = envVar("SHADETUBE_EXCLUSIVE");
+        const std::string v = envVar("FADEMUSIC_EXCLUSIVE");
         return v.empty() ? -1 : (v[0] == '1' ? 1 : 0);
     }();
     engine_->setExclusive(forced >= 0 ? forced == 1 : s.exclusiveAudio);

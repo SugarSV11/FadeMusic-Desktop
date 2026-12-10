@@ -248,7 +248,7 @@ App::App(LaunchOptions options) : options_(std::move(options)) {
 
     const auto& s = Settings::get();
     ui::WindowOptions wo;
-    wo.title = L"ShadeTube";
+    wo.title = L"FadeMusic";
     wo.width = s.window.width;
     wo.height = s.window.height;
     // -1, -1 = never saved (first start: centered). A monitor left of / above the primary one has negative
@@ -262,9 +262,9 @@ App::App(LaunchOptions options) : options_(std::move(options)) {
     // Its own corners follow Ayarlar › Görünüm › Köşe yuvarlaklığı (with the custom chrome Windows 11 would leave them
     // square otherwise).
     wo.themeCorners = true;
-    // Dev: SHADETUBE_WINDOW_SIZE=412x914 opens the window at that size (DIPs), any size allowed: the phone layout
+    // Dev: FADEMUSIC_WINDOW_SIZE=412x914 opens the window at that size (DIPs), any size allowed: the phone layout
     // (Shell's compact mode) on a desktop.
-    if (wchar_t v[32] = {}; GetEnvironmentVariableW(L"SHADETUBE_WINDOW_SIZE", v, 32) > 0) {
+    if (wchar_t v[32] = {}; GetEnvironmentVariableW(L"FADEMUSIC_WINDOW_SIZE", v, 32) > 0) {
         int w = 0, h = 0;
         if (swscanf_s(v, L"%dx%d", &w, &h) == 2 && w > 0 && h > 0) {
             wo.width = w, wo.height = h, wo.minWidth = std::min(w, 320), wo.minHeight = std::min(h, 480);
@@ -288,7 +288,7 @@ App::App(LaunchOptions options) : options_(std::move(options)) {
     winshell::setWindowIdentity(window_->hwnd());
     commandMsg_ = RegisterWindowMessageW(winshell::kCommandMessage);
     if (commandMsg_) ChangeWindowMessageFilterEx(window_->hwnd(), commandMsg_, MSGFLT_ALLOW, nullptr);
-    // A shadetube: link a second launch hands over (main.cpp, jam::forwardOpenLink).
+    // A fademusic: link a second launch hands over (main.cpp, jam::forwardOpenLink).
     ChangeWindowMessageFilterEx(window_->hwnd(), WM_COPYDATA, MSGFLT_ALLOW, nullptr);
     thumbBar_ = std::make_unique<winshell::ThumbBar>(window_->hwnd());
     thumbBar_->onCommand = [this](winshell::Command cmd) {
@@ -384,9 +384,9 @@ App::App(LaunchOptions options) : options_(std::move(options)) {
 
     window_->onKey = [this](const ui::KeyEvent& e) { return handleKey(e); };
     window_->onCtrlWheel = [](float delta) { return display::onCtrlWheel(delta); };   // zoom
-    display::scheduleKeysDemo();   // SHADETUBE_KEYS_DEMO (dev)
-    overlaydemo::schedule();       // SHADETUBE_OVERLAY_DEMO (dev)
-    // SHADETUBE_MEM_DEMO (dev): scripted memory measurements (app/MemDemo).
+    display::scheduleKeysDemo();   // FADEMUSIC_KEYS_DEMO (dev)
+    overlaydemo::schedule();       // FADEMUSIC_OVERLAY_DEMO (dev)
+    // FADEMUSIC_MEM_DEMO (dev): scripted memory measurements (app/MemDemo).
     memdemo::schedule({[this] { hideMainToTray(); }, [this] { mini_ ? closeMini() : showMain(); }, [this] { openMini(); },
                        [this] { closeMini(); }, [this] { trimMemory(); }, [this] { quit(); },
                        [this] { return mini_ ? mini_->window() : nullptr; }});
@@ -489,7 +489,7 @@ App::App(LaunchOptions options) : options_(std::move(options)) {
                              if (ctx().window) ctx().window->invalidate();
                          }),
                          nullptr);
-    // The desktop's light / dark switch while ShadeTube runs (Windows: WM_SETTINGCHANGE "ImmersiveColorSet").
+    // The desktop's light / dark switch while FadeMusic runs (Windows: WM_SETTINGCHANGE "ImmersiveColorSet").
     if (GSettings* s = interfaceSettings())
         g_signal_connect(s, "changed::color-scheme", G_CALLBACK(+[](GSettings*, gchar*, gpointer self) {
                              if (themeMode() == ThemeMode::System) static_cast<App*>(self)->applyTheme();
@@ -798,7 +798,7 @@ void App::showShell() {
     });
     if (player_) wirePlayer();
     initFeatures();
-    ui::startScrollDemo(*window_);   // dev: SHADETUBE_SCROLL_DEMO (docs/DEVELOPMENT.md 5.4)
+    ui::startScrollDemo(*window_);   // dev: FADEMUSIC_SCROLL_DEMO (docs/DEVELOPMENT.md 5.4)
     commands::initSystemFeatures();   // key bindings cleanup + the "Windows ile başlat" Run value
     // Lyrics are timed to the song: the parts of a music video SponsorBlock skips (intro skits, sponsor spots) aren't
     // in it, so they come out of the lyrics' clock.
@@ -855,7 +855,7 @@ void App::showShell() {
             if (ctx().toggleLyricsFullscreen) ctx().toggleLyricsFullscreen();
         });
     if (options_.palette) Dispatcher::post([q = *options_.palette] { openCommandPalette(q); });
-    // A jump-list task started this instance (no ShadeTube was running): carry it out on the restored queue. (The mini
+    // A jump-list task started this instance (no FadeMusic was running): carry it out on the restored queue. (The mini
     // player command opens it from the constructor, like --mini.)
     if (options_.command != winshell::Command::None && options_.command != winshell::Command::Mini)
         postCommand(options_.command);
@@ -864,7 +864,7 @@ void App::showShell() {
         if (auto dump = crash::takeUnreportedCrash()) {
             ST_LOG_WARN("app", "previous run crashed, dump {}", toUtf8(dump->filename().wstring()));
             Dispatcher::post([] {
-                toast(tr(L"ShadeTube geçen sefer beklenmedik şekilde kapandı. Çökme raporu kaydedildi (Ayarlar › "
+                toast(tr(L"FadeMusic geçen sefer beklenmedik şekilde kapandı. Çökme raporu kaydedildi (Ayarlar › "
                          L"Kitaplık ve depolama)."),
                       true, true);
             });
@@ -1117,11 +1117,11 @@ bool App::handleKey(const ui::KeyEvent& e) {
     return commands::dispatchKey(e, commands::Scope::Main, inText);
 }
 
-// Dev: SHADETUBE_MEMLOG=1 logs where the memory is every housekeeping tick (see core/MemoryStats).
+// Dev: FADEMUSIC_MEMLOG=1 logs where the memory is every housekeeping tick (see core/MemoryStats).
 void App::logMemory() {
     static const bool enabled = [] {
         wchar_t v[8] = {};
-        return GetEnvironmentVariableW(L"SHADETUBE_MEMLOG", v, 8) > 0 && v[0] != L'0';
+        return GetEnvironmentVariableW(L"FADEMUSIC_MEMLOG", v, 8) > 0 && v[0] != L'0';
     }();
     if (!enabled) return;
     const auto gpu = gfx::Device::get().gpuMemory();
@@ -1371,7 +1371,7 @@ void App::hideMainToTray() {
     std::error_code ec;
     const auto marker = paths::appData() / L"tray-hint.flag";
     if (!std::filesystem::exists(marker, ec)) {
-        tray_->balloon(tr(L"ShadeTube arka planda çalışıyor"),
+        tray_->balloon(tr(L"FadeMusic arka planda çalışıyor"),
                        tr(L"Müzik çalmaya devam ediyor. Geri dönmek için tepsi simgesine tıkla; tamamen kapatmak "
                           L"için sağ tıklayıp Çıkış'ı seç."));
         std::ofstream(marker) << "1";
@@ -1427,7 +1427,7 @@ void App::quit() {
     saveMainPlacement();
     running_ = false;
 #ifndef _WIN32
-    instance::beginExit();   // a launch from now on starts a new ShadeTube (after this one) instead of forwarding to it
+    instance::beginExit();   // a launch from now on starts a new FadeMusic (after this one) instead of forwarding to it
 #endif
 }
 
@@ -1437,7 +1437,7 @@ void App::restart() {
     // AppImage restarts from its own file (commands::autostartExe), not from the mount that goes away with us.
     const std::filesystem::path exe = commands::autostartExe();
     if (exe.empty() || !installer::launch(exe, L"--restart-after " + std::to_wstring(static_cast<long>(getpid())))) {
-        toast(tr(L"ShadeTube yeniden başlatılamadı"), true);
+        toast(tr(L"FadeMusic yeniden başlatılamadı"), true);
         return;
     }
     quit();
@@ -1449,7 +1449,7 @@ void App::restart() {
     STARTUPINFOW si{sizeof si};
     PROCESS_INFORMATION pi{};
     if (!CreateProcessW(exe, cmd.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &pi)) {
-        toast(tr(L"ShadeTube yeniden başlatılamadı"), true);
+        toast(tr(L"FadeMusic yeniden başlatılamadı"), true);
         return;
     }
     AllowSetForegroundWindow(pi.dwProcessId);
@@ -1579,7 +1579,7 @@ double App::syncAccentIcons() {
 
 void App::syncTray() {
     if (!tray_) return;
-    std::wstring tip = L"ShadeTube";
+    std::wstring tip = L"FadeMusic";
     if (const auto* t = player_ ? player_->current() : nullptr) {
         tip += L"\n" + toWide(t->name);
         if (const std::string artists = t->artistLine(); !artists.empty()) tip += L" · " + toWide(artists);
@@ -1628,10 +1628,10 @@ int App::run() {
     bool shot = false;
     bool themeSwitched = options_.themeSwitchAtMs <= 0;
     bool toasted = options_.toastAtMs <= 0 || options_.toastText.empty();
-    // Dev: SHADETUBE_HOVER_AT=x,y[@ms] - the window acts as if the pointer rested at window DIPs x,y after ms (default
+    // Dev: FADEMUSIC_HOVER_AT=x,y[@ms] - the window acts as if the pointer rested at window DIPs x,y after ms (default
     // 2000): hover looks and tooltips for --screenshot.
     std::optional<std::pair<gfx::Point, double>> hoverAt;
-    if (wchar_t v[64] = {}; GetEnvironmentVariableW(L"SHADETUBE_HOVER_AT", v, 64) > 0) {
+    if (wchar_t v[64] = {}; GetEnvironmentVariableW(L"FADEMUSIC_HOVER_AT", v, 64) > 0) {
         float x = 0, y = 0, ms = 2000;
         if (swscanf_s(v, L"%f,%f@%f", &x, &y, &ms) >= 2) hoverAt.emplace(gfx::Point{x, y}, ms);
     }
@@ -1669,7 +1669,7 @@ int App::run() {
             nextSponsor = now + 250;
         }
         const double iconsWake = syncAccentIcons();
-        if (hoverAt && now - start >= hoverAt->second) {   // dev: SHADETUBE_HOVER_AT
+        if (hoverAt && now - start >= hoverAt->second) {   // dev: FADEMUSIC_HOVER_AT
             window_->simulateHover(hoverAt->first);
             hoverAt.reset();
         }
@@ -1712,9 +1712,9 @@ int App::run() {
             if (!w || !w->needsFrame()) continue;
             // Frame pacing: wait for the swap chain (vsync-aligned, 1 frame latency) then draw.
             if (HANDLE h = w->frameWaitable()) WaitForSingleObjectEx(h, 50, TRUE);
-            // Dev timing: SHADETUBE_FRAME_CYCLES=1 reports the UI thread's CPU cycles of each frame (millions) instead of
+            // Dev timing: FADEMUSIC_FRAME_CYCLES=1 reports the UI thread's CPU cycles of each frame (millions) instead of
             // its wall time: comparable between runs while other work shares the machine.
-            static const bool cycles = GetEnvironmentVariableW(L"SHADETUBE_FRAME_CYCLES", nullptr, 0) > 0;
+            static const bool cycles = GetEnvironmentVariableW(L"FADEMUSIC_FRAME_CYCLES", nullptr, 0) > 0;
             ULONG64 cyc0 = 0, cyc1 = 0;
             if (cycles) QueryThreadCycleTime(GetCurrentThread(), &cyc0);
             w->render();

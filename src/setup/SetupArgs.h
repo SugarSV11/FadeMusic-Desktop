@@ -1,12 +1,12 @@
 #pragma once
-// ShadeTubeSetup.exe's command line (docs/DEVELOPMENT.md "Setup"). Switches are case-insensitive and start with '/'
+// FadeMusicSetup.exe's command line (docs/DEVELOPMENT.md "Setup"). Switches are case-insensitive and start with '/'
 // (or '-'):
 //   /S            silent: no window, no questions; the exit code tells the result (package managers)
 //   /D=<folder>   install folder (NSIS style: the last switch, may contain spaces, quotes optional)
 //   /DESKTOP      also a desktop shortcut (the window offers it as an option)
 //   /NOSTARTMENU  no Start menu shortcut
-//   /AUTOSTART    start ShadeTube with Windows
-//   /LAUNCH       start ShadeTube when done (silent mode; the window has it as an option)
+//   /AUTOSTART    start FadeMusic with Windows
+//   /LAUNCH       start FadeMusic when done (silent mode; the window has it as an option)
 //   /UNINSTALL    remove the installed copy (with /S: silent, the user data stays unless /REMOVEDATA)
 //   /REMOVEDATA   with /UNINSTALL: also the settings, the Spotify session, the library and the caches
 //   /? /HELP      the switches

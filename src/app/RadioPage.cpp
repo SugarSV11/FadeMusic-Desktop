@@ -1362,10 +1362,10 @@ void showStationMenu(const catalog::Track& track, gfx::Point windowPos) {
 const std::vector<HeardTitle>& heardTitles() { return liveState().heard; }
 
 void initInternetRadio() {
-    radio::Client::shared().setUserAgent("ShadeTube/" + updater::currentVersion() + " (+https://github.com/shadesofdeath/ShadeTube)");
-    // Dev: SHADETUBE_RADIO_SERVERS=host[,host...] replaces the server discovery (an unreachable host shows the
+    radio::Client::shared().setUserAgent("FadeMusic/" + updater::currentVersion() + " (+https://github.com/SugarSV11/FadeMusic-Desktop)");
+    // Dev: FADEMUSIC_RADIO_SERVERS=host[,host...] replaces the server discovery (an unreachable host shows the
     // offline states).
-    if (wchar_t env[512]; GetEnvironmentVariableW(L"SHADETUBE_RADIO_SERVERS", env, 512) > 0) {
+    if (wchar_t env[512]; GetEnvironmentVariableW(L"FADEMUSIC_RADIO_SERVERS", env, 512) > 0) {
         std::vector<std::string> hosts;
         std::wstring list = env;
         for (size_t start = 0; start <= list.size();) {
@@ -1373,7 +1373,7 @@ void initInternetRadio() {
             if (comma > start) hosts.push_back(toUtf8(list.substr(start, comma - start)));
             start = comma + 1;
         }
-        ST_LOG_INFO("iradio", "servers from SHADETUBE_RADIO_SERVERS: {}", hosts.size());
+        ST_LOG_INFO("iradio", "servers from FADEMUSIC_RADIO_SERVERS: {}", hosts.size());
         radio::Client::shared().setServers(std::move(hosts));
     }
     radio::store().load(paths::appData() / L"radio.json");
@@ -1388,9 +1388,9 @@ void initInternetRadio() {
         ST_LOG_WARN("iradio", "unknown station {}", t.id);
         return player::Player::LiveStream{};
     };
-    // Dev: SHADETUBE_PLAY_STATION=<name> plays the most clicked playable station of that name at startup (listen
+    // Dev: FADEMUSIC_PLAY_STATION=<name> plays the most clicked playable station of that name at startup (listen
     // together with a station, docs/DEVELOPMENT.md 5.4).
-    if (wchar_t env[256]; GetEnvironmentVariableW(L"SHADETUBE_PLAY_STATION", env, 256) > 0) {
+    if (wchar_t env[256]; GetEnvironmentVariableW(L"FADEMUSIC_PLAY_STATION", env, 256) > 0) {
         static Lifetime devLife;
         radio::Query q;
         q.name = toUtf8(env);
@@ -1399,7 +1399,7 @@ void initInternetRadio() {
             Priority::High, devLife.ref(), [q] { return radio::Client::shared().search(q).stations; },
             [](Result<std::vector<Station>> r) {
                 if (!r || r->empty() || !ctx().player) {
-                    ST_LOG_WARN("iradio", "dev: no station for SHADETUBE_PLAY_STATION ({})", r ? std::string("none") : r.errorMessage());
+                    ST_LOG_WARN("iradio", "dev: no station for FADEMUSIC_PLAY_STATION ({})", r ? std::string("none") : r.errorMessage());
                     return;
                 }
                 ST_LOG_INFO("iradio", "dev: playing station {}", (*r)[0].name);

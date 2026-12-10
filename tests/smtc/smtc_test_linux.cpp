@@ -8,8 +8,8 @@
 //                       clear() stops it; destroying the object gives the bus name up.
 //   smtc_test --hold N  exports a playing track and keeps it there for N seconds (for gdbus / dbus-monitor from outside).
 //
-// The checks run on a private bus of their own (GTestDBus: a dbus-daemon started for the test), so a ShadeTube that
-// runs meanwhile (it owns org.mpris.MediaPlayer2.ShadeTube on the session bus) can't answer in the test player's
+// The checks run on a private bus of their own (GTestDBus: a dbus-daemon started for the test), so a FadeMusic that
+// runs meanwhile (it owns org.mpris.MediaPlayer2.FadeMusic on the session bus) can't answer in the test player's
 // place; without dbus-daemon, and with --hold, the session bus.
 // Exit codes: 0 ok, 1 init failed, 3 a check failed. Needs a session bus (DBUS_SESSION_BUS_ADDRESS); plays nothing.
 #include "app/Smtc.h"
@@ -42,11 +42,11 @@ using namespace std::chrono_literals;
 
 namespace {
 
-constexpr const char* kBus = "org.mpris.MediaPlayer2.ShadeTube";
+constexpr const char* kBus = "org.mpris.MediaPlayer2.FadeMusic";
 constexpr const char* kPath = "/org/mpris/MediaPlayer2";
 constexpr const char* kRoot = "org.mpris.MediaPlayer2";
 constexpr const char* kPlayer = "org.mpris.MediaPlayer2.Player";
-const std::string kTitle = "ShadeTube MPRIS testi · Şarkı";
+const std::string kTitle = "FadeMusic MPRIS testi · Şarkı";
 constexpr int64_t kDurationMs = 240'000;
 constexpr int64_t kPositionMs = 30'000;
 
@@ -247,8 +247,8 @@ void runClient(Smtc& smtc, Received& rx, CoverServer& cover, std::atomic<bool>& 
     }
 
     std::printf("root properties:\n");
-    check(cl.getString(kRoot, "Identity") == "ShadeTube", "Identity");
-    check(cl.getString(kRoot, "DesktopEntry") == "io.github.shadesofdeath.ShadeTube", "DesktopEntry");
+    check(cl.getString(kRoot, "Identity") == "FadeMusic", "Identity");
+    check(cl.getString(kRoot, "DesktopEntry") == "io.github.sugarsv11.FadeMusic", "DesktopEntry");
     for (const char* b : {"CanQuit", "CanRaise"}) {
         GVariant* v = cl.get(kRoot, b);
         check(v && g_variant_get_boolean(v), b);
@@ -348,8 +348,8 @@ void runClient(Smtc& smtc, Received& rx, CoverServer& cover, std::atomic<bool>& 
     cl.player("SetPosition", g_variant_new("(ox)", "/org/mpris/MediaPlayer2/Track/other", static_cast<gint64>(1'000'000)));
     cl.spin(200ms);
     check(rx.seeks == 2, "SetPosition for another track ignored");
-    check(cl.player("OpenUri", g_variant_new("(s)", "shadetube://jam/test")) && waitFor(cl, [&] { return rx.uris == 1; }) &&
-              rx.uri == "shadetube://jam/test",
+    check(cl.player("OpenUri", g_variant_new("(s)", "fademusic://jam/test")) && waitFor(cl, [&] { return rx.uris == 1; }) &&
+              rx.uri == "fademusic://jam/test",
           "OpenUri -> onOpenUri");
 
     std::printf("property writes:\n");
@@ -439,7 +439,7 @@ void runClient(Smtc& smtc, Received& rx, CoverServer& cover, std::atomic<bool>& 
               "no cover: no mpris:artUrl");
 
         // A local file's cover (the local library's file:// URL, percent-encoded): used as it is, nothing fetched.
-        const std::filesystem::path localDir = std::filesystem::path(std::getenv("SHADETUBE_DATA_DIR")) / "Müzik klasörü";
+        const std::filesystem::path localDir = std::filesystem::path(std::getenv("FADEMUSIC_DATA_DIR")) / "Müzik klasörü";
         std::filesystem::create_directories(localDir);
         const std::filesystem::path localCover = localDir / "cover.png";
         std::ofstream(localCover, std::ios::binary) << "\x89PNG";
@@ -487,9 +487,9 @@ int main(int argc, char** argv) {
         g_test_dbus_up(privateBus);
         std::printf("(a private bus: %s)\n", g_test_dbus_get_bus_address(privateBus));
     }
-    const std::filesystem::path dir = std::filesystem::temp_directory_path() / ("shadetube-smtc-test-" + std::to_string(getpid()));
+    const std::filesystem::path dir = std::filesystem::temp_directory_path() / ("fademusic-smtc-test-" + std::to_string(getpid()));
     std::filesystem::create_directories(dir);
-    setenv("SHADETUBE_DATA_DIR", dir.c_str(), 1);
+    setenv("FADEMUSIC_DATA_DIR", dir.c_str(), 1);
     st::log::init();
     st::ThreadPool pool(2);
     st::ThreadPool::setShared(&pool);

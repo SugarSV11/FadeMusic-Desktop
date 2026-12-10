@@ -11,7 +11,7 @@
 //   lyrics    : script detection (Japanese needs kana, Chinese alone is not romanized), lines without the script left
 //               empty, the cache (read back, dropped when the lyrics change, Japanese without readings not kept)
 //
-// Offline. Everything runs in a per-process temp folder (SHADETUBE_DATA_DIR points there).
+// Offline. Everything runs in a per-process temp folder (FADEMUSIC_DATA_DIR points there).
 #include "lyrics/Romanize.h"
 
 #include "../TestEnv.h"
@@ -309,11 +309,11 @@ static void testLyrics() {
 
 int main() {
     testenv::utf8Console();
-    g_dir = testenv::tempDir() / (L"shadetube_romanize_test_" + std::to_wstring(testenv::pid()));
+    g_dir = testenv::tempDir() / (L"fademusic_romanize_test_" + std::to_wstring(testenv::pid()));
     std::error_code ec;
     fs::remove_all(g_dir, ec);
     fs::create_directories(g_dir, ec);
-    testenv::setEnv("SHADETUBE_DATA_DIR", g_dir);   // before anything asks paths::appData()
+    testenv::setEnv("FADEMUSIC_DATA_DIR", g_dir);   // before anything asks paths::appData()
 
     testKorean();
     testKana();

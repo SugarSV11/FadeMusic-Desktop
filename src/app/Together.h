@@ -34,8 +34,8 @@
 // hears nothing from the host for 35 s, or finds no session within 15 s, tries the next broker (the host fails over in
 // the same order and re-publishes there).
 //
-// Dev: SHADETUBE_JAM_HOST=1 starts a session at startup and SHADETUBE_JAM_INVITE_FILE=<path> receives its invite link;
-// SHADETUBE_JAM_JOIN=<invite link> joins one at startup (two sandbox profiles, see docs). Keys and links are never
+// Dev: FADEMUSIC_JAM_HOST=1 starts a session at startup and FADEMUSIC_JAM_INVITE_FILE=<path> receives its invite link;
+// FADEMUSIC_JAM_JOIN=<invite link> joins one at startup (two sandbox profiles, see docs). Keys and links are never
 // logged (logs carry jam::roomTag()).
 #include "catalog/Models.h"
 #include "core/Async.h"
@@ -55,7 +55,7 @@ class Button;
 
 namespace st::app {
 
-// App startup (through initFeatures()): the device id, the player hooks, a guest queue left by a crash, the shadetube:
+// App startup (through initFeatures()): the device id, the player hooks, a guest queue left by a crash, the fademusic:
 // URL protocol (real profile only) and the dev variables.
 void initTogether();
 
@@ -130,7 +130,7 @@ struct PaletteCommand {
 };
 std::vector<PaletteCommand> paletteCommands();
 
-// A shadetube: link handed over by a second launch (main.cpp, WM_COPYDATA): opens it like a pasted link.
+// A fademusic: link handed over by a second launch (main.cpp, WM_COPYDATA): opens it like a pasted link.
 void openForwardedLink(const std::wstring& text);
 
 } // namespace together

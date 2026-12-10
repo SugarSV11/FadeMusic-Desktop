@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(ShadeTube VERSION 0.18.0 LANGUAGES CXX C)   # C: the vendored Xiph decoders
+project(FadeMusic VERSION 0.18.0 LANGUAGES CXX C)   # C: the vendored Xiph decoders
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -18,7 +18,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 elseif(ANDROID)
     # Android (arm64-v8a, API 29+; tools/build-android.sh): the Linux sources against static libraries built by vcpkg
     # (android/vcpkg.json); ST_ANDROID swaps in the _android files where Linux uses GTK, WebKitGTK, libsecret or
-    # PulseAudio (docs/DEVELOPMENT.md, Android). The app is libshadetube.so, loaded by the Java activity in android/.
+    # PulseAudio (docs/DEVELOPMENT.md, Android). The app is libfademusic.so, loaded by the Java activity in android/.
     # The NDK's libc++ keeps std::jthread / std::stop_token behind its experimental switch (header-only: no library).
     add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-fexperimental-library>
                         "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${CMAKE_SOURCE_DIR}/src/core/AndroidCompat.h>")
@@ -36,7 +36,7 @@ elseif(APPLE)
     set(ST_ANDROID OFF)
     enable_language(OBJCXX)
 else()
-    message(FATAL_ERROR "ShadeTube builds on Windows, Linux, macOS and Android.")
+    message(FATAL_ERROR "FadeMusic builds on Windows, Linux, macOS and Android.")
 endif()
 
 if(ST_LINUX)
@@ -170,7 +170,7 @@ st_add_module(video)
 st_add_module(ui)
 st_add_module(app)
 if(WIN32)
-    add_subdirectory(src/setup)   # ShadeTubeSetup.exe (packs the app built above); Linux: package managers install
+    add_subdirectory(src/setup)   # FadeMusicSetup.exe (packs the app built above); Linux: package managers install
 endif()
 
 option(ST_BUILD_TESTS "Build developer test programs" ON)

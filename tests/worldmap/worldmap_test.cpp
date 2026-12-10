@@ -515,7 +515,7 @@ int main() {
     std::error_code ec;
     fs::remove_all(g_dir, ec);
     fs::create_directories(g_dir, ec);
-    testenv::setEnv("SHADETUBE_DATA_DIR", g_dir / "profile");
+    testenv::setEnv("FADEMUSIC_DATA_DIR", g_dir / "profile");
 
     testArea();
     testAsset();

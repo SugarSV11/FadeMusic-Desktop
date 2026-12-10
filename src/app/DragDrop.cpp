@@ -43,7 +43,7 @@ class DragGhost;
 struct DragState {
     bool active = false;
     bool explorer = false;           // an OLE drag from another app (Explorer): OLE drives it, not the mouse capture
-    bool demo = false;               // SHADETUBE_DRAG_DEMO: no mouse button is held
+    bool demo = false;               // FADEMUSIC_DRAG_DEMO: no mouse button is held
     DragPayload payload;
     gfx::Point pos{};
     DropTarget* target = nullptr;    // under the pointer (Shell chrome: lives as long as the window)
@@ -473,13 +473,13 @@ void dropOnQueue(int orderIndex, const DragPayload& payload) {
 
 namespace {
 
-// Dev check without a mouse (docs/DEVELOPMENT.md): SHADETUBE_DRAG_DEMO="x,y[,queue][,drop]" drags the first Liked
-// Songs (or, with SHADETUBE_DRAG_DEMO_FILES="path|path", those files as if from Explorer) to window point x,y 2.5 s
+// Dev check without a mouse (docs/DEVELOPMENT.md): FADEMUSIC_DRAG_DEMO="x,y[,queue][,drop]" drags the first Liked
+// Songs (or, with FADEMUSIC_DRAG_DEMO_FILES="path|path", those files as if from Explorer) to window point x,y 2.5 s
 // after startup and holds it there (for --screenshot), or drops it a second later with "drop"; "queue" opens the queue
 // panel first.
 void scheduleDemo() {
     wchar_t spec[64] = {};
-    if (!GetEnvironmentVariableW(L"SHADETUBE_DRAG_DEMO", spec, 64)) return;
+    if (!GetEnvironmentVariableW(L"FADEMUSIC_DRAG_DEMO", spec, 64)) return;
     static gfx::Point at{};
     static bool dropIt = false;
     at.x = static_cast<float>(_wtof(spec));
@@ -492,7 +492,7 @@ void scheduleDemo() {
         KillTimer(nullptr, id);
         DragPayload payload;
         wchar_t files[4096] = {};
-        if (GetEnvironmentVariableW(L"SHADETUBE_DRAG_DEMO_FILES", files, 4096)) {
+        if (GetEnvironmentVariableW(L"FADEMUSIC_DRAG_DEMO_FILES", files, 4096)) {
             std::wstring all = files;
             for (size_t start = 0; start <= all.size();) {
                 const size_t bar = std::min(all.find(L'|', start), all.size());
@@ -522,13 +522,13 @@ void scheduleDemo() {
     });
 }
 
-// Dev check of the player without a mouse (docs/DEVELOPMENT.md 5.4): SHADETUBE_PLAY_FILES="path|path" plays those
-// files / folders at startup as if dropped on the window; SHADETUBE_PLAYER_DEMO="<step>;<step>..." then runs each step
+// Dev check of the player without a mouse (docs/DEVELOPMENT.md 5.4): FADEMUSIC_PLAY_FILES="path|path" plays those
+// files / folders at startup as if dropped on the window; FADEMUSIC_PLAYER_DEMO="<step>;<step>..." then runs each step
 // <ms> after startup: play@ms, pause@ms, next@ms, prev@ms, like@ms (toggles the current song's like), seekfocus@ms (the
 // seek wave gets the keyboard focus), seek@ms=<seconds>, hover@ms=<x>,<y> (a simulated pointer at window DIPs).
 void schedulePlayDemo() {
     wchar_t files[4096] = {};
-    if (GetEnvironmentVariableW(L"SHADETUBE_PLAY_FILES", files, 4096)) {
+    if (GetEnvironmentVariableW(L"FADEMUSIC_PLAY_FILES", files, 4096)) {
         std::vector<std::wstring> list;
         const std::wstring all = files;
         for (size_t start = 0; start <= all.size();) {
@@ -540,7 +540,7 @@ void schedulePlayDemo() {
         if (!list.empty()) playDropped(std::move(list), -1);
     }
     wchar_t spec[1024] = {};
-    if (!GetEnvironmentVariableW(L"SHADETUBE_PLAYER_DEMO", spec, 1024)) return;
+    if (!GetEnvironmentVariableW(L"FADEMUSIC_PLAYER_DEMO", spec, 1024)) return;
     struct Step {
         std::wstring action, arg;
     };

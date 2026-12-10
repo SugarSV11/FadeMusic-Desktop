@@ -6,7 +6,7 @@
 //               çubuğu" on (ui::setFlatSeek); each one alone stops it
 //   gallery   : a window's tree (labels in every type style, buttons of each kind, a text field, a list in a scroll
 //               view) rendered with renderToPng in the dark and the light theme, then a menu, a toast and a dialog
-//               over it (their acrylic captures). The PNGs go to SHADETUBE_UIPORT_SHOTS when set (to compare the two
+//               over it (their acrylic captures). The PNGs go to FADEMUSIC_UIPORT_SHOTS when set (to compare the two
 //               platforms side by side), else to a temp folder that is removed.
 #include "core/Utf.h"
 #include "gfx/Bitmap.h"
@@ -433,7 +433,7 @@ int main() {
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 #endif
     std::setvbuf(stdout, nullptr, _IONBF, 0);
-    if (const char* shots = std::getenv("SHADETUBE_UIPORT_SHOTS"); shots && *shots) {
+    if (const char* shots = std::getenv("FADEMUSIC_UIPORT_SHOTS"); shots && *shots) {
         g_dir = fs::path(shots);
         g_keep = true;
     } else {

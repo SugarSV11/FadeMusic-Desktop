@@ -35,7 +35,7 @@ cover::Fitted groundOf(Color bgBase) {
 
 } // namespace
 
-// The micro-interactions' gate (ui/Micro): reduce motion off and Windows' animation effects on (SHADETUBE_CLIENT_ANIM
+// The micro-interactions' gate (ui/Micro): reduce motion off and Windows' animation effects on (FADEMUSIC_CLIENT_ANIM
 // overrides the system value).
 bool CoverBackdrop::animationsAllowed() { return ui::motion::micro(); }
 

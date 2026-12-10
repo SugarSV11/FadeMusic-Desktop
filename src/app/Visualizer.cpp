@@ -73,7 +73,7 @@ std::wstring devValue(const wchar_t* name) {
     return n > 0 && n < 512 ? std::wstring(v, n) : std::wstring();
 }
 
-// SHADETUBE_VIZ_SHOTS=<folder>;<ms>;<count>;<gap ms>: consecutive frames as PNGs once the view has been open <ms> (motion
+// FADEMUSIC_VIZ_SHOTS=<folder>;<ms>;<count>;<gap ms>: consecutive frames as PNGs once the view has been open <ms> (motion
 // checks; the main window's renderToPng).
 struct Shots {
     std::wstring folder;
@@ -83,7 +83,7 @@ struct Shots {
 Shots& shots() {
     static Shots s = [] {
         Shots r;
-        const std::wstring v = devValue(L"SHADETUBE_VIZ_SHOTS");
+        const std::wstring v = devValue(L"FADEMUSIC_VIZ_SHOTS");
         if (v.empty()) return r;
         std::vector<std::wstring> parts;
         size_t a = 0;
@@ -156,7 +156,7 @@ const char* Visualizer::modeId(Mode m) {
 
 Visualizer::Mode Visualizer::savedMode() {
     std::string id = Settings::get().visualizerMode;
-    if (const std::wstring dev = devValue(L"SHADETUBE_VIZ_MODE"); !dev.empty()) id = toUtf8(dev);
+    if (const std::wstring dev = devValue(L"FADEMUSIC_VIZ_MODE"); !dev.empty()) id = toUtf8(dev);
     for (int i = 0; i < kModes; ++i)
         if (id == modeId(static_cast<Mode>(i))) return static_cast<Mode>(i);
     return Mode::Ring;
@@ -797,7 +797,7 @@ void Visualizer::paint(Canvas& c) {
             win->invalidateAfter(drift);
         }
     }
-    // Dev: consecutive frames as PNGs (SHADETUBE_VIZ_SHOTS).
+    // Dev: consecutive frames as PNGs (FADEMUSIC_VIZ_SHOTS).
     if (auto& s = shots(); !s.folder.empty() && s.taken < s.count && !closing_) {
         static const double opened = ui::frame::realNow();
         if (ui::frame::realNow() - opened >= s.startMs + s.taken * s.gapMs) {
@@ -813,7 +813,7 @@ void Visualizer::paint(Canvas& c) {
 }
 
 void Visualizer::logStats(double paintMs) {
-    static const bool enabled = devFlag(L"SHADETUBE_VIZ_LOG");
+    static const bool enabled = devFlag(L"FADEMUSIC_VIZ_LOG");
     if (!enabled) return;
     ++frames_;
     paintMsSum_ += paintMs;

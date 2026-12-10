@@ -3,7 +3,7 @@
 //   winshell_test               commands: parsing, the `--command` argument, forwarding to a (hidden, own) window of
 //                               a test class; glyph icons: SVG -> pixels -> HICON / .ico; the exe icon as PNG; the
 //                               thumbnail toolbar's button states; the taskbar progress states; under a test AppUserModelID
-//                               (shadesofdeath.ShadeTube.WinShellTest.<pid>) and a temp profile: the AppUserModelId
+//                               (sugarsv11.FadeMusic.WinShellTest.<pid>) and a temp profile: the AppUserModelId
 //                               registry round trip, the Start menu shortcut rules in a temp folder (portable copy,
 //                               installed copy through a test uninstall key; the real shortcut is never touched under
 //                               a test AUMID), the jump list commit and its removal (kept while another copy runs: a
@@ -11,9 +11,9 @@
 //                               creates is removed at the end.
 //   winshell_test --start-menu  additionally puts the test shortcut in a folder of the real Start menu for a few
 //                               seconds and checks that the shell's Apps folder (what the media flyout reads) resolves
-//                               the test AUMID to "ShadeTube"; then removes it.
+//                               the test AUMID to "FadeMusic"; then removes it.
 //   winshell_test --remove-identity <test aumid> <profile>
-//                               cleanup after a sandboxed app run with SHADETUBE_AUMID: its AppUserModelId key, the
+//                               cleanup after a sandboxed app run with FADEMUSIC_AUMID: its AppUserModelId key, the
 //                               profile's shell folder and the jump list (ids without "WinShell" are refused).
 //   winshell_test --hold-window <class>
 //                               (internal) the "other running copy": a hidden window of <class> for up to 30 s.
@@ -76,7 +76,7 @@ std::vector<uint8_t> readFile(const fs::path& p) {
     return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
 }
 
-// A shortcut without an AppUserModelID (what ShadeTube 0.4 and older installed).
+// A shortcut without an AppUserModelID (what FadeMusic 0.4 and older installed).
 bool plainShortcut(const fs::path& lnk, const fs::path& target) {
     ComPtr<IShellLinkW> link;
     ComPtr<IPersistFile> file;
@@ -100,17 +100,17 @@ void testCommands() {
     for (Command c : {Command::PlayPause, Command::Next, Command::Previous, Command::Mini})
         roundTrip = roundTrip && ws::parseCommand(ws::commandName(c)) == c;
     check(roundTrip && std::wcslen(ws::commandName(Command::None)) == 0, "commandName <-> parseCommand round trip");
-    check(ws::commandFromArgs(L"\"C:\\Program Files\\Shade Tube\\ShadeTube.exe\" --command play-pause") == Command::PlayPause,
+    check(ws::commandFromArgs(L"\"C:\\Program Files\\Shade Tube\\FadeMusic.exe\" --command play-pause") == Command::PlayPause,
           "--command after a quoted exe path");
-    check(ws::commandFromArgs(L"ShadeTube.exe --preview --command mini --theme dark") == Command::Mini, "--command among other flags");
-    check(ws::commandFromArgs(L"ShadeTube.exe --command") == Command::None, "--command without a value");
-    check(ws::commandFromArgs(L"ShadeTube.exe --mini") == Command::None && ws::commandFromArgs(L"") == Command::None,
+    check(ws::commandFromArgs(L"FadeMusic.exe --preview --command mini --theme dark") == Command::Mini, "--command among other flags");
+    check(ws::commandFromArgs(L"FadeMusic.exe --command") == Command::None, "--command without a value");
+    check(ws::commandFromArgs(L"FadeMusic.exe --mini") == Command::None && ws::commandFromArgs(L"") == Command::None,
           "no --command");
 }
 
 // ---- forwarding -------------------------------------------------------------------------------------------------
 
-constexpr wchar_t kTestClass[] = L"ShadeTube.WinShellTest.Window";
+constexpr wchar_t kTestClass[] = L"FadeMusic.WinShellTest.Window";
 UINT g_commandMsg = 0;
 std::vector<WPARAM> g_received;
 
@@ -140,12 +140,12 @@ void testForwarding() {
     wc.lpszClassName = kTestClass;
     RegisterClassExW(&wc);
     // Hidden, like the main window while the app sits in the tray. Only this test's own class is ever targeted.
-    HWND w = CreateWindowExW(0, kTestClass, L"ShadeTube", WS_OVERLAPPEDWINDOW, 0, 0, 100, 100, nullptr, nullptr, wc.hInstance, nullptr);
+    HWND w = CreateWindowExW(0, kTestClass, L"FadeMusic", WS_OVERLAPPEDWINDOW, 0, 0, 100, 100, nullptr, nullptr, wc.hInstance, nullptr);
     check(w != nullptr, "test window (hidden) created");
     check(ws::forwardCommand(Command::Next, kTestClass), "forwardCommand(next) finds the window");
     check(ws::forwardCommand(Command::Mini, kTestClass), "forwardCommand(mini) finds the window");
     check(!ws::forwardCommand(Command::None, kTestClass), "forwardCommand(None) posts nothing");
-    check(!ws::forwardCommand(Command::PlayPause, L"ShadeTube.WinShellTest.NoSuchClass"), "no instance: false");
+    check(!ws::forwardCommand(Command::PlayPause, L"FadeMusic.WinShellTest.NoSuchClass"), "no instance: false");
     pump(200);
     check(g_received == std::vector<WPARAM>{static_cast<WPARAM>(Command::Next), static_cast<WPARAM>(Command::Mini)},
           "the window received exactly next, mini (wParam = Command)");
@@ -209,7 +209,7 @@ void testIcons() {
     const auto ico = ws::icoFile(images);
     const bool header = ico.size() > 6 + 3 * 16 && ico[2] == 1 && ico[4] == 3 && ico[6] == 16 && ico[22] == 24 && ico[38] == 32;
     check(header, std::format(".ico: 3 entries 16/24/32 ({} bytes)", ico.size()));
-    const fs::path tmp = fs::temp_directory_path() / std::format(L"ShadeTube-winshell-{}.ico", GetCurrentProcessId());
+    const fs::path tmp = fs::temp_directory_path() / std::format(L"FadeMusic-winshell-{}.ico", GetCurrentProcessId());
     std::ofstream(tmp, std::ios::binary).write(reinterpret_cast<const char*>(ico.data()), static_cast<std::streamsize>(ico.size()));
     const HICON loaded = static_cast<HICON>(LoadImageW(nullptr, tmp.c_str(), IMAGE_ICON, 24, 24, LR_LOADFROMFILE));
     check(loaded != nullptr, "Windows loads the written .ico");
@@ -331,7 +331,7 @@ void testAccentIcons() {
     WNDCLASSEXW wc{sizeof wc};
     wc.lpfnWndProc = DefWindowProcW;
     wc.hInstance = GetModuleHandleW(nullptr);
-    wc.lpszClassName = L"ShadeTube.WinShellTest.Icon";
+    wc.lpszClassName = L"FadeMusic.WinShellTest.Icon";
     RegisterClassExW(&wc);
     const HWND hwnd = CreateWindowExW(0, wc.lpszClassName, L"icon", WS_OVERLAPPEDWINDOW, 0, 0, 100, 100, nullptr, nullptr, wc.hInstance, nullptr);
     const auto windowIcon = [hwnd](WPARAM which) { return reinterpret_cast<HICON>(SendMessageW(hwnd, WM_GETICON, which, 0)); };
@@ -446,7 +446,7 @@ void testProgress() {
 
 // ---- identity -----------------------------------------------------------------------------------------------------
 
-// Another running ShadeTube for the installer: this exe again (--hold-window), with a hidden window of the instance
+// Another running FadeMusic for the installer: this exe again (--hold-window), with a hidden window of the instance
 // class. Stopped (it is our own child) when it goes out of scope.
 struct OtherCopy {
     PROCESS_INFORMATION pi{};
@@ -483,27 +483,27 @@ struct Sandbox {
 
 void testIdentity(const Sandbox& sb) {
     std::printf("\n-- AppUserModelID registration (%s)\n", u8(sb.appId).c_str());
-    check(ins::appUserModelId() == sb.appId && ins::appUserModelIdOverridden(), "SHADETUBE_AUMID overrides the id");
+    check(ins::appUserModelId() == sb.appId && ins::appUserModelIdOverridden(), "FADEMUSIC_AUMID overrides the id");
     check(ins::appIdKey() == L"Software\\Classes\\AppUserModelId\\" + sb.appId, "key path");
     check(ins::shellDir() == sb.root / L"profile" / L"shell", "shell folder inside the (test) profile");
     check(!keyExists(ins::appIdKey()), "no key before the test");
 
-    const fs::path png = ins::shellDir() / L"ShadeTube.png";
+    const fs::path png = ins::shellDir() / L"FadeMusic.png";
     const auto bytes = ws::appIconPng();
     check(ws::writeIfChanged(png, bytes) && !ws::writeIfChanged(png, bytes) && readFile(png) == bytes,
           "icon PNG written once, then left alone");
     check(ins::registerAppIdentity(png), "registerAppIdentity writes the key");
-    check(regValue(ins::appIdKey(), L"DisplayName") == L"ShadeTube" && regValue(ins::appIdKey(), L"IconUri") == png.wstring(),
-          "DisplayName = ShadeTube, IconUri = the PNG");
+    check(regValue(ins::appIdKey(), L"DisplayName") == L"FadeMusic" && regValue(ins::appIdKey(), L"IconUri") == png.wstring(),
+          "DisplayName = FadeMusic, IconUri = the PNG");
     const auto read = ins::readAppIdentity();
-    check(read.exists && read.displayName == L"ShadeTube" && read.iconUri == png.wstring(), "readAppIdentity");
+    check(read.exists && read.displayName == L"FadeMusic" && read.iconUri == png.wstring(), "readAppIdentity");
     check(!ins::registerAppIdentity(png), "unchanged values are not rewritten");
     const fs::path other = ins::shellDir() / L"Other.png";
     check(ins::registerAppIdentity(other) && regValue(ins::appIdKey(), L"IconUri") == other.wstring(), "a new icon path is written");
     ins::registerAppIdentity(png);
 
     // The whole registration as the app does it at startup, for a portable copy (the test uninstall key is absent).
-    const fs::path exe = sb.root / L"portable" / L"ShadeTube.exe";
+    const fs::path exe = sb.root / L"portable" / L"FadeMusic.exe";
     fs::create_directories(exe.parent_path());
     std::ofstream(exe) << "stub";
     ws::registerIdentity(exe);
@@ -516,11 +516,11 @@ void testIdentity(const Sandbox& sb) {
     check(ins::ensureStartShortcut(exe) == ins::ShortcutAction::None && !fs::exists(lnk), "a shortcut the user deleted stays deleted");
 
     fs::remove(ins::shellDir() / L"start-shortcut.flag");
-    check(plainShortcut(lnk, sb.root / L"gone" / L"ShadeTube.exe"), "old shortcut to a moved portable copy");
+    check(plainShortcut(lnk, sb.root / L"gone" / L"FadeMusic.exe"), "old shortcut to a moved portable copy");
     check(ins::ensureStartShortcut(exe) == ins::ShortcutAction::Retargeted && fs::equivalent(ins::shortcutTarget(lnk), exe) &&
               ins::shortcutAppId(lnk) == sb.appId,
           "... is pointed at this copy, with the AUMID");
-    const fs::path second = sb.root / L"second" / L"ShadeTube.exe";
+    const fs::path second = sb.root / L"second" / L"FadeMusic.exe";
     fs::create_directories(second.parent_path());
     std::ofstream(second) << "stub";
     check(plainShortcut(lnk, second) && ins::shortcutAppId(lnk).empty(), "shortcut to another existing copy, without the AUMID");
@@ -529,7 +529,7 @@ void testIdentity(const Sandbox& sb) {
           "... keeps its target and only gets the AUMID");
 
     // Installed copy (test uninstall key with an InstallLocation): its older shortcut only gets the AUMID.
-    const fs::path installed = sb.root / L"install" / L"ShadeTube.exe";
+    const fs::path installed = sb.root / L"install" / L"FadeMusic.exe";
     fs::create_directories(installed.parent_path());
     std::ofstream(installed) << "stub";
     HKEY key = nullptr;
@@ -584,10 +584,10 @@ void testStartMenu(const Sandbox& sb) {
         check(false, "Start menu folder");
         return;
     }
-    const fs::path folder = fs::path(programs) / std::format(L"ShadeTube WinShellTest {}", GetCurrentProcessId());
+    const fs::path folder = fs::path(programs) / std::format(L"FadeMusic WinShellTest {}", GetCurrentProcessId());
     CoTaskMemFree(programs);
-    SetEnvironmentVariableW(L"SHADETUBE_SHORTCUT_DIR", folder.c_str());
-    const fs::path exe = sb.root / L"portable" / L"ShadeTube.exe";
+    SetEnvironmentVariableW(L"FADEMUSIC_SHORTCUT_DIR", folder.c_str());
+    const fs::path exe = sb.root / L"portable" / L"FadeMusic.exe";
     fs::create_directories(exe.parent_path());
     std::ofstream(exe) << "stub";
     check(ins::ensureStartShortcut(exe) == ins::ShortcutAction::Created, "test shortcut in the real Start menu");
@@ -601,7 +601,7 @@ void testStartMenu(const Sandbox& sb) {
         }
         if (name.empty()) Sleep(100);
     }
-    check(name == L"ShadeTube", std::format("Apps folder resolves the AUMID to \"{}\"", u8(name)));
+    check(name == L"FadeMusic", std::format("Apps folder resolves the AUMID to \"{}\"", u8(name)));
     std::error_code ec;
     fs::remove_all(folder, ec);
     SHChangeNotify(SHCNE_RMDIR, SHCNF_PATHW | SHCNF_FLUSH, folder.c_str(), nullptr);
@@ -612,15 +612,15 @@ void testStartMenu(const Sandbox& sb) {
 
 int wmain(int argc, wchar_t** argv) {
     SetConsoleOutputCP(CP_UTF8);
-    // --remove-identity <test aumid> <profile>: after a sandboxed app run with SHADETUBE_AUMID, remove its key, shell
+    // --remove-identity <test aumid> <profile>: after a sandboxed app run with FADEMUSIC_AUMID, remove its key, shell
     // folder and jump list (the real id is refused).
     if (argc == 4 && std::wstring(argv[1]) == L"--remove-identity") {
         if (std::wstring(argv[2]) == ins::kAppUserModelId || std::wstring(argv[2]).find(L"WinShell") == std::wstring::npos) {
             std::printf("refused: only test ids containing \"WinShell\"\n");
             return 1;
         }
-        SetEnvironmentVariableW(L"SHADETUBE_AUMID", argv[2]);
-        SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", argv[3]);
+        SetEnvironmentVariableW(L"FADEMUSIC_AUMID", argv[2]);
+        SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", argv[3]);
         CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
         ins::unregisterAppIdentity();
         const bool gone = !keyExists(ins::appIdKey()) && !fs::exists(ins::shellDir());
@@ -634,7 +634,7 @@ int wmain(int argc, wchar_t** argv) {
         wc.hInstance = GetModuleHandleW(nullptr);
         wc.lpszClassName = argv[2];
         RegisterClassExW(&wc);
-        HWND w = CreateWindowExW(0, argv[2], L"ShadeTube", WS_OVERLAPPEDWINDOW, 0, 0, 100, 100, nullptr, nullptr, wc.hInstance, nullptr);
+        HWND w = CreateWindowExW(0, argv[2], L"FadeMusic", WS_OVERLAPPEDWINDOW, 0, 0, 100, 100, nullptr, nullptr, wc.hInstance, nullptr);
         pump(30000);
         if (w) DestroyWindow(w);
         return 0;
@@ -651,17 +651,17 @@ int wmain(int argc, wchar_t** argv) {
 
     // Test identity and locations before anything reads them (paths::appData() is cached on first use).
     Sandbox sb;
-    sb.root = fs::temp_directory_path() / std::format(L"ShadeTube-winshell-test-{}", GetCurrentProcessId());
-    sb.appId = std::format(L"shadesofdeath.ShadeTube.WinShellTest.{}", GetCurrentProcessId());
-    sb.uninstallKey = std::format(L"Software\\ShadeTubeTest\\WinShell{}\\ShadeTube", GetCurrentProcessId());
+    sb.root = fs::temp_directory_path() / std::format(L"FadeMusic-winshell-test-{}", GetCurrentProcessId());
+    sb.appId = std::format(L"sugarsv11.FadeMusic.WinShellTest.{}", GetCurrentProcessId());
+    sb.uninstallKey = std::format(L"Software\\FadeMusicTest\\WinShell{}\\FadeMusic", GetCurrentProcessId());
     fs::create_directories(sb.root / L"profile");
-    SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", (sb.root / L"profile").c_str());
-    SetEnvironmentVariableW(L"SHADETUBE_AUMID", sb.appId.c_str());
-    SetEnvironmentVariableW(L"SHADETUBE_INSTALL_DIR", (sb.root / L"install").c_str());
-    SetEnvironmentVariableW(L"SHADETUBE_SHORTCUT_DIR", (sb.root / L"startmenu").c_str());
-    SetEnvironmentVariableW(L"SHADETUBE_UNINSTALL_KEY", (L"HKCU\\" + sb.uninstallKey).c_str());
-    // Running copies are recognized by this class: the ShadeTube the user runs never counts as one.
-    SetEnvironmentVariableW(L"SHADETUBE_INSTANCE_CLASS", std::format(L"ShadeTube.WinShellTest.Instance.{}", GetCurrentProcessId()).c_str());
+    SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", (sb.root / L"profile").c_str());
+    SetEnvironmentVariableW(L"FADEMUSIC_AUMID", sb.appId.c_str());
+    SetEnvironmentVariableW(L"FADEMUSIC_INSTALL_DIR", (sb.root / L"install").c_str());
+    SetEnvironmentVariableW(L"FADEMUSIC_SHORTCUT_DIR", (sb.root / L"startmenu").c_str());
+    SetEnvironmentVariableW(L"FADEMUSIC_UNINSTALL_KEY", (L"HKCU\\" + sb.uninstallKey).c_str());
+    // Running copies are recognized by this class: the FadeMusic the user runs never counts as one.
+    SetEnvironmentVariableW(L"FADEMUSIC_INSTANCE_CLASS", std::format(L"FadeMusic.WinShellTest.Instance.{}", GetCurrentProcessId()).c_str());
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
 
     testCommands();
@@ -672,25 +672,25 @@ int wmain(int argc, wchar_t** argv) {
     testProgress();
     check(ws::registrationAllowed(), "a sandbox profile with a test AUMID may register");
     check(!ins::leaveRealShortcut(), "test AUMID + test Start menu folder: the test shortcut may be written");
-    SetEnvironmentVariableW(L"SHADETUBE_SHORTCUT_DIR", nullptr);
+    SetEnvironmentVariableW(L"FADEMUSIC_SHORTCUT_DIR", nullptr);
     check(ins::leaveRealShortcut() && ins::locations().shortcut.parent_path() != sb.root / L"startmenu",
-          "test AUMID without SHADETUBE_SHORTCUT_DIR: the real Start menu shortcut is left alone");
-    SetEnvironmentVariableW(L"SHADETUBE_SHORTCUT_DIR", (sb.root / L"startmenu").c_str());
+          "test AUMID without FADEMUSIC_SHORTCUT_DIR: the real Start menu shortcut is left alone");
+    SetEnvironmentVariableW(L"FADEMUSIC_SHORTCUT_DIR", (sb.root / L"startmenu").c_str());
     testIdentity(sb);
     if (startMenu) testStartMenu(sb);
 
     // A malformed override never names the real id.
-    SetEnvironmentVariableW(L"SHADETUBE_AUMID", L"bad id\\x");
+    SetEnvironmentVariableW(L"FADEMUSIC_AUMID", L"bad id\\x");
     check(ins::appUserModelId() != ins::kAppUserModelId && ins::appUserModelId().find(L'\\') == std::wstring::npos,
-          "malformed SHADETUBE_AUMID -> a harmless id, never the real one");
-    SetEnvironmentVariableW(L"SHADETUBE_AUMID", nullptr);
+          "malformed FADEMUSIC_AUMID -> a harmless id, never the real one");
+    SetEnvironmentVariableW(L"FADEMUSIC_AUMID", nullptr);
     check(!ws::registrationAllowed(), "a sandbox profile without a test AUMID never registers");
 
     // Cleanup: the test key tree (and its parent when empty), the temp folders, whatever a failed check left.
-    SetEnvironmentVariableW(L"SHADETUBE_AUMID", sb.appId.c_str());
+    SetEnvironmentVariableW(L"FADEMUSIC_AUMID", sb.appId.c_str());
     ins::unregisterAppIdentity();
-    RegDeleteTreeW(HKEY_CURRENT_USER, std::format(L"Software\\ShadeTubeTest\\WinShell{}", GetCurrentProcessId()).c_str());
-    RegDeleteKeyW(HKEY_CURRENT_USER, L"Software\\ShadeTubeTest");   // only succeeds when nothing else is in it
+    RegDeleteTreeW(HKEY_CURRENT_USER, std::format(L"Software\\FadeMusicTest\\WinShell{}", GetCurrentProcessId()).c_str());
+    RegDeleteKeyW(HKEY_CURRENT_USER, L"Software\\FadeMusicTest");   // only succeeds when nothing else is in it
     std::error_code ec;
     fs::remove_all(sb.root, ec);
     check(!keyExists(ins::appIdKey()) && !fs::exists(sb.root), "cleanup: no test key or folder left");

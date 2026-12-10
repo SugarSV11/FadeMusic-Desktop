@@ -10,7 +10,7 @@
 //      hands over to its neighbour) / the limit of ten; the command filter (listen together) refuses all of it; and a
 //      new Player restores every queue from session.json, unshuffling back to the context's order.
 //   queues_test
-// Runs in a temporary profile (SHADETUBE_DATA_DIR) and needs an audio output device for part 2.
+// Runs in a temporary profile (FADEMUSIC_DATA_DIR) and needs an audio output device for part 2.
 #include "core/Dispatcher.h"
 #include "core/Settings.h"
 #include "player/Player.h"
@@ -432,11 +432,11 @@ void testPlayer(const fs::path& tmp) {
 } // namespace
 
 int main() {
-    const fs::path tmp = st::testenv::tempDir() / ("shadetube_queues_test_" + std::to_string(st::testenv::pid()));
+    const fs::path tmp = st::testenv::tempDir() / ("fademusic_queues_test_" + std::to_string(st::testenv::pid()));
     std::error_code ec;
     fs::remove_all(tmp, ec);
     fs::create_directories(tmp / L"profile");
-    st::testenv::setEnv("SHADETUBE_DATA_DIR", tmp / L"profile");   // never the user's profile
+    st::testenv::setEnv("FADEMUSIC_DATA_DIR", tmp / L"profile");   // never the user's profile
     testSet();
     testNormalize();
     testStateJson();

@@ -52,7 +52,7 @@ protected:
 
 private:
     void applyPendingScroll();
-    bool devScrolled_ = false;   // SHADETUBE_HEADER_SCROLL applied (dev)
+    bool devScrolled_ = false;   // FADEMUSIC_HEADER_SCROLL applied (dev)
 };
 
 std::unique_ptr<Page> createPage(const Route& route);

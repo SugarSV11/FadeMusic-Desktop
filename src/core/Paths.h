@@ -1,14 +1,14 @@
 #pragma once
-// Where the app keeps its files. SHADETUBE_DATA_DIR (dev / tests) puts everything (settings, logs, caches) in that one
+// Where the app keeps its files. FADEMUSIC_DATA_DIR (dev / tests) puts everything (settings, logs, caches) in that one
 // folder instead, so a test run never touches the user's profile.
 //
-// Windows: everything under %LOCALAPPDATA%\ShadeTube (created on first use).
+// Windows: everything under %LOCALAPPDATA%\FadeMusic (created on first use).
 // Linux (XDG base directories; Flatpak points them into ~/.var/app/<id>/):
-//   appData()       $XDG_DATA_HOME/ShadeTube    (~/.local/share/ShadeTube: library, session, accounts, lists...)
-//   settingsFile()  $XDG_CONFIG_HOME/ShadeTube/settings.json   (~/.config/ShadeTube)
-//   cacheDir()      $XDG_CACHE_HOME/ShadeTube   (~/.cache/ShadeTube: disposable)
-//   logDir()        $XDG_STATE_HOME/ShadeTube/logs   (~/.local/state/ShadeTube/logs)
-//   runtimeDir()    $XDG_RUNTIME_DIR/ShadeTube  (sockets, locks; 0700, gone at logout)
+//   appData()       $XDG_DATA_HOME/FadeMusic    (~/.local/share/FadeMusic: library, session, accounts, lists...)
+//   settingsFile()  $XDG_CONFIG_HOME/FadeMusic/settings.json   (~/.config/FadeMusic)
+//   cacheDir()      $XDG_CACHE_HOME/FadeMusic   (~/.cache/FadeMusic: disposable)
+//   logDir()        $XDG_STATE_HOME/FadeMusic/logs   (~/.local/state/FadeMusic/logs)
+//   runtimeDir()    $XDG_RUNTIME_DIR/FadeMusic  (sockets, locks; 0700, gone at logout)
 #include <filesystem>
 
 namespace st::paths {

@@ -314,7 +314,7 @@ ThemeParseResult parseTheme(std::string_view text, const ThemeSpec& darkBase, co
 
     if (const auto sc = j.find("$schema"); sc != j.end()) {
         const std::string schema = sc->is_string() ? sc->get<std::string>() : std::string{};
-        if (schema != "shadetube-theme/1" && schema != "shadetube-tokens/1") {
+        if (schema != "fademusic-theme/1" && schema != "fademusic-tokens/1") {
             if (strict) return fail(ThemeError::UnknownFormat, schema.empty() ? "$schema is not a string" : schema);
             r.warnings.push_back("unknown $schema " + schema);
         }
@@ -469,7 +469,7 @@ ThemeParseResult parseTheme(std::string_view text, const ThemeSpec& darkBase, co
 
 std::string serializeTheme(const ThemeSpec& s) {
     ordered j;
-    j["$schema"] = "shadetube-theme/1";
+    j["$schema"] = "fademusic-theme/1";
     j["name"] = s.name;
     j["base"] = s.light ? "light" : "dark";
     const ThemeKeys k = s.keys();

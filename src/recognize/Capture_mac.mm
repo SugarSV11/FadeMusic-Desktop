@@ -6,7 +6,7 @@
 // on Linux. Access: macOS asks once (the app's NSMicrophoneUsageDescription); start() waits for that answer, and a
 // denied microphone is AccessDenied - Core Audio would otherwise deliver silence.
 //
-// System sound (macOS 14.2+): a Core Audio process tap of everything played except ShadeTube's own process (so the app
+// System sound (macOS 14.2+): a Core Audio process tap of everything played except FadeMusic's own process (so the app
 // never recognizes its own playback, as Windows' process loopback), read through a private aggregate device whose IO
 // block delivers the tap's float samples at the device's rate. The first capture asks for "System Audio Recording"
 // (the bundle's NSAudioCaptureUsageDescription); without that permission Core Audio delivers silence. On an older
@@ -63,7 +63,7 @@ AudioObjectPropertyAddress global(AudioObjectPropertySelector selector,
     return {selector, scope, kAudioObjectPropertyElementMain};
 }
 
-// ShadeTube's own process object (Core Audio has one once the process has opened audio); unknown otherwise.
+// FadeMusic's own process object (Core Audio has one once the process has opened audio); unknown otherwise.
 AudioObjectID ownProcessObject() {
     pid_t pid = getpid();
     AudioObjectID object = kAudioObjectUnknown;
@@ -103,14 +103,14 @@ struct SystemTap {
         CATapDescription* desc =
             [[CATapDescription alloc] initStereoGlobalTapButExcludeProcesses:ownExcluded ? @[ @(own) ] : @[]];
         desc.UUID = [NSUUID UUID];
-        desc.name = @"ShadeTube song recognition";
+        desc.name = @"FadeMusic song recognition";
         desc.privateTap = YES;
         desc.muteBehavior = CATapUnmuted;
         if (OSStatus s = AudioHardwareCreateProcessTap(desc, &tap); s != noErr) return s;
         NSString* output = defaultOutputUid();
         if (!output) return kAudioHardwareBadDeviceError;
         NSDictionary* config = @{
-            @kAudioAggregateDeviceNameKey : @"ShadeTube song recognition",
+            @kAudioAggregateDeviceNameKey : @"FadeMusic song recognition",
             @kAudioAggregateDeviceUIDKey : [NSUUID UUID].UUIDString,
             @kAudioAggregateDeviceMainSubDeviceKey : output,
             @kAudioAggregateDeviceIsPrivateKey : @YES,
@@ -265,7 +265,7 @@ bool Capture::startSystem() {
         }
         ownIncluded_ = !d->system->ownExcluded;
         ST_LOG_INFO(kTag, "system sound: a process tap at {} Hz{}", d->system->rate,
-                    d->system->ownExcluded ? ", ShadeTube's own sound left out" : "");
+                    d->system->ownExcluded ? ", FadeMusic's own sound left out" : "");
         thread_ = std::jthread([this, d](std::stop_token st) {
             audio::plat::setThreadName("st-capture");
             run(st, d);

@@ -23,7 +23,7 @@
 namespace st::ui {
 
 struct WindowOptions {
-    std::wstring title = L"ShadeTube";
+    std::wstring title = L"FadeMusic";
     int x = CW_USEDEFAULT, y = CW_USEDEFAULT, width = 1440, height = 900;   // DIPs
     int minWidth = 960, minHeight = 600;
     bool customChrome = true;
@@ -272,14 +272,14 @@ public:
     // A new content size (DIPs at the current zoom): GTK resizes the window around it; the desktop keeps where it is.
     // A non-resizable window gets exactly that size.
     void resizeClient(float widthDip, float heightDip);
-    // Dev (SHADETUBE_OVERLAY_DEMO): a key press dispatched like a real one (its modifiers held meanwhile; one nobody
+    // Dev (FADEMUSIC_OVERLAY_DEMO): a key press dispatched like a real one (its modifiers held meanwhile; one nobody
     // takes types its control / printable character), and text typed into the focused field.
     void simulateKey(const KeyEvent& e);
     void simulateText(std::wstring_view text);
-    // Dev (SHADETUBE_SCROLL_DEMO, SHADETUBE_MEM_DEMO): a wheel turn at a window point (DIPs) for the widgets under it,
+    // Dev (FADEMUSIC_SCROLL_DEMO, FADEMUSIC_MEM_DEMO): a wheel turn at a window point (DIPs) for the widgets under it,
     // as the wheel delivers it: `dy` / `dx` in notches (+ = away from the user / to the right; fractions: a touchpad).
     void simulateWheel(Point windowPos, float dy, float dx = 0);
-    // Dev (SHADETUBE_MEM_DEMO's frame times): after each frame the window drew, the UI thread's CPU time of it in ms
+    // Dev (FADEMUSIC_MEM_DEMO's frame times): after each frame the window drew, the UI thread's CPU time of it in ms
     // (from the frame clock's before-paint to its after-paint: the paint, the hand-over and GTK's render).
     std::function<void(double cpuMs)> onFramePainted;
 #endif
@@ -290,7 +290,7 @@ public:
     // A hint "@<id>" is looked up when the tooltip shows through this resolver (the app maps a shortcut action id to its
     // current key combo, so a rebound key is right at once); an empty answer shows the label alone.
     static void setTooltipHintResolver(std::function<std::wstring(std::string_view id)> resolver);
-    // Dev (SHADETUBE_HOVER_AT): hover state as if the pointer rested at `windowPos` (DIPs), kept until the real pointer
+    // Dev (FADEMUSIC_HOVER_AT): hover state as if the pointer rested at `windowPos` (DIPs), kept until the real pointer
     // moves over the window (a pointer outside does not clear it). For screenshots of hover looks and tooltips.
     void simulateHover(Point windowPos);
     // Re-sends the pointer's position as a mouse move (posted): content that slid under a still pointer (a scroll
@@ -319,8 +319,8 @@ public:
     static Window* fromHwnd(HWND hwnd);
     LRESULT handleMessageThunk(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp);
 #endif
-    // Window class of every Window ("ShadeTube.Window"; single-instance lookups find the app by it). setClassName only
-    // before the first Window exists: a test instance gets a class of its own (main.cpp, SHADETUBE_INSTANCE_CLASS).
+    // Window class of every Window ("FadeMusic.Window"; single-instance lookups find the app by it). setClassName only
+    // before the first Window exists: a test instance gets a class of its own (main.cpp, FADEMUSIC_INSTANCE_CLASS).
     // Linux: the GtkWindow's name (CSS / tests).
     static void setClassName(std::wstring name);
     static const std::wstring& className();

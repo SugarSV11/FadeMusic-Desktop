@@ -1,13 +1,13 @@
 #pragma once
-// "Windows ile başlat": the HKCU Run value that starts ShadeTube at sign-in (`"<exe>" --autostart`).
+// "Windows ile başlat": the HKCU Run value that starts FadeMusic at sign-in (`"<exe>" --autostart`).
 //
 // Windows' own switch for it (Task Manager › Startup apps, Settings › Apps › Startup) is a separate value under
 // Explorer\StartupApproved\Run: disabledByWindows() reads it, and turning the option on in Ayarlar clears it so the
 // user's latest choice wins. At startup the value is kept pointing at the exe that should start (the installed copy
 // when there is one, else the running one), so a moved portable copy or an install keeps working.
 //
-// Sandbox: a profile under SHADETUBE_DATA_DIR, or a test that redirects the installer's locations, never touches the
-// real values unless SHADETUBE_RUN_KEY names a test key (under HKCU; its StartupApproved stand-in is the subkey
+// Sandbox: a profile under FADEMUSIC_DATA_DIR, or a test that redirects the installer's locations, never touches the
+// real values unless FADEMUSIC_RUN_KEY names a test key (under HKCU; its StartupApproved stand-in is the subkey
 // "StartupApproved"). Standalone (core only): tests/shortcuts and the installer tests compile it directly.
 #include <filesystem>
 #include <optional>

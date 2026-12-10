@@ -1,4 +1,4 @@
-package io.github.shadesofdeath.shadetube;
+package io.github.sugarsv11.fademusic;
 
 // The app's media session (src/app/Smtc_android.cpp): the media notification, the lock screen, headset / Bluetooth
 // buttons and Android's media controls. Process-wide (static): the music outlives the activity. While something plays,
@@ -136,7 +136,7 @@ final class Media {
         NotificationChannel ch = new NotificationChannel(CHANNEL, "Playback", NotificationManager.IMPORTANCE_LOW);
         ch.setShowBadge(false);
         c.getSystemService(NotificationManager.class).createNotificationChannel(ch);
-        session = new MediaSession(c, "ShadeTube");
+        session = new MediaSession(c, "FadeMusic");
         session.setCallback(new MediaSession.Callback() {
             @Override public void onPlay() { MainActivity.nativeMediaButton(PLAY); }
             @Override public void onPause() { MainActivity.nativeMediaButton(PAUSE); }

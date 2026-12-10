@@ -55,7 +55,7 @@ struct ComScope {
 // The picture shown in the open dialog (a temporary file gfx::ImageCache can load).
 fs::path previewDir() {
     std::error_code ec;
-    return fs::temp_directory_path(ec) / L"ShadeTube";
+    return fs::temp_directory_path(ec) / L"FadeMusic";
 }
 
 struct Target {
@@ -615,7 +615,7 @@ void open(const std::vector<Track>& tracks) {
 
 void initDevHook() {
     wchar_t buf[32] = {};
-    if (GetEnvironmentVariableW(L"SHADETUBE_TAG_EDITOR", buf, 32) == 0) return;
+    if (GetEnvironmentVariableW(L"FADEMUSIC_TAG_EDITOR", buf, 32) == 0) return;
     // "<n>" = the first n songs, "<first>,<n>" = n songs from index first.
     const wchar_t* comma = wcschr(buf, L',');
     const size_t first = comma ? static_cast<size_t>(std::max(0, _wtoi(buf))) : 0;

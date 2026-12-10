@@ -338,7 +338,7 @@ int main() {
 #ifdef _WIN32
     CoInitializeEx(nullptr, COINIT_MULTITHREADED);
 #endif
-    const fs::path dir = st::testenv::tempDir() / (L"shadetube_playlist_edit_test_" + std::to_wstring(st::testenv::pid()));
+    const fs::path dir = st::testenv::tempDir() / (L"fademusic_playlist_edit_test_" + std::to_wstring(st::testenv::pid()));
     std::error_code ec;
     fs::create_directories(dir, ec);
 

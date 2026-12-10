@@ -1,4 +1,4 @@
-"""ShadeTube's icon set: writes assets/icons/<grid>/<name>.svg for every grid from the drawings in this file.
+"""FadeMusic's icon set: writes assets/icons/<grid>/<name>.svg for every grid from the drawings in this file.
 
 One thin-outline language for the whole app (docs/DEVELOPMENT.md, "Icons"):
 
@@ -20,7 +20,7 @@ One thin-outline language for the whole app (docs/DEVELOPMENT.md, "Icons"):
 
     python tools/icons.py                 # rewrite assets/icons (old "-thin" files go; other files not drawn here
                                           # are kept and listed)
-    python tools/icons.py --design DIR    # also write DIR/icons (the design package's copy, ShadeTube-Design)
+    python tools/icons.py --design DIR    # also write DIR/icons (the design package's copy, FadeMusic-Design)
     python tools/icons.py --check         # exit 1 when assets/icons differs from these drawings
 
 Names: <name>.svg; the player bar's old "<name>-thin" names are aliases resolved by gfx::Icons (gfx/IconGrid.h).

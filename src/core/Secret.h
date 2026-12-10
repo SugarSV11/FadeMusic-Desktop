@@ -26,8 +26,8 @@ namespace st::secret {
 std::optional<std::string> protect(std::string_view plain, std::wstring_view description);
 std::optional<std::string> unprotect(std::string_view blob);
 
-// Linux, tests: never touch the user's keyring (the derived key only). SHADETUBE_SECRET_BACKEND=file does the same, and
-// so does a sandbox profile (SHADETUBE_DATA_DIR) unless SHADETUBE_SECRET_BACKEND=keyring.
+// Linux, tests: never touch the user's keyring (the derived key only). FADEMUSIC_SECRET_BACKEND=file does the same, and
+// so does a sandbox profile (FADEMUSIC_DATA_DIR) unless FADEMUSIC_SECRET_BACKEND=keyring.
 void useDerivedKeyOnly(bool on);
 
 } // namespace st::secret

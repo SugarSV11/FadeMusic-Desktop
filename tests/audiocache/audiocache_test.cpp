@@ -12,14 +12,14 @@
 //   4. The playback buffer's completion hook against an in-process HTTP server answering ranged requests: called once
 //      with the exact bytes, also after a far seek restarted the download; never for a cancelled download.
 //   5. The engine: a WAV streamed over HTTP with StreamSource::onComplete lands in the cache, and the cached file plays.
-//   6. A real player::Player with SHADETUBE_OFFLINE=1 (YouTube unreachable): pinned songs play from the cache with
+//   6. A real player::Player with FADEMUSIC_OFFLINE=1 (YouTube unreachable): pinned songs play from the cache with
 //      their match, the next one is preloaded from it (a gapless handoff, no resolve in between), a preview plays from
 //      it, another quality setting still plays the cached format once resolving fails, a seek made while a song (or a
 //      podcast episode, served by the HTTP server) still resolves is where it starts, an audio device outage (the
 //      simulated one of audio/WasapiOutput) keeps the song and its cache file, and a damaged file is dropped instead of
 //      played.
 //   audiocache_test
-// Runs in a temporary profile (SHADETUBE_DATA_DIR); parts 5 and 6 need an audio output device.
+// Runs in a temporary profile (FADEMUSIC_DATA_DIR); parts 5 and 6 need an audio output device.
 #include "../TestSocket.h"
 
 #include "audio/AudioEngine.h"
@@ -538,7 +538,7 @@ bool pumpUntil(F done, unsigned timeoutMs) {
 }
 
 void testPlayer(const fs::path& tmp) {
-    std::printf("player: songs from the cache with YouTube unreachable (SHADETUBE_OFFLINE)\n");
+    std::printf("player: songs from the cache with YouTube unreachable (FADEMUSIC_OFFLINE)\n");
     using st::player::Status;
     using PS = st::player::Player::PreviewState;
     st::Dispatcher::init();
@@ -547,7 +547,7 @@ void testPlayer(const fs::path& tmp) {
     AudioCache cache(tmp / L"player");
     cache.setFreeSpaceProbe([] { return kHugeFree; });
     cache.setLimit(64ll << 20);
-    // The app's shared transport, which SHADETUBE_OFFLINE cuts off (a default YoutubeClient would have its own).
+    // The app's shared transport, which FADEMUSIC_OFFLINE cuts off (a default YoutubeClient would have its own).
     st::youtube::MatchService matcher{YoutubeExplode::YoutubeClient(st::http::client())};
     CHECK(st::http::simulatedOffline());
     // The stream choice of the player's default quality (High): Opus when this machine decodes it.
@@ -726,12 +726,12 @@ void testPlayer(const fs::path& tmp) {
 int main() {
     setvbuf(stdout, nullptr, _IONBF, 0);   // progress shows up as it happens, also when redirected
     // Per process: parallel runs (several checkouts) must not delete each other's files.
-    const fs::path tmp = st::testenv::tempDir() / ("shadetube_audiocache_test_" + std::to_string(st::testenv::pid()));
+    const fs::path tmp = st::testenv::tempDir() / ("fademusic_audiocache_test_" + std::to_string(st::testenv::pid()));
     std::error_code ec;
     fs::remove_all(tmp, ec);
     fs::create_directories(tmp);
-    st::testenv::setEnv("SHADETUBE_DATA_DIR", tmp / L"profile");   // never the user's profile
-    st::testenv::setEnv("SHADETUBE_OFFLINE", "1");                // YouTube unreachable (part 6)
+    st::testenv::setEnv("FADEMUSIC_DATA_DIR", tmp / L"profile");   // never the user's profile
+    st::testenv::setEnv("FADEMUSIC_OFFLINE", "1");                // YouTube unreachable (part 6)
     testStore(tmp);
     testSafety(tmp);
     testSize(tmp);

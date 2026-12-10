@@ -832,7 +832,7 @@ static void liveLevel(Source source, double seconds) {
         std::printf("  not opened: %s (%.0f ms)\n", captureErrorName(c.error()), nowMs() - t0);
         return;
     }
-    std::printf("  opened in %.0f ms%s\n", nowMs() - t0, c.ownSoundIncluded() ? " (ShadeTube's own sound included)" : "");
+    std::printf("  opened in %.0f ms%s\n", nowMs() - t0, c.ownSoundIncluded() ? " (FadeMusic's own sound included)" : "");
     std::vector<float> got;
     float peak = 0;
     while (nowMs() - t0 < seconds * 1000) {

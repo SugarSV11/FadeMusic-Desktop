@@ -135,7 +135,7 @@ struct State {
     bool notifyPosted = false;
     std::shared_ptr<std::atomic<bool>> cancel = std::make_shared<std::atomic<bool>>(false);
     std::vector<Entry> early;   // put before the file was read
-    bool fast = false;          // dev: SHADETUBE_BPM_FAST
+    bool fast = false;          // dev: FADEMUSIC_BPM_FAST
     Demand demand;
     Lifetime life;
 };
@@ -453,9 +453,9 @@ std::wstring tempFileFor(const std::string& mime) {
     const std::wstring ext = mime.find("webm") != std::string::npos ? L".webm" : L".m4a";
     return (std::filesystem::temp_directory_path() /
 #ifdef _WIN32
-            (L"shadetube-analysis-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(n++) + ext))
+            (L"fademusic-analysis-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(n++) + ext))
 #else
-            (L"shadetube-analysis-" + std::to_wstring(static_cast<long>(::getpid())) + L"-" + std::to_wstring(n++) + ext))
+            (L"fademusic-analysis-" + std::to_wstring(static_cast<long>(::getpid())) + L"-" + std::to_wstring(n++) + ext))
 #endif
         .wstring();
 }
@@ -729,8 +729,8 @@ void init() {
     if (s.wired) return;
     s.wired = true;
     s.startedAt = steadyMs();
-    // Dev: SHADETUBE_BPM_FAST=1 starts at once and analyses back to back (measurements, screenshots).
-    if (GetEnvironmentVariableW(L"SHADETUBE_BPM_FAST", nullptr, 0) > 0) {
+    // Dev: FADEMUSIC_BPM_FAST=1 starts at once and analyses back to back (measurements, screenshots).
+    if (GetEnvironmentVariableW(L"FADEMUSIC_BPM_FAST", nullptr, 0) > 0) {
         s.startedAt -= kStartDelayMs;
         s.fast = true;
     }

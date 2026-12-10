@@ -1,5 +1,5 @@
 // Developer test for audio/TagWriter on Linux, offline (tags_test.cpp is the Windows one: Media Foundation encoders,
-// the property system). Files are made with FFmpeg's encoders in a per-process work folder ($TMPDIR/ShadeTube-tags-
+// the property system). Files are made with FFmpeg's encoders in a per-process work folder ($TMPDIR/FadeMusic-tags-
 // test-<pid>, deleted at the end unless --keep):
 //   * MP3 (libmp3lame, ID3v2.3 + ID3v1 from the muxer), FLAC (Vorbis comments), M4A (AAC; moov after mdat, and before
 //     it with faststart), a FLAC with a Turkish / non-BMP file name.
@@ -58,7 +58,7 @@ bool noLeftovers() {
     bool clean = true;
     for (const auto& e : fs::directory_iterator(g_dir)) {
         const std::string n = e.path().filename().string();
-        if (n.find(".shadetube.") != std::string::npos) {
+        if (n.find(".fademusic.") != std::string::npos) {
             std::printf("    leftover: %s\n", n.c_str());
             clean = false;
         }
@@ -294,7 +294,7 @@ void testSafety(const fs::path& source) {
 int main(int argc, char** argv) {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     const bool keep = argc > 1 && std::strcmp(argv[1], "--keep") == 0;
-    g_dir = fs::temp_directory_path() / ("ShadeTube-tags-test-" + std::to_string(::getpid()));
+    g_dir = fs::temp_directory_path() / ("FadeMusic-tags-test-" + std::to_string(::getpid()));
     std::error_code ec;
     fs::remove_all(g_dir, ec);
     fs::create_directories(g_dir);

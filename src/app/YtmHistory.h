@@ -1,5 +1,5 @@
 #pragma once
-// The YouTube Music listening history (issue #3): the songs really listened to in ShadeTube are added to the history of
+// The YouTube Music listening history (issue #3): the songs really listened to in FadeMusic are added to the history of
 // the user's Google account, the way music.youtube.com's own player reports a play. Optional, off by default
 // (Settings::ytmHistoryEnabled) and only with a session the user signed in with.
 //
@@ -22,7 +22,7 @@
 //
 // Threading: every public member is UI-thread only (a Lifetime guards continuations); the network runs on workers.
 // Standalone: core + nlohmann::json (+ YoutubeExplode's MusicClient::clientVersion, app/LoginWindow.h's LoginSpec).
-// Dev / tests: SHADETUBE_YTM_BASE replaces https://music.youtube.com as the address asked (the ping URL is the one its
+// Dev / tests: FADEMUSIC_YTM_BASE replaces https://music.youtube.com as the address asked (the ping URL is the one its
 // player answer names).
 //
 // The same session serves the YouTube Music sync (app/YtmSync, issue #21): sessionCookies() hands it a copy for its own
@@ -90,7 +90,7 @@ std::optional<Account> accountFrom(const nlohmann::json& menu);
 // `unixSeconds`, Origin / X-Origin / Referer, X-Goog-AuthUser, a desktop browser's user agent). Never logged.
 http::HttpResponse post(const std::string& base, const std::string& endpoint, nlohmann::json body, const Cookies& jar,
                         int64_t unixSeconds, const std::string& query = {}, const http::CancellationToken& ct = {});
-// The address asked: SHADETUBE_YTM_BASE (dev / tests), else https://music.youtube.com.
+// The address asked: FADEMUSIC_YTM_BASE (dev / tests), else https://music.youtube.com.
 std::string defaultBase();
 // Overwrites the cookie values in memory and empties the jar (a copy that is no longer needed).
 void wipe(Cookies& jar);
@@ -146,7 +146,7 @@ public:
     static std::filesystem::path loginDir();
     static void removeLoginDir(int retries = 3);   // retried a few seconds later while the browser still holds it
 
-    // Tests: the address asked instead of https://music.youtube.com (also SHADETUBE_YTM_BASE).
+    // Tests: the address asked instead of https://music.youtube.com (also FADEMUSIC_YTM_BASE).
     std::string base;
     // Tests: unix seconds for the authorization hash (default: the system clock).
     std::function<int64_t()> clock;

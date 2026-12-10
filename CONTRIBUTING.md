@@ -1,32 +1,32 @@
-# Contributing to ShadeTube
+# Contributing to FadeMusic
 
 Thanks for helping! Bug reports, ideas and pull requests are all welcome. This page explains what makes a
 contribution easy to review and merge.
 
 ## Reporting a bug or asking for a feature
 
-Open an [issue](https://github.com/shadesofdeath/ShadeTube/issues/new/choose) and pick the form that fits. For a bug,
+Open an [issue](https://github.com/SugarSV11/FadeMusic-Desktop/issues/new/choose) and pick the form that fits. For a bug,
 these make the difference:
 
-- **ShadeTube version** (*Settings › About*) and **system** (Windows 10/11, or the Linux distribution and which
+- **FadeMusic version** (*Settings › About*) and **system** (Windows 10/11, or the Linux distribution and which
   package: .deb, Flatpak or AppImage).
 - **What happened** and **what you expected**, with the exact error text or a screenshot.
 - **Steps** to make it happen again.
-- **The log**, if it might help: `shadetube.log` in `%LOCALAPPDATA%\ShadeTube\logs` (Windows),
-  `~/.local/state/ShadeTube/logs` (Linux .deb / AppImage) or
-  `~/.var/app/io.github.shadesofdeath.ShadeTube/.local/state/ShadeTube/logs` (Flatpak). The log never contains your
+- **The log**, if it might help: `fademusic.log` in `%LOCALAPPDATA%\FadeMusic\logs` (Windows),
+  `~/.local/state/FadeMusic/logs` (Linux .deb / AppImage) or
+  `~/.var/app/io.github.sugarsv11.FadeMusic/.local/state/FadeMusic/logs` (Flatpak). The log never contains your
   cookies or tokens, but look through it before posting anyway.
 
 **Security problems** (a way to read someone's session, run code, etc.): please don't open a public issue. Use
-**Report a vulnerability** in the repository's [Security tab](https://github.com/shadesofdeath/ShadeTube/security), so
+**Report a vulnerability** in the repository's [Security tab](https://github.com/SugarSV11/FadeMusic-Desktop/security), so
 only the maintainer sees it until it's fixed.
 
 ## Before you write code
 
 - **Small fixes**: just send the pull request.
 - **Bigger changes** (a new feature, a new service the app talks to, a new platform, a new dependency): open an issue
-  first and describe the idea. [#10](https://github.com/shadesofdeath/ShadeTube/issues/10) and the macOS port in
-  [#2](https://github.com/shadesofdeath/ShadeTube/issues/2) are good examples. You'll get an answer on direction
+  first and describe the idea. [#10](https://github.com/SugarSV11/FadeMusic-Desktop/issues/10) and the macOS port in
+  [#2](https://github.com/SugarSV11/FadeMusic-Desktop/issues/2) are good examples. You'll get an answer on direction
   before you spend time on it.
 
 ## Pull requests
@@ -36,7 +36,7 @@ only the maintainer sees it until it's fixed.
 - **Say what changes on each platform**: Windows, Linux (and macOS). If a platform is meant to stay unchanged, say so.
 - **Say how you tested it**: which system, what you ran, what you saw. Mention what you could *not* test too.
 - **Build and run the tests** ([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) §1 and §5). On Linux:
-  `tools/run-linux-tests.sh <build dir>`. Test with a sandbox profile (`SHADETUBE_DATA_DIR`), never with your real one.
+  `tools/run-linux-tests.sh <build dir>`. Test with a sandbox profile (`FADEMUSIC_DATA_DIR`), never with your real one.
 - **Follow the conventions** in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) §4. Every user-visible text goes through
   `tr()` with the **Turkish** source text as the key, and the new key gets a translation in every
   `assets/i18n/*.json` (`python tools/i18n_check.py --all --strict` must pass). Colors and corner radii come from the

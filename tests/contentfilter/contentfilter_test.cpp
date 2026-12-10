@@ -528,7 +528,7 @@ int main(int argc, char** argv) {
     fs::remove_all(g_dir, ec);
     fs::create_directories(g_dir);
     // Never the real profile: everything this test writes goes to its temp folder.
-    st::testenv::setEnv("SHADETUBE_DATA_DIR", g_dir / L"profile");
+    st::testenv::setEnv("FADEMUSIC_DATA_DIR", g_dir / L"profile");
 
     const bool liveMode = argc > 1 && std::strcmp(argv[1], "live") == 0;
     const auto t0 = std::chrono::steady_clock::now();

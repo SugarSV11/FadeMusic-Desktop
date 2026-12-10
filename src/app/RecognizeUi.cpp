@@ -111,7 +111,7 @@ bool shadeTubePlaying() {
     return p && p->current() && p->isPlaying();
 }
 
-// The recognized song is the one ShadeTube plays right now.
+// The recognized song is the one FadeMusic plays right now.
 bool isPlayingSong(const Song& s) {
     auto* p = ctx().player;
     const catalog::Track* cur = p ? p->current() : nullptr;
@@ -287,7 +287,7 @@ public:
         showSong(e.song, e.track.id.empty() ? std::nullopt : std::optional<catalog::Track>(e.track), false);
     }
 
-    // Dev (SHADETUBE_RECOGNIZE_DEMO): a state without listening.
+    // Dev (FADEMUSIC_RECOGNIZE_DEMO): a state without listening.
     void demo(const std::string& state) {
         stopListening();
         if (state == "listening" || state == "identifying") {
@@ -325,7 +325,7 @@ public:
         onEvent(e);
     }
 
-    // Dev: the result card's buttons (SHADETUBE_RECOGNIZE_DEMO act=play|like|radio|add).
+    // Dev: the result card's buttons (FADEMUSIC_RECOGNIZE_DEMO act=play|like|radio|add).
     void demoAct(const std::string& what) {
         if (what == "play") playSong();
         else if (what == "like") toggleLike();
@@ -425,10 +425,10 @@ private:
         noteWarn_ = false;
         if (!mic && shadeTubePlaying()) {
             if (ownIncluded_) {
-                line = tr(L"ShadeTube de çalıyor: onun sesi de duyuluyor. Duraklat ya da mikrofonu seç.");
+                line = tr(L"FadeMusic de çalıyor: onun sesi de duyuluyor. Duraklat ya da mikrofonu seç.");
                 noteWarn_ = true;
             } else {
-                line = tr(L"ShadeTube'un kendi sesi dinlenmez, yalnızca diğer uygulamalarınki.");
+                line = tr(L"FadeMusic'un kendi sesi dinlenmez, yalnızca diğer uygulamalarınki.");
             }
         }
         line_ = gfx::Text(line, type::secondary, centeredOptions(true));
@@ -452,7 +452,7 @@ private:
         for (const auto& part : {s.year, s.genre})
             if (!part.empty()) meta += (meta.empty() ? L"" : L" · ") + toWide(part);
         meta_ = gfx::Text(meta, type::caption);
-        note_ = gfx::Text(isPlayingSong(s) ? tr(L"Bu şarkı şu an ShadeTube'da çalıyor") : std::wstring(), type::caption);
+        note_ = gfx::Text(isPlayingSong(s) ? tr(L"Bu şarkı şu an FadeMusic'da çalıyor") : std::wstring(), type::caption);
         coverFallback_.clear();
         if (!s.coverUrl.empty()) coverFallback_.push_back({s.coverUrl, 400, 400});
         resolved_ = track.has_value();
@@ -598,7 +598,7 @@ private:
         case Phase::Silent:
             title = mic ? tr(L"Mikrofondan ses gelmiyor") : tr(L"Bilgisayarda çalan bir ses yok");
             line = mic ? tr(L"Mikrofonun bağlı ve sessize alınmamış olduğundan emin ol.")
-                       : tr(L"Bir video, oyun ya da yayın çalarken tekrar dene ya da mikrofonu seç. ShadeTube'un kendi sesi dinlenmez.");
+                       : tr(L"Bir video, oyun ya da yayın çalarken tekrar dene ya da mikrofonu seç. FadeMusic'un kendi sesi dinlenmez.");
             icon = mic ? "podcast" : "volume-0";
             break;
         default:
@@ -618,12 +618,12 @@ private:
 #ifdef _WIN32
                 line = tr(L"Windows Ayarları › Gizlilik ve güvenlik › Mikrofon'da masaüstü uygulamalarının mikrofona erişimini aç.");
 #elif defined(__APPLE__)   // recognize/Capture_mac: the microphone permission was denied
-                line = tr(L"Sistem Ayarları › Gizlilik ve Güvenlik › Mikrofon'da ShadeTube'a izin ver.");
+                line = tr(L"Sistem Ayarları › Gizlilik ve Güvenlik › Mikrofon'da FadeMusic'a izin ver.");
 #elif defined(__ANDROID__)   // recognize/Capture_android: RECORD_AUDIO, asked for at the first try
                 line = tr(L"İzin penceresinde mikrofona izin verip tekrar dene. Pencere çıkmazsa: Ayarlar › Uygulamalar › "
-                          L"ShadeTube › İzinler › Mikrofon.");
+                          L"FadeMusic › İzinler › Mikrofon.");
 #else   // recognize/Capture_linux: PulseAudio's PA_ERR_ACCESS
-                line = tr(L"Ses sunucusu mikrofona erişimi reddetti. Sistem ayarlarında ShadeTube'un mikrofonu kullanmasına izin ver.");
+                line = tr(L"Ses sunucusu mikrofona erişimi reddetti. Sistem ayarlarında FadeMusic'un mikrofonu kullanmasına izin ver.");
 #endif
 #ifdef _WIN32
                 action = tr(L"Ayarları aç");
@@ -637,7 +637,7 @@ private:
                 };
 #elif defined(__ANDROID__)   // the permission prompt asks again: no settings page to open, the line above stays
 #else   // recognize/Capture_linux: PulseAudio's PA_ERR_ACCESS
-                line = tr(L"Ses sunucusu mikrofona erişimi reddetti. Sistem ayarlarında ShadeTube'un mikrofonu kullanmasına izin ver.");
+                line = tr(L"Ses sunucusu mikrofona erişimi reddetti. Sistem ayarlarında FadeMusic'un mikrofonu kullanmasına izin ver.");
 #endif
                 break;
             case Failure::Network:
@@ -804,12 +804,12 @@ void openDialog() {
     body->start(history().source());
 }
 
-// Dev: SHADETUBE_RECOGNIZE_DEMO = "<action>@<ms>[=<arg>];..." after startup: open[=system|mic], state=<listening |
+// Dev: FADEMUSIC_RECOGNIZE_DEMO = "<action>@<ms>[=<arg>];..." after startup: open[=system|mic], state=<listening |
 // identifying | result[:<cover url>] | notfound | silent | failed:<access|busy|device|network|rate|service>>,
 // history=<n> (sample entries), act=<play|like|radio|add> (the result card's buttons), close.
 void startDemo() {
     wchar_t buf[1024] = {};
-    if (!GetEnvironmentVariableW(L"SHADETUBE_RECOGNIZE_DEMO", buf, 1024)) return;
+    if (!GetEnvironmentVariableW(L"FADEMUSIC_RECOGNIZE_DEMO", buf, 1024)) return;
     const std::string spec = toUtf8(buf);
     size_t start = 0;
     while (start < spec.size()) {

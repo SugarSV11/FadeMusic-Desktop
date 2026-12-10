@@ -6,7 +6,7 @@
 //             fast + silently when no pipe exists.
 //   live    : ListenBrainz validate-token with a bogus token -> ok=false; Last.fm auth.getToken with a bogus
 //             API key -> a graceful error. (Both also pass offline: the failure path is what is verified.)
-//   optional: set SHADETUBE_DISCORD_APPID=<application id> to show a 5 s presence on the real Discord client.
+//   optional: set FADEMUSIC_DISCORD_APPID=<application id> to show a 5 s presence on the real Discord client.
 //
 // Linux: MD5 from GLib, the store sealed by core/Secret (the derived key: a test never touches the keyring), the fake
 // Discord is a unix socket in the temp folder.
@@ -235,7 +235,7 @@ static void testListenClock() {
 // Scrobbler-level rule with an injected clock (no services connected: onScrobble still reports the play).
 static void testScrobblerRule() {
     std::printf("scrobbler (injected clock, offline):\n");
-    const auto file = tempFile(L"shadetube_scrobble_rule_test.dat");
+    const auto file = tempFile(L"fademusic_scrobble_rule_test.dat");
     std::error_code ec;
     std::filesystem::remove(file, ec);
     Scrobbler s(file);
@@ -352,7 +352,7 @@ static void testStore() {
 #else
     std::printf("credential store (core/Secret):\n");
 #endif
-    const auto file = tempFile(L"shadetube_scrobble_store_test.dat");
+    const auto file = tempFile(L"fademusic_scrobble_store_test.dat");
     std::error_code ec;
     std::filesystem::remove(file, ec);
     const std::string secret = "s3cr3t-value-that-must-not-appear";
@@ -404,7 +404,7 @@ static void testStore() {
 // ---------------------------------------------------------------------------------------------------------
 static void testLive() {
     std::printf("live (network):\n");
-    const auto file = tempFile(L"shadetube_scrobble_live_test.dat");
+    const auto file = tempFile(L"fademusic_scrobble_live_test.dat");
     std::error_code ec;
     std::filesystem::remove(file, ec);
     Scrobbler s(file);
@@ -412,7 +412,7 @@ static void testLive() {
     bool lbDone = false, lbOk = true;
     std::string lbMsg;
     const auto t0 = std::chrono::steady_clock::now();
-    s.listenbrainzSetToken("00000000-bogus-token-shadetube-test", [&](bool ok, std::string m) {
+    s.listenbrainzSetToken("00000000-bogus-token-fademusic-test", [&](bool ok, std::string m) {
         lbDone = true;
         lbOk = ok;
         lbMsg = std::move(m);
@@ -655,7 +655,7 @@ static void testDiscordNoPipe() {
         CHECK(idle.stats().connectAttempts == 0);
     }
     auto t0 = std::chrono::steady_clock::now();
-    auto rpc = std::make_unique<DiscordRpc>(ipcBase(L"shadetube-test-nopipe-"));
+    auto rpc = std::make_unique<DiscordRpc>(ipcBase(L"fademusic-test-nopipe-"));
     rpc->setAppId("123456789012345678");
     rpc->setActivity("D\xC3\xB6nence", "Bar\xC4\xB1\xC5\x9F Man\xC3\xA7o", "Album", "https://example.com/a.jpg", 1'700'000'000'000,
                      1'700'000'180'000);
@@ -684,11 +684,11 @@ static void testDiscordNoPipe() {
 
 static void testDiscordFakeServer() {
     std::printf("discord: IPC framing against a fake server:\n");
-    FakeDiscord server(ipcBase(L"shadetube-test-ipc-0"));
+    FakeDiscord server(ipcBase(L"fademusic-test-ipc-0"));
     CHECK(server.ok());
     if (!server.ok()) return;
     {
-        DiscordRpc rpc(ipcBase(L"shadetube-test-ipc-"));
+        DiscordRpc rpc(ipcBase(L"fademusic-test-ipc-"));
         rpc.setAppId(" 123456789012345678 ");
         const int64_t start = 1'700'000'000'000, end = 1'700'000'180'000;
         const std::string longAlbum(300, 'x');
@@ -739,9 +739,9 @@ static void testDiscordFakeServer() {
     CHECK(pumpUntil([&] { return server.clientGone(); }, 2'000));   // Discord sees the connection close
 
     std::printf("discord: handshake rejected (unknown application id):\n");
-    FakeDiscord rejecting(ipcBase(L"shadetube-test-reject-0"), true);
+    FakeDiscord rejecting(ipcBase(L"fademusic-test-reject-0"), true);
     CHECK(rejecting.ok());
-    DiscordRpc rpc(ipcBase(L"shadetube-test-reject-"));
+    DiscordRpc rpc(ipcBase(L"fademusic-test-reject-"));
     rpc.setAppId("1");
     rpc.setActivity("Title", "Artist", "", "", 0, 0);
     const auto t0 = std::chrono::steady_clock::now();
@@ -756,7 +756,7 @@ static void testDiscordFakeServer() {
 }
 
 static void testDiscordReal() {
-    const char* id = std::getenv("SHADETUBE_DISCORD_APPID");
+    const char* id = std::getenv("FADEMUSIC_DISCORD_APPID");
     if (!id || !*id) return;
     const std::string appId = id;
     std::printf("discord: live presence on the real client (5 s):\n");

@@ -54,9 +54,9 @@ WorldMapView::WorldMapView()
     borders_ = gfx::Path(std::move(all));
     totals_.assign(atlas_.countries().size(), nullptr);
     countries::mapShown(true);
-    // SHADETUBE_STATS_HOVER = <ISO code> (dev / screenshots): that country drawn hovered, its card at its label point.
+    // FADEMUSIC_STATS_HOVER = <ISO code> (dev / screenshots): that country drawn hovered, its card at its label point.
     wchar_t buf[8];
-    if (GetEnvironmentVariableW(L"SHADETUBE_STATS_HOVER", buf, 8) == 2) devHover_ = worldmap::mapCode(toUtf8(buf));
+    if (GetEnvironmentVariableW(L"FADEMUSIC_STATS_HOVER", buf, 8) == 2) devHover_ = worldmap::mapCode(toUtf8(buf));
 }
 
 WorldMapView::~WorldMapView() { countries::mapShown(false); }

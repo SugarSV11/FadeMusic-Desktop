@@ -1,4 +1,4 @@
-// Dev check of smooth scrolling on the real window (docs/DEVELOPMENT.md 5.4): SHADETUBE_SCROLL_DEMO=<steps>[@x,y]
+// Dev check of smooth scrolling on the real window (docs/DEVELOPMENT.md 5.4): FADEMUSIC_SCROLL_DEMO=<steps>[@x,y]
 // delivers wheel / key input to the window at the rhythm real devices send it, while every frame of each moving
 // ScrollView is recorded (in memory: no file I/O in the frame loop) and logged after the script ("scroll" lines: frame
 // gap, offset, step, velocity, target, feel, CPU time of the frame up to the view's paint). A summary per view follows:
@@ -302,10 +302,10 @@ void startScript() {
 void startScrollDemo(Window& w) {
 #ifdef _WIN32
     wchar_t spec[256] = {};
-    if (!GetEnvironmentVariableW(L"SHADETUBE_SCROLL_DEMO", spec, 256)) return;
+    if (!GetEnvironmentVariableW(L"FADEMUSIC_SCROLL_DEMO", spec, 256)) return;
     g_spec = spec;
 #else
-    const char* spec = std::getenv("SHADETUBE_SCROLL_DEMO");
+    const char* spec = std::getenv("FADEMUSIC_SCROLL_DEMO");
     if (!spec) return;
     g_spec = toWide(spec);
 #endif

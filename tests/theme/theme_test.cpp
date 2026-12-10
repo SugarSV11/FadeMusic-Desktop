@@ -250,7 +250,7 @@ void testImport(const ThemeStore& store) {
     CHECK(err("[1,2,3]") == ThemeError::NotJson);
     CHECK(err("\"theme\"") == ThemeError::NotJson);
     CHECK(err(R"({"$schema":"vscode-theme/1","base":"dark","keys":{"background":"#000000"}})") == ThemeError::UnknownFormat);
-    CHECK(err(R"({"$schema":"shadetube-theme/1","base":"dark"})") == ThemeError::NoColors);
+    CHECK(err(R"({"$schema":"fademusic-theme/1","base":"dark"})") == ThemeError::NoColors);
     CHECK(err(R"({"keys":{}})") == ThemeError::NoColors);   // no base and nothing to guess it from
     CHECK(err(R"({"base":"dark","keys":{"background":"#12"}})") == ThemeError::BadValue);
     CHECK(err(R"({"base":"dark","keys":{"text":42}})") == ThemeError::BadValue);
@@ -323,7 +323,7 @@ void testStore() {
 
     // Import: a good file, then broken ones (nothing written for those).
     const fs::path good = g_dir / L"shared-theme.json";
-    writeFile(good, R"({"$schema":"shadetube-theme/1","name":"Orman","base":"dark","keys":{"background":"#0E1A14","surface":"#14241B","text":"#E4F2E8","outline":"#A9D3B8","accent":"#5DD39E"}})");
+    writeFile(good, R"({"$schema":"fademusic-theme/1","name":"Orman","base":"dark","keys":{"background":"#0E1A14","surface":"#14241B","text":"#E4F2E8","outline":"#A9D3B8","accent":"#5DD39E"}})");
     const auto ok = store.importFile(good);
     CHECK(!ok.id.empty() && store.find(ok.id) && store.find(ok.id)->name == "Orman");
     const auto okAgain = store.importFile(good);   // same file twice: a second, numbered copy
@@ -457,12 +457,12 @@ void testCorners() {
 int main() {
     testenv::utf8Console();
     // Per process: two checkouts running their tests at the same time must not share (and wipe) one folder.
-    g_dir = testenv::tempDir() / ("shadetube-theme-test-" + std::to_string(testenv::pid()));
+    g_dir = testenv::tempDir() / ("fademusic-theme-test-" + std::to_string(testenv::pid()));
     std::error_code ec;
     fs::remove_all(g_dir, ec);
     fs::create_directories(g_dir / L"profile", ec);
     // Settings (the corners' migration) read and write this run's own profile, never the user's.
-    testenv::setEnv("SHADETUBE_DATA_DIR", g_dir / L"profile");
+    testenv::setEnv("FADEMUSIC_DATA_DIR", g_dir / L"profile");
 
     testColors();
     testTokens();

@@ -53,7 +53,7 @@ namespace st::video {
 
 struct Source {
     std::string url;               // the stream URL; empty with localPath
-    std::wstring localPath;        // a local file (dev: SHADETUBE_VIDEO_FILE)
+    std::wstring localPath;        // a local file (dev: FADEMUSIC_VIDEO_FILE)
     int64_t contentLength = 0;     // bytes (0 = probed)
     std::string mimeType;          // "video/mp4" | "video/webm"
     int64_t readAheadBytes = 0;    // download window ahead of the decoder (0 = the whole stream)

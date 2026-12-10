@@ -14,7 +14,7 @@
 //   7. Sample rates 22.05 .. 384 kHz keep the -3 dB corner (analytic and measured), the bass and mid feed don't move with
 //      the rate, and reconfiguring mid-stream (exclusive mode) follows the new rate.
 //   8. Other channel counts pass untouched; cost per frame.
-//   engine (needs an audio device; not in the default run; Linux: SHADETUBE_AUDIO_BACKEND=null) the real AudioEngine
+//   engine (needs an audio device; not in the default run; Linux: FADEMUSIC_AUDIO_BACKEND=null) the real AudioEngine
 //          playing a generated hard-left WAV at volume 0 (digital silence out) while the crossfeed is switched every
 //          150 ms, the speed changed and a seek made: no error, it keeps playing, positions move on at the speed, and the
 //          waveform tap still reads the track's mono mix (the tap is before the crossfeed, which keeps L + R anyway).

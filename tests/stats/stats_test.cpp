@@ -19,7 +19,7 @@
 //                 superseded import, removal, clear, broken / locked imported file
 //   import timing: 300 000 imported plays - build, load, aggregations (printed, loose budget)
 //
-// Everything runs in a temp folder (SHADETUBE_DATA_DIR is pointed there too): the user's profile is never touched.
+// Everything runs in a temp folder (FADEMUSIC_DATA_DIR is pointed there too): the user's profile is never touched.
 #include "app/HistoryImport.h"
 #include "app/ListenStats.h"
 #include "core/Dispatcher.h"
@@ -1119,11 +1119,11 @@ int main() {
     st::testenv::utf8Console();
     setvbuf(stdout, nullptr, _IONBF, 0);   // progress stays visible when redirected (and if a check hangs)
     // Per process: two checkouts running their tests at the same time must not share (and wipe) one folder.
-    g_dir = st::testenv::tempDir() / (L"shadetube_stats_test_" + std::to_wstring(st::testenv::pid()));
+    g_dir = st::testenv::tempDir() / (L"fademusic_stats_test_" + std::to_wstring(st::testenv::pid()));
     std::error_code ec;
     fs::remove_all(g_dir, ec);
     fs::create_directories(g_dir, ec);
-    st::testenv::setEnv("SHADETUBE_DATA_DIR", g_dir);   // before anything asks paths::appData()
+    st::testenv::setEnv("FADEMUSIC_DATA_DIR", g_dir);   // before anything asks paths::appData()
     ThreadPool pool(2);   // saveAsync
     ThreadPool::setShared(&pool);
     Dispatcher::init();

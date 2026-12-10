@@ -1,5 +1,5 @@
 {
-  "name": "shadetube-android",
+  "name": "fademusic-android",
   "description": "The libraries the Android build links (docs/DEVELOPMENT.md, Android): the Linux list minus GTK, WebKit, libsecret and PulseAudio, plus Skia (frames drawn on the GPU).",
   "dependencies": [
     { "name": "glib" },

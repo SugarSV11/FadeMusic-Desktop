@@ -3,7 +3,7 @@
 //   utf        : UTF-8 <-> wide round trips (ASCII, Turkish, CJK, emoji), invalid UTF-8 -> U+FFFD, the casing rules
 //                (Turkish dotted / dotless i, the data uppercase), the search fold
 //   resources  : res::load of an embedded asset (Linux: st_embed_assets; Windows: an .rc)
-//   paths      : SHADETUBE_DATA_DIR puts the profile, settings, logs and caches in one folder
+//   paths      : FADEMUSIC_DATA_DIR puts the profile, settings, logs and caches in one folder
 //   safefile   : a save keeps .old, a damaged file goes aside as .corrupt and .old comes back
 //   i18n       : month / weekday names and digit grouping of a few UI languages
 //   secret     : protect / unprotect round trips; a changed or foreign blob is refused (Linux: the derived key only,
@@ -440,7 +440,7 @@ int main(int argc, char** argv) {
     }
     // `coreport_test secret-default`: the default backend (Linux: the Secret Service if one answers, else the derived
     // key) round trip; prints the key kind and the time. Run it under `dbus-run-session` (a private, empty bus) with a
-    // scratch SHADETUBE_DATA_DIR and SHADETUBE_SECRET_BACKEND=keyring (a sandbox profile alone keeps to the derived
+    // scratch FADEMUSIC_DATA_DIR and FADEMUSIC_SECRET_BACKEND=keyring (a sandbox profile alone keeps to the derived
     // key): never against the user's own keyring.
     if (argc > 1 && std::string_view(argv[1]) == "secret-default") {
         const auto t0 = std::chrono::steady_clock::now();
@@ -456,9 +456,9 @@ int main(int argc, char** argv) {
     fs::remove_all(dir, ec);
     fs::create_directories(dir, ec);
 #ifdef _WIN32
-    _wputenv_s(L"SHADETUBE_DATA_DIR", dir.c_str());
+    _wputenv_s(L"FADEMUSIC_DATA_DIR", dir.c_str());
 #else
-    setenv("SHADETUBE_DATA_DIR", dir.c_str(), 1);
+    setenv("FADEMUSIC_DATA_DIR", dir.c_str(), 1);
 #endif
     dispatcher();
     utf();

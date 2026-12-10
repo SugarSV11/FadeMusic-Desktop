@@ -1378,7 +1378,7 @@ int main(int argc, char** argv) {
         else sections.push_back(a);
     }
     if (!g_out.empty()) fs::create_directories(g_out);
-    // `songs <dir>`: writes the listen-test songs (16-bit 44.1 kHz stereo WAVs) for the app (SHADETUBE_PLAY_FILES with
+    // `songs <dir>`: writes the listen-test songs (16-bit 44.1 kHz stereo WAVs) for the app (FADEMUSIC_PLAY_FILES with
     // the transition set to AutoMix; DEVELOPMENT.md 3.80): 124 -> 128 BPM mixes, 128 -> 174 BPM doesn't (tempos too far
     // apart), 174 BPM -> a pad doesn't (no beat).
     if (sections.size() == 2 && sections[0] == "songs") {

@@ -1,5 +1,5 @@
 {
-  "$schema": "shadetube-theme/1",
+  "$schema": "fademusic-theme/1",
   "name": "Kuzey",
   "base": "dark",
   "note": "Cool arctic blue-greys after the Nord palette (nord0-nord6, frost accent, aurora status colors).",

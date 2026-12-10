@@ -113,7 +113,7 @@ public:
     const Levels& levels() const { return out_; }
     const std::vector<float>& waveform() const { return wave_; }   // -1..1
     bool resting() const;
-    // Analyses done (new audio) since configure (SHADETUBE_VIZ_LOG) and the beat detector (tests).
+    // Analyses done (new audio) since configure (FADEMUSIC_VIZ_LOG) and the beat detector (tests).
     int analyses() const { return analyses_; }
     const BeatDetector& beats() const { return beat_; }
 

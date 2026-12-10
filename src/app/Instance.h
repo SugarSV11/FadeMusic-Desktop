@@ -1,7 +1,7 @@
 #pragma once
 // Linux: the single running instance and what reaches it from outside (main_linux.cpp owns the GtkApplication).
 //
-// The GtkApplication (id io.github.shadesofdeath.ShadeTube; SHADETUBE_APP_ID for tests) owns that name on the session
+// The GtkApplication (id io.github.sugarsv11.FadeMusic; FADEMUSIC_APP_ID for tests) owns that name on the session
 // bus: a second launch finds it there and hands over what it was started for, then exits without UI:
 //   - nothing / --autostart while one runs: activate (bring the app back; an autostart launch just exits);
 //   - --open-link <url> or a bare link argument (the desktop file's %U): the "open-link" action;
@@ -20,12 +20,12 @@
 
 namespace st::app::instance {
 
-inline constexpr const char* kDefaultAppId = "io.github.shadesofdeath.ShadeTube";
-std::string appId();   // SHADETUBE_APP_ID (a valid D-Bus name) or kDefaultAppId
+inline constexpr const char* kDefaultAppId = "io.github.sugarsv11.FadeMusic";
+std::string appId();   // FADEMUSIC_APP_ID (a valid D-Bus name) or kDefaultAppId
 
 struct Handlers {
     std::function<void()> activate;                            // bring the app back (tray / mini player aware)
-    std::function<void(const std::wstring& link)> openLink;    // a shadetube: / Spotify / YouTube link
+    std::function<void(const std::wstring& link)> openLink;    // a fademusic: / Spotify / YouTube link
     std::function<void(const std::wstring& command)> command;  // winshell::parseCommand() name
 };
 // App's constructor / destructor (UI thread). Requests queued before the handlers existed are delivered (posted) now.

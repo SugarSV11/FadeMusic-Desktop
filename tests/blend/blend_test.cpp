@@ -270,7 +270,7 @@ void testMatch() {
 void testStore() {
     std::printf("store\n");
     blend::Blend b;
-    b.link = "shadetube://blend/AQA";
+    b.link = "fademusic://blend/AQA";
     b.me = "aaaaaaaaaaaaaaaa";
     b.mine = member("aaaaaaaaaaaaaaaa", "Ayşe", {"Duman"}, 5);
     b.others = {member("bbbbbbbbbbbbbbbb", "Berkay", {"Teoman"}, 5), member("cccccccccccccccc", "Can", {"Sezen"}, 5)};
@@ -466,9 +466,9 @@ int main(int argc, char** argv) {
     SetConsoleOutputCP(CP_UTF8);
     wchar_t tmp[MAX_PATH];
     GetTempPathW(MAX_PATH, tmp);
-    const std::filesystem::path dir = std::filesystem::path(tmp) / (L"shadetube-blend-test-" + std::to_wstring(GetCurrentProcessId()));
+    const std::filesystem::path dir = std::filesystem::path(tmp) / (L"fademusic-blend-test-" + std::to_wstring(GetCurrentProcessId()));
     std::filesystem::create_directories(dir);
-    SetEnvironmentVariableW(L"SHADETUBE_DATA_DIR", dir.c_str());
+    SetEnvironmentVariableW(L"FADEMUSIC_DATA_DIR", dir.c_str());
     st::log::init();
     const bool live = argc > 1 && std::strcmp(argv[1], "live") == 0;
     int rc = 0;

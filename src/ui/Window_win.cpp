@@ -78,7 +78,7 @@ bool highContrastOn() {
 }
 
 std::wstring& classNameStorage() {
-    static std::wstring name = L"ShadeTube.Window";
+    static std::wstring name = L"FadeMusic.Window";
     return name;
 }
 
@@ -419,11 +419,11 @@ Window::BackdropAvailability Window::backdropAvailability() {
     // 21H2 only had an undocumented Mica switch that needs the frame extended into the client area, where DWM then
     // also draws its own caption buttons: not supported.
     if (windowsBuild() < kFirstBackdropBuild) return BackdropAvailability::NeedsWindows11;
-    // Dev (SHADETUBE_BACKDROP=force): skip the two checks below, e.g. on a test machine with transparency effects
+    // Dev (FADEMUSIC_BACKDROP=force): skip the two checks below, e.g. on a test machine with transparency effects
     // off (DWM then draws Mica's solid fallback color, which still shows the translucent rendering).
     static const bool force = [] {
         wchar_t v[16]{};
-        return GetEnvironmentVariableW(L"SHADETUBE_BACKDROP", v, 16) > 0 && std::wstring_view(v) == L"force";
+        return GetEnvironmentVariableW(L"FADEMUSIC_BACKDROP", v, 16) > 0 && std::wstring_view(v) == L"force";
     }();
     if (force) return BackdropAvailability::Available;
     if (highContrastOn()) return BackdropAvailability::HighContrast;   // DWM draws no backdrop then
@@ -469,12 +469,12 @@ void Window::setDwmBackdrop(bool on) {
     }
 }
 
-// Dev (SHADETUBE_FRAME_TEST=extend): unextendFrame extends instead and frameFunctionHooked says yes, as with a theming
+// Dev (FADEMUSIC_FRAME_TEST=extend): unextendFrame extends instead and frameFunctionHooked says yes, as with a theming
 // mod that hooks DwmExtendFrameIntoClientArea in the process (issue #6), to see the system caption buttons take over.
 static bool frameTestExtend() {
     static const bool on = [] {
         wchar_t v[16]{};
-        return GetEnvironmentVariableW(L"SHADETUBE_FRAME_TEST", v, 16) > 0 && std::wstring_view(v) == L"extend";
+        return GetEnvironmentVariableW(L"FADEMUSIC_FRAME_TEST", v, 16) > 0 && std::wstring_view(v) == L"extend";
     }();
     return on;
 }
@@ -758,7 +758,7 @@ bool Window::renderToPng(const std::wstring& path) {
         c.clear(c.surface());
         paintLayers(c);
         paintFocusRing(c);
-        paintTooltip(c);   // (SHADETUBE_HOVER_AT screenshots of tooltips)
+        paintTooltip(c);   // (FADEMUSIC_HOVER_AT screenshots of tooltips)
     }
     if (HRESULT hr = dc->EndDraw(); FAILED(hr)) {
         ST_LOG_ERROR("ui", "renderToPng EndDraw 0x{:08X}", static_cast<unsigned>(hr));

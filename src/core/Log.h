@@ -1,5 +1,5 @@
 #pragma once
-// Minimal thread-safe logger: %LOCALAPPDATA%\ShadeTube\logs\shadetube.log + OutputDebugString.
+// Minimal thread-safe logger: %LOCALAPPDATA%\FadeMusic\logs\fademusic.log + OutputDebugString.
 // Usage: ST_LOG_INFO("mb", "loaded {} albums", n);
 #include <format>
 #include <string>
